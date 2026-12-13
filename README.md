@@ -54,11 +54,22 @@ git clone https://github.com/romainlng/manga-reader-fr.git
 cd manga-reader-fr
 python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
-pip install pytest
-pytest
+pip install -e ".[dev]"         # installe pytest
 ```
 
 Les instructions complètes (serveur, appli) arriveront avec les étapes 3 et 4.
+
+## Lancer les tests
+
+Depuis la racine du dépôt, environnement virtuel activé :
+
+```bash
+pytest                  # tous les tests
+pytest -v               # un test par ligne
+pytest -k update_ef     # seulement les tests dont le nom contient « update_ef »
+```
+
+La configuration est dans `pyproject.toml` (section `[tool.pytest.ini_options]`) : elle indique à pytest de chercher les tests dans `tests/` et d'importer le code depuis la racine (`from server.sm2 import ...`).
 
 ## Comment ça marche
 
