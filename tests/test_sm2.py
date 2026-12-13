@@ -1,15 +1,15 @@
 """Tests de server/sm2.py.
 
 Lancer depuis la racine du dépôt :  pytest
-Un seul test :                       pytest -k update_ef
-Plus de détails :                    pytest -v
+Un seul test :                      pytest -k update_ef
+Plus de détails :                   pytest -v
 
 Les tests marqués TODO attendent des valeurs que TU calcules à la main
 (tableau de simulation) AVANT de lancer le code : c'est le code qui doit
 retrouver tes chiffres, pas l'inverse.
 """
 
-from datetime import date
+from datetime import date,timedelta
 
 import pytest
 
@@ -32,11 +32,14 @@ def test_new_card_defaults():
 
 
 @pytest.mark.parametrize(
-    "q, delta",
+    "q, delta", #formule du SM-2 de 
     [
         (5, 0.1),
         (4, 0.0),
-        # TODO : ajoute les lignes pour q = 3, 2, 1, 0.
+        (3, -0.14),
+        (2, -0.32),
+        (1, -0.54),
+        (0, -0.8)
     ],
 )
 def test_update_ef_delta(q, delta):
@@ -45,9 +48,11 @@ def test_update_ef_delta(q, delta):
 
 
 def test_update_ef_floor():
-    # TODO : une carte déjà au plancher qui reçoit q = 0 doit y rester.
-    # Écris l'assert (utilise EF_MIN plutôt que le nombre en dur).
-    pytest.fail("TODO : test du plancher à écrire")
+    # une carte déjà au plancher qui reçoit q = 0 doit y rester.
+    # EF ne descend jamais sous le plancher
+
+    ef = update_ef(EF_MIN,0)
+    assert ef == pytest.approx(EF_MIN)
 
 
 # --- next_interval -----------------------------------------------------------
@@ -56,9 +61,13 @@ def test_update_ef_floor():
 @pytest.mark.parametrize(
     "n, previous_interval, ef, expected",
     [
-        # TODO : un cas pour n = 1, un pour n = 2, deux pour n >= 3
-        # (dont un où I × EF n'est pas entier, pour fixer ton arrondi).
-        # Exemple de format : (1, 0, 2.5, ???),
+        # un cas pour n = 1, un pour n = 2, deux pour n >= 3
+        # on arrondie I(n)*EF avec round
+
+        (1, 0, 2.5, 1),
+        (2, 1, 2.5, 6),
+        (3, 6, 2.36, 14),
+        (4, 14, 2.46, 34)
     ],
 )
 def test_next_interval(n, previous_interval, ef, expected):
@@ -81,17 +90,29 @@ def test_review_does_not_modify_input():
 
 
 def test_review_failure_resets_n_and_keeps_lowered_ef():
-    # TODO : pars d'une carte avec n = 3, interval = 15, ef = 2.5,
-    # révise-la avec q = 1, puis vérifie n, interval, ef et due.
-    pytest.fail("TODO")
+    # pars d'une carte avec n = 3, interval = 15, ef = 2.5,
+    # révision avec q = 1, puis vérification de n, interval, ef et due.
+
+    card = Card("あ", n=3, interval=15, ef=2.5)
+    card = review(card,1,TODAY)
+    
+    assert card.n == 1
+    assert card.interval == 1
+    assert card.ef == pytest.approx(2.5-0.54)
+    assert card.due == TODAY + timedelta(days=1)
 
 
-# Ta simulation papier : la même carte notée 5, 4, 3, 5, 1, 4, chaque
+# simulation papier : la même carte notée 5, 4, 3, 5, 1, 4, chaque
 # révision ayant lieu le jour où la carte est due. Une ligne = l'état de
 # la carte APRÈS la révision. Remplis le tableau à la main d'abord.
 SIMULATION = [
-    # (q, n, ef, interval)
-    # TODO : 6 lignes, ex. (5, 1, ???, ???),
+    # (q, n, ef, interval), choix du EF d'après
+    (5, 1, 2.6, 1),
+    (4, 2, 2.6, 6),
+    (3, 3, 2.46, 15),
+    (5, 4, 2.56, 38),
+    (1, 1, 2.02, 1),
+    (4, 2, 2.02, 6)
 ]
 
 
@@ -104,12 +125,19 @@ def test_simulation():
         assert card.n == n
         assert card.ef == pytest.approx(ef)
         assert card.interval == interval
-        # TODO : ajoute un assert sur card.due (utilise previous_due).
+        assert card.due == previous_due + timedelta(days=interval)
 
 
 # --- is_due ------------------------------------------------------------------
 
 
 def test_is_due():
-    # TODO : trois cas (due hier, aujourd'hui, demain).
-    pytest.fail("TODO")
+    # trois cas (due hier, aujourd'hui, demain).
+    card = Card("あ", due=TODAY)
+    assert is_due(card,date(2027, 1, 1))
+
+    card = Card("あ", due=TODAY)
+    assert not is_due(card,date(2026, 12, 31)) 
+
+    card = Card("あ", due=TODAY)
+    assert is_due(card,date(2027, 1, 2))
