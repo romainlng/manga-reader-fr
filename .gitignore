@@ -221,3 +221,40 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------
+# Flutter / Dart (appli mobile, dossier app/)
+# ---------------------------------------------------------------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+*.jks
+*.keystore
+app/ios/Pods/
+app/ios/Flutter/Generated.xcconfig
+*.iml
+.idea/
+
+# ---------------------------------------------------------------
+# Projet
+# ---------------------------------------------------------------
+# Aucune page de manga dans le dépôt (droits d'auteur).
+pages/
+samples/private/
+# Dictionnaires et poids de modèles : téléchargés par script, jamais versionnés.
+data/raw/
+data/build/
+models/
+*.onnx
+*.pt
+*.pth
+*.safetensors
+# Clé d'accès privée du serveur
+*.key
+secrets.*
