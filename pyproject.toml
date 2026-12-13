@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "manga-reader-fr"
 version = "0.1.0"
@@ -7,6 +11,11 @@ license = "MIT"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+
+[tool.setuptools]
+# Seul `server/` est un paquet Python. Sans cette ligne, setuptools voit
+# aussi `app/` et `tests/` et refuse de deviner (« multiple top-level packages »).
+packages = ["server"]
 
 [tool.pytest.ini_options]
 # Permet à pytest d'importer `server` depuis la racine du dépôt.
