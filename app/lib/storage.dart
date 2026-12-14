@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'deck.dart';
+import 'vocab_deck.dart';
 
 const String _key = 'deck_v1';
 
@@ -30,4 +31,23 @@ Future<Deck> loadDeck() async {
 Future<void> saveDeck(Deck deck) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(_key, jsonEncode(deck.toJson()));
+}
+
+const String _vocabKey = 'vocab_v1';
+
+Future<VocabDeck> loadVocab() async {
+  final prefs = await SharedPreferences.getInstance();
+  final text = prefs.getString(_vocabKey);
+  if (text == null) return VocabDeck();
+  try {
+    return VocabDeck.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  } catch (e) {
+    debugPrint('Vocabulaire illisible, nouveau paquet : $e');
+    return VocabDeck();
+  }
+}
+
+Future<void> saveVocab(VocabDeck deck) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_vocabKey, jsonEncode(deck.toJson()));
 }
