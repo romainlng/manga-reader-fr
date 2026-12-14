@@ -75,7 +75,22 @@ La configuration est dans `pyproject.toml` (section `[tool.pytest.ini_options]`)
 
 ### Révision espacée (SM-2)
 
-> TODO (Romain) : expliquer l'algorithme et ses choix d'implémentation. Mesure : …
+Code : [`server/sm2.py`](server/sm2.py). Après chaque révision, on note sa réponse `q` de 0 (blanc total) à 5 (parfait) ; l'algorithme en déduit quand revoir la carte.
+
+**Ce qu'on stocke pour chaque carte** : `n` (nombre de réussites d'affilée), `ef` (facteur de facilité, 2,5 au départ, jamais sous 1,3), `interval` (jours jusqu'à la prochaine révision) et `due` (date de cette révision).
+
+**Règle des intervalles** (réponse réussie, `q ≥ 3`) : 1re réussite → J+1, 2e → J+6, ensuite intervalle précédent × EF. Une carte toujours notée 4 garde EF = 2,5 et revient à J+1, J+6, J+15, J+38…
+
+**Choix d'implémentation** :
+- l'intervalle est arrondi au jour le plus proche avec `round()` ;
+- l'EF est mis à jour **avant** de calculer l'intervalle (la note du jour compte tout de suite) ;
+- en cas d'oubli (`q < 3`), `n` repart à 1 et la carte revient à J+1 ; la réussite suivante donne J+6 ;
+- l'EF baisse aussi après un oubli : une carte souvent ratée revient plus souvent, même après avoir été réapprise ;
+- toutes les fonctions sont pures : la date du jour est passée en paramètre, ce qui rend chaque test reproductible.
+
+**Mesure** : 19 tests `pytest` verts (`pytest -k sm2`).
+
+**Limite connue** : SM-2 applique la même formule à tout le monde et ignore le retard réel (une carte révisée 10 jours après son échéance est traitée comme si elle avait été revue à l'heure). Des algorithmes plus récents comme [FSRS](https://github.com/open-spaced-repetition/fsrs4anki), utilisé par Anki, apprennent leurs paramètres sur l'historique de l'utilisateur et visent un taux de rétention choisi.
 
 ### Lecture d'une bulle : OCR et découpage en mots
 
