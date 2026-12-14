@@ -82,6 +82,11 @@ class WordSheet extends StatelessWidget {
               [if (entry != null) entry.kana.first, word.pos].join(' · '),
               style: theme.textTheme.titleMedium,
             ),
+            if (word.grammar.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text('Rôle : ${word.grammar}', style: theme.textTheme.bodyLarge),
+              ),
             if (word.surface != word.base) ...[
               const SizedBox(height: 12),
               Text('Dans la bulle : ${word.surface}', style: theme.textTheme.bodyLarge),

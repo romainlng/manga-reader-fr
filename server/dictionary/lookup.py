@@ -60,6 +60,10 @@ class Dictionary:
             return []
         reading = to_hiragana(reading) if reading else None
 
+        # Ordre des critères : 1) la lecture correspond ; 2) le mot est
+        # courant ; 3) l'entrée a du français. Le français passe en dernier
+        # exprès : sinon « いい » (bon) perd face à 謂 (いい, « sens »), rare
+        # mais traduit. Mieux vaut le bon mot en anglais qu'un mauvais en français.
         def score(e: Entry) -> tuple:
             return (
                 reading is not None and reading in (to_hiragana(k) for k in e.kana),

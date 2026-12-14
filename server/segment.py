@@ -116,6 +116,8 @@ class Word:
             "reading": self.reading,
             "base": self.head.base,
             "pos": POS_FR.get(self.head.pos, self.head.pos),
+            # Pour un auxiliaire seul (だ, です) : son rôle, faute de traduction.
+            "grammar": AUX_FR.get(self.head.base, "") if self.head.pos == "助動詞" else "",
             "aux": [
                 {"surface": p.surface, "base": p.base, "meaning": AUX_FR.get(p.base, "")}
                 for p in self.aux

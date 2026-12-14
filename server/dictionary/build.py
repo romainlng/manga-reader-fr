@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 import sqlite3
 import time
 import xml.etree.ElementTree as ET
@@ -33,6 +34,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from server.dictionary.model import Entry, Sense
+from server.kana import is_kana_only
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 # Marques de fréquence de JMdict qui signifient « mot courant ».
@@ -97,11 +99,78 @@ def _jmdict_entry(elem: ET.Element, langs: tuple[str, ...]) -> Entry:
 
 
 def parse_jibiki(path: Path) -> Iterator[Entry]:
-    """Lit le dictionnaire japonais-français de Jibiki.
+    """Lit le volume japonais-français de Jibiki (jibiki.fr_jpn_fra.xml.gz).
 
-    TODO : le format exact est à confirmer sur le fichier téléchargé.
+    Structure d'un <article> (simplifiée) :
+
+        <forme>
+          <vedette>                        (une ou plusieurs écritures)
+            <vedette-hiragana>しろい</vedette-hiragana>
+            <vedette-jpn>白い</vedette-jpn>
+          </vedette>
+        </forme>
+        <sémantique>
+          <bloc-gram>                      (un bloc par catégorie grammaticale)
+            <étiquettes><gram>形 adjectif</gram></étiquettes>
+            <sens n="1"><texte-sens>Blanc.</texte-sens></sens>
+          </bloc-gram>
+        </sémantique>
+        <exemples>…</exemples>             (ignorés pour l'instant)
+
+    Les articles sans aucun sens rempli (environ la moitié : des mots repris
+    de JMdict sans traduction) sont ignorés.
     """
-    raise NotImplementedError("Format Jibiki à confirmer sur le fichier réel.")
+    with _open(path) as f:
+        for _, elem in ET.iterparse(f, events=("end",)):
+            if elem.tag != "article":
+                continue
+            entry = _jibiki_entry(elem)
+            elem.clear()
+            if entry is not None:
+                yield entry
+
+
+_TAG = re.compile(r"\{[^}]*\}\s*")  # étiquettes du Cesselin : {f.}, {m.pl.}, {fig:}
+
+
+def clean_gloss(text: str) -> str:
+    """« {f.} Lèvre. » -> « Lèvre » (étiquettes retirées, point final retiré)."""
+    text = " ".join(_TAG.sub("", text).split())
+    return text[:-1] if text.endswith(".") and not text.endswith("..") else text
+
+
+def _jibiki_entry(elem: ET.Element) -> Entry | None:
+    kanji: list[str] = []
+    kana: list[str] = []
+    for v in elem.findall("forme/vedette"):
+        jpn = (v.findtext("vedette-jpn") or "").strip()
+        hira = (v.findtext("vedette-hiragana") or "").strip()
+        if not jpn:
+            continue
+        if is_kana_only(jpn):
+            # Mot en kana (テレビ) : on garde l'écriture d'origine, pas la
+            # conversion en hiragana de Jibiki (てれび, parfois fausse : ー -> あ).
+            kana.append(jpn)
+        else:
+            kanji.append(jpn)
+            if hira:
+                kana.append(hira)
+    if not kana:
+        return None
+
+    senses: list[Sense] = []
+    for bloc in elem.findall("sémantique/bloc-gram"):
+        gram = (bloc.findtext("étiquettes/gram") or "").strip()
+        # « 形 adjectif » -> « adjectif » (on garde la partie en français).
+        pos = [gram.split(" ", 1)[1]] if " " in gram else ([gram] if gram else [])
+        for sens in bloc.findall("sens"):
+            text = clean_gloss("".join(sens.find("texte-sens").itertext())
+                               if sens.find("texte-sens") is not None else "")
+            if text:
+                senses.append(Sense(glosses=[text], lang="fre", pos=pos, source="jibiki"))
+    if not senses:
+        return None
+    return Entry(kanji=list(dict.fromkeys(kanji)), kana=list(dict.fromkeys(kana)), senses=senses)
 
 
 # --------------------------------------------------------------------------

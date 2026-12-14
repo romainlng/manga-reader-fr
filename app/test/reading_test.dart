@@ -37,6 +37,7 @@ const sample = {
       ],
     },
     {'surface': 'よ', 'reading': 'よ', 'base': 'よ', 'pos': 'particule', 'aux': [], 'entries': []},
+    {'surface': 'だ', 'reading': 'だ', 'base': 'だ', 'pos': 'auxiliaire', 'grammar': '« c\'est » (familier)', 'aux': [], 'entries': []},
   ],
   'timings_ms': {'segment': 1.2, 'dictionary': 0.4, 'total': 2},
 };
@@ -44,7 +45,8 @@ const sample = {
 void main() {
   test('Reading.fromJson lit mots, auxiliaires, entrées et temps', () {
     final r = Reading.fromJson(sample);
-    expect(r.words, hasLength(2));
+    expect(r.words, hasLength(3));
+    expect(r.words[2].grammar, contains('c\'est'));
     final w = r.words.first;
     expect(w.base, '食べる');
     expect(w.aux[1].meaning, 'négation');

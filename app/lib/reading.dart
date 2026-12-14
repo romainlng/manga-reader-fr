@@ -69,12 +69,14 @@ class Word {
     required this.pos,
     required this.aux,
     required this.entries,
+    this.grammar = '',
   });
 
   final String surface; // 食べられなかった
   final String reading; // たべられなかった
   final String base; // 食べる
   final String pos; // « verbe »
+  final String grammar; // rôle d'un auxiliaire seul (だ : « c'est »), sinon vide
   final List<AuxPart> aux;
   final List<DictEntry> entries; // du plus probable au moins probable
 
@@ -91,6 +93,7 @@ class Word {
         reading: json['reading'] as String,
         base: json['base'] as String,
         pos: json['pos'] as String,
+        grammar: json['grammar'] as String? ?? '',
         aux: [
           for (final a in json['aux'] as List)
             AuxPart.fromJson(a as Map<String, dynamic>),

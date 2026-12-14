@@ -187,8 +187,22 @@ Code : [`server/dictionary/`](server/dictionary/).
   entrées (角 : かど « coin » ou つの « corne »), la lecture donnée par Sudachi
   départage, puis la fréquence.
 
-**Mesure** (`scripts/eval_coverage.py`) : part des mots trouvés, et trouvés
-**en français**, sur les 40 phrases de `tests/data/phrases.txt` : à mesurer.
+**Taille** (JMdict du 14 déc. 2026 + Jibiki) : 219 522 entrées JMdict, dont
+15 336 seulement avec du français ; Jibiki en enrichit 102 079 et en ajoute
+48 647. Résultat : 268 169 entrées, dont **151 149 avec du français** (×10).
+Construction : 19 s, base de 92 Mo.
+
+**Mesure** (`scripts/eval_coverage.py`, 196 mots des 40 phrases de `tests/data/phrases.txt`) :
+
+| Mesure | Résultat |
+|---|---|
+| Mots trouvés | **99,5 %** (absent : 会える, forme « pouvoir rencontrer ») |
+| Mots trouvés avec un sens en français | **94,9 %** (manquent だ, です, いい : sens en anglais) |
+| Découpage + recherche, par phrase | **0,8 ms** (médiane) |
+
+**Limite connue** : quand plusieurs entrées partagent écriture et lecture, on
+préfère le mot courant au mot traduit. Ainsi いい (« bon ») s'affiche en
+anglais plutôt que de prendre 謂 (いい, « sens »), rare mais traduit.
 
 ### Détection des bulles
 

@@ -35,3 +35,8 @@ def test_forme_en_te_et_verbe_auxiliaire():
 
 def test_nom_et_particule_restent_separes():
     assert _surfaces("ここは静かだね") == ["ここ", "は", "静かだ", "ね"]
+
+
+def test_auxiliaire_seul_porte_son_role():
+    da = [w for w in words("猫だ") if w.head.base == "だ"][0]
+    assert da.to_dict()["grammar"] == "« c'est » (familier)"
