@@ -6,6 +6,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'deck.dart';
@@ -16,7 +17,14 @@ Future<Deck> loadDeck() async {
   final prefs = await SharedPreferences.getInstance();
   final text = prefs.getString(_key);
   if (text == null) return Deck(); // premier lancement
-  return Deck.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  try {
+    return Deck.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  } catch (e) {
+    // Sauvegarde illisible (par exemple « {} » écrit par une ancienne
+    // version) : plutôt que de planter au démarrage, on repart de zéro.
+    debugPrint('Sauvegarde illisible, nouveau paquet : $e');
+    return Deck();
+  }
 }
 
 Future<void> saveDeck(Deck deck) async {
