@@ -1,10 +1,10 @@
-// Brique de Romain : le paquet de cartes kana et sa planification FSRS.
+// Le paquet de cartes kana et sa planification FSRS.
 //
-// Ce fichier n'importe pas Flutter : c'est du Dart pur, testable avec
-// `flutter test test/deck_test.dart`.
+// Ce fichier n'importe pas Flutter : c'est du Dart pur, testé par
+// test/deck_test.dart.
 //
-// Attention aux heures : le paquet fsrs exige des DateTime en UTC. Toutes les
-// fonctions ci-dessous reçoivent `now` déjà en UTC (DateTime.now().toUtc()).
+// Le paquet fsrs exige des DateTime en UTC : toutes les méthodes ci-dessous
+// reçoivent `now` déjà en UTC (DateTime.now().toUtc()).
 
 import 'package:fsrs/fsrs.dart';
 
@@ -27,10 +27,10 @@ class Deck {
   final Map<int, Card> cards;
 
   /// Nombre de rangées déjà introduites (0 à 30). La prochaine rangée à
-  /// introduire est donc `kanaRows[rowsIntroduced]`.
+  /// introduire est `kanaRows[rowsIntroduced]`.
   int rowsIntroduced;
 
-  /// Date (locale) du jour où la dernière rangée a été introduite.
+  /// Date locale (sans l'heure) du jour où la dernière rangée a été introduite.
   DateTime? lastNewRowDay;
 
   /// Journal de toutes les révisions. Il servira plus tard à ajuster les
@@ -49,85 +49,95 @@ class Deck {
   })  : cards = cards ?? {},
         logs = logs ?? [];
 
-  /// Les kana à réviser maintenant, mélangés.
+  /// Les kana à réviser maintenant (date d'échéance passée), mélangés.
   List<Kana> dueNow(DateTime now) {
-    // TODO 3 : renvoie la liste des kana dont la carte est due.
-    //  - Parcours `cards` : `for (final entry in cards.entries)` donne
-    //    entry.key (l'id du kana) et entry.value (la Card).
-    //  - Une carte est due si `card.due` n'est pas après `now`.
-    //    Méthode de DateTime utile : isAfter(other) -> bool.
-    //  - Retrouve le Kana à partir de son id : `allKana[id]`.
-    //  - Mélange la liste avant de la renvoyer : `liste.shuffle()` (modifie
-    //    la liste sur place, ne renvoie rien).
-    return kanaRows.first; // bouchon à remplacer : affiche あいうえお
+    final due = [
+      for (final entry in cards.entries)
+        if (!entry.value.due.isAfter(now)) allKana[entry.key],
+    ];
+    due.shuffle();
+    return due;
   }
 
-  /// Introduit la rangée suivante si c'est permis. Renvoie true si une rangée
+  /// Introduit la rangée suivante si c'est permis : au plus une par jour,
+  /// et seulement si 50 cartes ou moins sont dues. Renvoie true si une rangée
   /// a été ajoutée.
   bool maybeIntroduceNewRow(DateTime now) {
-    // TODO 5 : trois conditions pour refuser (return false) :
-    //  - toutes les rangées sont déjà là : rowsIntroduced == kanaRows.length ;
-    //  - une rangée a déjà été ajoutée aujourd'hui : compare `lastNewRowDay`
-    //    avec le jour d'aujourd'hui. Pour obtenir « aujourd'hui » sans l'heure,
-    //    en heure locale : `final local = now.toLocal();` puis
-    //    `DateTime(local.year, local.month, local.day)`. Deux DateTime se
-    //    comparent avec ==.
-    //  - plus de `maxDueForNewRow` cartes sont dues (réutilise dueNow).
-    // Sinon :
-    //  - pour chaque kana de `kanaRows[rowsIntroduced]`, crée sa carte :
-    //    `Card(cardId: kana.id, due: now)` (due: now la rend due tout de
-    //    suite) et range-la dans `cards[kana.id]` ;
-    //  - augmente rowsIntroduced, mets à jour lastNewRowDay, return true.
-    return false; // bouchon à remplacer
+    final today = _localDay(now);
+    if (rowsIntroduced == kanaRows.length) return false; // tout est appris
+    if (lastNewRowDay == today) return false; // déjà fait aujourd'hui
+    if (dueNow(now).length > maxDueForNewRow) return false; // trop de retard
+
+    for (final kana in kanaRows[rowsIntroduced]) {
+      // due: now -> la nouvelle carte est à réviser tout de suite.
+      cards[kana.id] = Card(cardId: kana.id, due: now);
+    }
+    rowsIntroduced++;
+    lastNewRowDay = today;
+    return true;
   }
 
   /// Enregistre une réponse : bonne -> Rating.good, fausse -> Rating.again.
   void review(Kana kana, bool correct, DateTime now) {
-    // TODO 4 :
-    //  - Récupère la carte : `cards[kana.id]!` (le ! dit à Dart « je sais
-    //    qu'elle existe »).
-    //  - Garde-la dans `cardBeforeLastReview` (pour TODO 6).
-    //  - Appelle le planificateur :
-    //      final result = scheduler.reviewCard(card, rating, reviewDateTime: now);
-    //    `result.card` est la carte mise à jour (nouvelle date `due`), et
-    //    `result.reviewLog` la ligne de journal. reviewCard ne modifie pas la
-    //    carte que tu lui passes : il en renvoie une nouvelle.
-    //  - Range result.card dans `cards` et ajoute result.reviewLog à `logs`.
+    final card = cards[kana.id]!;
+    cardBeforeLastReview = card;
+
+    final rating = correct ? Rating.good : Rating.again;
+    // reviewCard ne modifie pas `card` : il renvoie une nouvelle carte, avec
+    // sa nouvelle date d'échéance, et une ligne de journal.
+    final result = scheduler.reviewCard(card, rating, reviewDateTime: now);
+
+    cards[kana.id] = result.card;
+    logs.add(result.reviewLog);
   }
 
-  /// Bouton « faute de frappe » : la dernière réponse comptait comme fausse,
+  /// Bouton « faute de frappe » : la dernière réponse a compté comme fausse,
   /// on la remplace par une bonne. Renvoie false s'il n'y a rien à corriger.
   bool fixTypo(DateTime now) {
-    // TODO 6 :
-    //  - Si cardBeforeLastReview est null, return false.
-    //  - Annule la dernière révision : remets cardBeforeLastReview dans
-    //    `cards` (son cardId est l'id du kana) et retire la dernière ligne
-    //    du journal (`logs.removeLast()`).
-    //  - Refais la révision avec Rating.good (tu peux appeler review avec
-    //    `allKana[...]` et correct: true).
-    //  - Mets cardBeforeLastReview à null (on ne corrige qu'une fois), return true.
-    return false; // bouchon à remplacer
+    final before = cardBeforeLastReview;
+    if (before == null) return false;
+
+    // 1. Annuler la dernière révision.
+    cards[before.cardId] = before;
+    logs.removeLast();
+    // 2. La refaire comme une bonne réponse.
+    review(allKana[before.cardId], true, now);
+    // 3. On ne corrige qu'une fois.
+    cardBeforeLastReview = null;
+    return true;
   }
 
   /// Transforme le paquet en Map, prête pour jsonEncode (voir storage.dart).
-  Map<String, dynamic> toJson() {
-    // TODO 7 : renvoie une Map avec 4 entrées :
-    //  - 'cards' : une LISTE de `card.toMap()` (jsonEncode refuse les Map à
-    //    clés int ; la liste suffit car chaque toMap contient déjà cardId) ;
-    //    écriture courte : `[for (final c in cards.values) c.toMap()]` ;
-    //  - 'rowsIntroduced' : l'entier ;
-    //  - 'lastNewRowDay' : `lastNewRowDay?.toIso8601String()` (texte ou null) ;
-    //  - 'logs' : la liste des `log.toMap()`.
-    return {}; // bouchon à remplacer
-  }
+  Map<String, dynamic> toJson() => {
+        // Une liste plutôt qu'une Map : jsonEncode refuse les clés int, et
+        // chaque carte contient déjà son cardId.
+        'cards': [for (final card in cards.values) card.toMap()],
+        'rowsIntroduced': rowsIntroduced,
+        'lastNewRowDay': lastNewRowDay?.toIso8601String(),
+        'logs': [for (final log in logs) log.toMap()],
+      };
 
   /// L'inverse de toJson.
   static Deck fromJson(Map<String, dynamic> json) {
-    // TODO 7 (suite) : reconstruis le Deck.
-    //  - Card.fromMap(map) et ReviewLog.fromMap(map) refont les objets.
-    //  - Après jsonDecode, une liste est une List<dynamic> : écris
-    //    `for (final m in json['cards'] as List) Card.fromMap(m as Map<String, dynamic>)`.
-    //  - DateTime.parse(texte) relit une date ; pense au cas null.
-    return Deck(); // bouchon à remplacer : repart d'un paquet vide
+    final cardList = [
+      for (final m in json['cards'] as List)
+        Card.fromMap(m as Map<String, dynamic>),
+    ];
+    final day = json['lastNewRowDay'] as String?;
+    return Deck(
+      cards: {for (final card in cardList) card.cardId: card},
+      rowsIntroduced: json['rowsIntroduced'] as int,
+      lastNewRowDay: day == null ? null : DateTime.parse(day),
+      logs: [
+        for (final m in json['logs'] as List)
+          ReviewLog.fromMap(m as Map<String, dynamic>),
+      ],
+    );
   }
+}
+
+/// Le jour local (sans l'heure) correspondant à l'instant [now].
+DateTime _localDay(DateTime now) {
+  final local = now.toLocal();
+  return DateTime(local.year, local.month, local.day);
 }

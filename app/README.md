@@ -31,26 +31,32 @@ flutter test test/answer_check_test.dart  # un seul fichier
 
 ## Fichiers
 
-| Fichier | Rôle | Qui |
-|---|---|---|
-| `lib/main.dart` | point d'entrée : charge le paquet, ajoute la rangée du jour | fourni |
-| `lib/kana_data.dart` | les 142 kana et les romaji acceptés | fourni |
-| `lib/storage.dart` | sauvegarde du paquet sur le téléphone (`shared_preferences`) | fourni |
-| `lib/answer_check.dart` | vérifier la réponse tapée | Romain (TODO 1) |
-| `lib/review_screen.dart` | l'écran de révision | fourni, sauf TODO 2 |
-| `lib/deck.dart` | le paquet, FSRS, nouvelles rangées, faute de frappe, JSON | Romain (TODO 3 à 7) |
+| Fichier | Rôle |
+|---|---|
+| `lib/main.dart` | point d'entrée : charge le paquet, ajoute la rangée du jour, ouvre l'écran |
+| `lib/kana_data.dart` | les 142 kana (30 rangées) et les romaji acceptés |
+| `lib/answer_check.dart` | vérifie la réponse tapée (espaces, majuscules, variantes comme « si » pour し) |
+| `lib/deck.dart` | le paquet : cartes FSRS, cartes dues, nouvelle rangée, faute de frappe, JSON |
+| `lib/storage.dart` | sauvegarde du paquet sur le téléphone (`shared_preferences`) |
+| `lib/review_screen.dart` | l'écran de révision |
 
-## Les TODO, dans l'ordre
+## Comment ça marche
 
-L'appli se lance dès le départ : des « bouchons » (valeurs provisoires) tiennent
-la place de chaque TODO.
+1. **Au lancement**, l'appli relit le paquet sauvegardé et ajoute la rangée
+   suivante (5 kana), sauf si une rangée a déjà été ajoutée aujourd'hui ou si
+   plus de 50 cartes attendent.
+2. **Chaque kana est une carte FSRS** : FSRS retient pour elle une stabilité
+   (combien de jours le souvenir tient), une difficulté et une date
+   d'échéance.
+3. **Une réponse juste** compte comme `Good`, une fausse comme `Again`. FSRS
+   calcule la nouvelle échéance : 1 puis 10 minutes pour une carte nouvelle,
+   puis des jours, de plus en plus espacés, réglés pour 90 % de chances de
+   s'en souvenir.
+4. **« Faute de frappe »** annule le `Again` et le remplace par un `Good`.
+5. **Chaque réponse est sauvegardée** (paquet et journal des révisions) : le
+   journal servira à comparer FSRS avec SM-2 sur tes propres données.
 
-1. `isCorrect` (`answer_check.dart`) : 6 tests dans `test/answer_check_test.dart`.
-2. `_onSubmit` (`review_screen.dart`) : à essayer sur le téléphone.
-3. `dueNow` (`deck.dart`)
-4. `review`
-5. `maybeIntroduceNewRow`
-6. `fixTypo`
-7. `toJson` et `fromJson`
+## Mesure
 
-Les TODO 3 à 7 sont vérifiés par 9 tests dans `test/deck_test.dart`.
+19 tests (`flutter test`) : données des kana, vérification des réponses,
+planification, faute de frappe, sauvegarde.

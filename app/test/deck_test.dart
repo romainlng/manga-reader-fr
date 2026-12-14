@@ -1,4 +1,4 @@
-// Tests de TODO 3 à 7. Ils échouent tant que deck.dart n'est pas écrit.
+// Tests du paquet de cartes (deck.dart).
 // Lancer : flutter test test/deck_test.dart
 
 import 'dart:convert';
@@ -13,7 +13,7 @@ final t0 = DateTime.utc(2027, 1, 4, 9);
 final a = allKana[0]; // あ
 
 void main() {
-  group('nouvelles rangées (TODO 5, avec TODO 3)', () {
+  group('nouvelles rangées', () {
     test('le 1er jour, les 5 kana de あ い う え お sont dus', () {
       final deck = Deck();
       expect(deck.maybeIntroduceNewRow(t0), isTrue);
@@ -41,7 +41,7 @@ void main() {
     });
   });
 
-  group('révisions (TODO 4)', () {
+  group('révisions', () {
     test('bonne réponse : la carte n\'est plus due tout de suite', () {
       final deck = Deck()..maybeIntroduceNewRow(t0);
       deck.review(a, true, t0);
@@ -66,7 +66,7 @@ void main() {
     });
   });
 
-  group('faute de frappe (TODO 6)', () {
+  group('faute de frappe', () {
     test('rien à corriger au départ', () {
       final deck = Deck()..maybeIntroduceNewRow(t0);
       expect(deck.fixTypo(t0), isFalse);
@@ -85,7 +85,7 @@ void main() {
     });
   });
 
-  group('sauvegarde (TODO 7)', () {
+  group('sauvegarde', () {
     test('toJson puis fromJson redonne le même paquet', () {
       final deck = Deck()..maybeIntroduceNewRow(t0);
       deck.review(a, false, t0);

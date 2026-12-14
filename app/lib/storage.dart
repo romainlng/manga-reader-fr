@@ -2,8 +2,7 @@
 //
 // shared_preferences stocke des petites valeurs (texte, nombres) qui survivent
 // à la fermeture de l'appli. On y range tout le paquet sous forme de texte
-// JSON. Ça ne marchera vraiment qu'une fois Deck.toJson / Deck.fromJson
-// écrits (TODO 7) : d'ici là, l'appli repart de zéro à chaque lancement.
+// JSON (voir Deck.toJson et Deck.fromJson).
 
 import 'dart:convert';
 

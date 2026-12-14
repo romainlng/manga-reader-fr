@@ -53,15 +53,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   /// Appelée quand tu valides ta réponse (touche Entrée du clavier).
   void _onSubmit(String typed) {
-    // TODO 2 :
-    //  a) Vérifie la réponse : isCorrect(_current!, typed).
-    //  b) Enregistre-la : widget.deck.review(_current!, ..., _now());
-    //     (ne fait rien tant que TODO 4 n'est pas écrit).
-    //  c) Range le résultat dans _lastAnswerCorrect, DANS un setState :
-    //       setState(() { _lastAnswerCorrect = ...; });
-    //     Sans setState, la variable change mais l'écran ne se redessine pas.
-    //  d) Sauvegarde : saveDeck(widget.deck);
-    //     (ne sauve rien tant que TODO 7 n'est pas écrit).
+    final kana = _current!;
+    final correct = isCorrect(kana, typed);
+    widget.deck.review(kana, correct, _now());
+    // setState : change l'état ET redessine l'écran (affiche la correction).
+    setState(() => _lastAnswerCorrect = correct);
+    saveDeck(widget.deck);
   }
 
   void _onNext() {

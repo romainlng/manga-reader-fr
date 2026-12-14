@@ -1,4 +1,4 @@
-// Tests de TODO 1. Ils échouent tant que isCorrect n'est pas écrit.
+// Tests de isCorrect (answer_check.dart).
 // Lancer : flutter test test/answer_check_test.dart
 
 import 'package:flutter_test/flutter_test.dart';
