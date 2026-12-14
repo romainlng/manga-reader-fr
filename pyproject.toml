@@ -9,8 +9,20 @@ description = "Lecteur de manga japonais pour francophones"
 requires-python = ">=3.11"
 license = "MIT"
 
+# Dépendances du serveur, installées avec : pip install -e ".[ocr,dev]"
+dependencies = [
+    "sudachipy>=0.7",        # découpage en mots (Apache-2.0)
+    "sudachidict-core",      # dictionnaire de Sudachi (Apache-2.0)
+    "fastapi>=0.115",        # API (MIT)
+    "uvicorn>=0.30",         # serveur web qui fait tourner FastAPI (BSD-3)
+    "python-multipart",      # réception des images envoyées par l'appli (Apache-2.0)
+    "pillow>=10",            # lecture des images (MIT-CMU)
+]
+
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+# L'OCR (PyTorch + modèle, ~1 Go) est à part : les tests et la CI n'en ont pas besoin.
+ocr = ["manga-ocr>=0.1.16"]  # Apache-2.0
+dev = ["pytest>=8", "httpx"]
 
 [tool.setuptools]
 # Seul `server/` est un paquet Python. Sans cette ligne, setuptools voit

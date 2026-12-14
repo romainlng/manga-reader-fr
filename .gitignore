@@ -249,8 +249,7 @@ app/ios/Flutter/Generated.xcconfig
 pages/
 samples/private/
 # Dictionnaires et poids de modèles : téléchargés par script, jamais versionnés.
-data/raw/
-data/build/
+/data/
 models/
 *.onnx
 *.pt

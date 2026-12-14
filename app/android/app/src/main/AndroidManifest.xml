@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Joindre le serveur sur le PC. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- usesCleartextTraffic : autorise http:// (sans S) vers le PC sur le Wi-Fi
+         de la maison. À remplacer par HTTPS si le serveur sort un jour du réseau local. -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="kana_app"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

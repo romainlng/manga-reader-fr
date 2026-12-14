@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Extrait au format JMdict, écrit à la main pour les tests (entrées simplifiées). -->
+<!DOCTYPE JMdict [
+<!ENTITY v1 "Ichidan verb">
+<!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY pn "pronoun">
+<!ENTITY prt "particle">
+]>
+<JMdict>
+<entry>
+<ent_seq>1358280</ent_seq>
+<k_ele><keb>食べる</keb><ke_pri>ichi1</ke_pri></k_ele>
+<k_ele><keb>喰べる</keb></k_ele>
+<r_ele><reb>たべる</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>&v1;</pos><gloss>to eat</gloss></sense>
+<sense><gloss>to live on (e.g. a salary)</gloss></sense>
+<sense><gloss xml:lang="fre">manger</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1001</ent_seq>
+<k_ele><keb>角</keb><ke_pri>news1</ke_pri></k_ele>
+<r_ele><reb>かど</reb><re_pri>news1</re_pri></r_ele>
+<sense><pos>&n;</pos><gloss>corner</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1002</ent_seq>
+<k_ele><keb>角</keb></k_ele>
+<r_ele><reb>つの</reb></r_ele>
+<sense><pos>&n;</pos><gloss>horn</gloss><gloss xml:lang="fre">corne</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1003</ent_seq>
+<k_ele><keb>お前</keb><ke_pri>spec1</ke_pri></k_ele>
+<r_ele><reb>おまえ</reb><re_pri>spec1</re_pri></r_ele>
+<sense><pos>&pn;</pos><gloss>you (familiar or derogatory)</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1004</ent_seq>
+<r_ele><reb>は</reb><re_pri>spec1</re_pri></r_ele>
+<sense><pos>&prt;</pos><gloss>topic marker particle</gloss></sense>
+</entry>
+</JMdict>
