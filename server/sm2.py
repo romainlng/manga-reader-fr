@@ -99,8 +99,7 @@ def review(card: Card, q: int, today: date) -> Card:
     Ne gère PAS la répétition le jour même quand q < 4 : c'est le rôle de
     la boucle de session (le quiz), pas de l'algorithme.
     """
-  
-    if not Q_MIN <= q <= Q_MAX:
+    if not isinstance(q, int) or not Q_MIN <= q <= Q_MAX:
         raise ValueError(f"q doit être entre {Q_MIN} et {Q_MAX}, reçu {q}")
 
     if q >= Q_PASS:
@@ -110,7 +109,7 @@ def review(card: Card, q: int, today: date) -> Card:
         interval = next_interval(n, card.interval, ef)
     else:
         # Oubli (convention B) : on repart à n = 1, révision demain, EF inchangé
-        ef = card.ef
+        ef = update_ef(card.ef, q)
         n = 1
         interval = 1
 
