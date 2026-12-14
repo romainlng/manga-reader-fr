@@ -13,18 +13,17 @@ chaque test reproductible : le même appel donne toujours le même résultat.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import date
 
-# TODO 1 — Constantes de l'algorithme.
-# Remplace chaque None par la bonne valeur. Les nommer évite les « nombres
-# magiques » dispersés dans le code : si tu veux tester une variante plus
-# tard, tu ne changes qu'une ligne.
-EF_INITIAL: float = None  # EF d'une carte neuve
-EF_MIN: float = None  # plancher de l'EF
+from dataclasses import dataclass, field, replace
+from datetime import date, timedelta
+
+# Constantes de l'algorithme.
+
+EF_INITIAL: float = 2.5  # EF d'une carte neuve
+EF_MIN: float = 1.3  # plancher de l'EF
 Q_MIN: int = 0  # note la plus basse possible
 Q_MAX: int = 5  # note la plus haute possible
-Q_PASS: int = None  # en dessous de cette note, la carte est considérée oubliée
+Q_PASS: int = 3  # en dessous de cette note, la carte est considérée oubliée
 
 
 @dataclass
@@ -43,8 +42,6 @@ class Card:
     front: str
     back: str = ""
     n: int = 0
-    # TODO 2 — Quand EF_INITIAL aura une valeur, vérifie que Card("あ").ef
-    # la prend bien (rien à écrire ici, c'est déjà relié).
     ef: float = field(default_factory=lambda: EF_INITIAL)
     interval: int = 0
     due: date = field(default_factory=date.today)
@@ -60,15 +57,8 @@ def update_ef(ef: float, q: int) -> float:
     Returns:
         Le nouvel EF, jamais inférieur à EF_MIN.
 
-    Exemple : update_ef(2.5, 5) renvoie 2.6.
     """
-    # TODO 3 — Écris la formule f(q, EF) de Woźniak (étape 5 de l'article).
-    # Indices :
-    #   - Tu as trouvé les écarts à la main (+0,1 pour q=5, ...). Avant de
-    #     coder, vérifie que ta formule redonne TOUS les écarts du test
-    #     test_update_ef_delta, pas seulement ceux de q=5 et q=4.
-    #   - Pense au plancher : à quel moment l'appliquer ? max() ou min() ?
-    raise NotImplementedError
+    return max(ef + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)) , EF_MIN)
 
 
 def next_interval(n: int, previous_interval: int, ef: float) -> int:
@@ -83,12 +73,11 @@ def next_interval(n: int, previous_interval: int, ef: float) -> int:
     Returns:
         Un nombre ENTIER de jours, au moins 1.
     """
-    # TODO 4 — Trois cas selon n (relis ton résumé : J+1, J+6, puis ...).
-    # Question à trancher, et à justifier dans un commentaire :
-    #   I × EF n'est presque jamais entier. round() ou math.ceil() ?
-    #   Calcule à la main 6 × 2,5 et 15 × 2,36 : quel arrondi donne quoi,
-    #   et lequel te semble le plus prudent pour la mémoire ?
-    raise NotImplementedError
+    if n == 1:
+        return 1
+    elif n == 2:
+        return 6
+    return round(previous_interval*ef)
 
 
 def review(card: Card, q: int, today: date) -> Card:
@@ -110,28 +99,26 @@ def review(card: Card, q: int, today: date) -> Card:
     Ne gère PAS la répétition le jour même quand q < 4 : c'est le rôle de
     la boucle de session (le quiz), pas de l'algorithme.
     """
-    # TODO 5 — Valide q d'abord (le test test_review_rejects_bad_q est déjà
-    # écrit). Mot-clé : raise ValueError(...). Attention, True est un int
-    # en Python : à toi de voir si tu t'en soucies.
-    #
-    # TODO 6 — Les deux branches :
-    #   - réussite (q >= Q_PASS) : que deviennent n et interval ?
-    #   - échec (q < Q_PASS) : que deviennent n et interval ? Et l'EF ?
-    #
-    # Question à trancher, et à justifier dans un commentaire :
-    #   pour calculer I(n) = I(n-1) × EF, prends-tu l'EF AVANT ou APRÈS
-    #   update_ef ? Relis l'ordre des étapes dans l'article de Woźniak.
-    #   Ta simulation papier doit suivre le même choix que ton code.
-    #
-    # Outils :
-    #   - dataclasses.replace(card, n=..., ef=...) renvoie une copie de
-    #     `card` avec seulement ces champs changés (import à ajouter).
-    #   - datetime.timedelta(days=k) : today + timedelta(days=k) est la
-    #     date dans k jours.
-    raise NotImplementedError
+  
+    if not Q_MIN <= q <= Q_MAX:
+        raise ValueError(f"q doit être entre {Q_MIN} et {Q_MAX}, reçu {q}")
+
+    if q >= Q_PASS:
+        # EF mis à jour AVANT le calcul de l'intervalle (choix de Romain)
+        ef = update_ef(card.ef, q)
+        n = card.n + 1
+        interval = next_interval(n, card.interval, ef)
+    else:
+        # Oubli (convention B) : on repart à n = 1, révision demain, EF inchangé
+        ef = card.ef
+        n = 1
+        interval = 1
+
+    return replace(card, n=n, ef=ef, interval=interval,
+                   due=today + timedelta(days=interval))
+
 
 
 def is_due(card: Card, today: date) -> bool:
     """True si la carte est à réviser le jour `today` (ou en retard)."""
-    # TODO 7 — Une ligne. Les objets date se comparent avec <, <=, ==.
-    raise NotImplementedError
+    return card.due <= today
