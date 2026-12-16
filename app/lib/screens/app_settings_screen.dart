@@ -44,7 +44,13 @@ class AppSettingsScreen extends StatelessWidget {
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                         const SizedBox(width: 14),
-                        const StickerTitle('Réglages', color: Pastel.sky),
+                        const Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: StickerTitle('Réglages', color: Pastel.sky),
+                          ),
+                        ),
                       ],
                     ),
                   ),

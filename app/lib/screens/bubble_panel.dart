@@ -92,10 +92,13 @@ class BubblePanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 110),
-            child: SingleChildScrollView(
-              child: SentenceView(words: r.words, onTap: onWord, showReadings: furigana),
+          // Flexible : la phrase rétrécit (et défile) si le panneau manque de place.
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 110),
+              child: SingleChildScrollView(
+                child: SentenceView(words: r.words, onTap: onWord, showReadings: furigana),
+              ),
             ),
           ),
           const SizedBox(height: 8),

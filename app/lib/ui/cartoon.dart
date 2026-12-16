@@ -621,14 +621,16 @@ class KanjiChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: 62,
-          height: 70,
+          // Taille minimale seulement : la case grandit avec le texte agrandi.
+          constraints: const BoxConstraints(minWidth: 62, minHeight: 70),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: line, width: 2.5),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(kanji, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: text, height: 1.1)),

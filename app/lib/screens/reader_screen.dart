@@ -26,6 +26,7 @@ import '../settings.dart';
 import '../settings_screen.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
+import '../ui/text_prompt.dart';
 import '../word_view.dart';
 import 'bubble_panel.dart';
 
@@ -193,22 +194,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _editText() async {
-    final controller = TextEditingController(text: _reading?.text ?? '');
-    final text = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Corriger le texte'),
-        content: TextField(controller: controller, autofocus: true, maxLines: null),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Analyser'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
+    final text = (await showTextPrompt(
+      context,
+      title: 'Corriger le texte',
+      confirm: 'Analyser',
+      fields: [promptField(initial: _reading?.text ?? '', maxLines: null)],
+    ))?.single;
     if (text != null && text.isNotEmpty) await _run((api) => api.analyze(text));
   }
 
