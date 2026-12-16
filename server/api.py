@@ -7,6 +7,8 @@ Points d'accès :
 - POST /read     : photo (multipart, champ « image ») + cadre de la bulle
                    (champ « box » = « x0,y0,x1,y1 » en fractions de 0 à 1,
                    facultatif) -> texte + mots
+- POST /detect   : photo (multipart, champ « image ») -> zones de texte
+                   (cadres en fractions), dans l'ordre de lecture japonais
 - POST /analyze  : texte JSON {"text": "..."} -> mots (pour corriger l'OCR à la main)
 
 Sécurité : pas de comptes en v1. Chaque requête doit porter l'en-tête
@@ -27,6 +29,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadF
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
+from server.bubbles import BubbleDetector, load_detector, postprocess
 from server.dictionary.lookup import DEFAULT_PATH, Dictionary
 from server.ocr import OcrEngine, load_manga_ocr
 from server.pipeline import Reader
@@ -62,9 +65,27 @@ def parse_box(box: str, size: tuple[int, int]) -> tuple[int, int, int, int]:
     return round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)
 
 
+def load_image(image: UploadFile) -> Image.Image:
+    """Lit la photo envoyée par l'appli, remise à l'endroit."""
+    data = image.file.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Image trop lourde (10 Mo max)")
+    try:
+        img = Image.open(io.BytesIO(data))
+        img.load()
+    except (UnidentifiedImageError, OSError):
+        raise HTTPException(status_code=400, detail="Image illisible") from None
+    # Une photo de téléphone est souvent stockée couchée, avec une étiquette
+    # EXIF « à tourner de 90° » : on applique cette rotation avant tout.
+    # Les cadres (box) sont donc toujours exprimés sur l'image remise à l'endroit.
+    return ImageOps.exif_transpose(img)
+
+
 def create_app(reader: Reader | None = None, api_key: str | None = None,
-               ocr: OcrEngine | None = None) -> FastAPI:
-    """Construit l'application. Les tests passent un faux OCR et une clé connue."""
+               ocr: OcrEngine | None = None,
+               detector: BubbleDetector | None = None) -> FastAPI:
+    """Construit l'application. Les tests passent un faux OCR, un faux
+    détecteur et une clé connue."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -73,6 +94,8 @@ def create_app(reader: Reader | None = None, api_key: str | None = None,
         app.state.reader = reader or Reader(
             ocr=ocr or load_manga_ocr(), dictionary=Dictionary(DEFAULT_PATH)
         )
+        # En vrai (reader non fourni), on charge aussi le détecteur de bulles.
+        app.state.detector = detector or (None if reader else load_detector())
         yield
 
     app = FastAPI(title="manga-reader-fr", lifespan=lifespan)
@@ -97,22 +120,36 @@ def create_app(reader: Reader | None = None, api_key: str | None = None,
     @app.post("/read", dependencies=[Depends(check_key)])
     def read(image: UploadFile = File(...), box: str | None = Form(default=None)) -> dict:
         t0 = time.perf_counter()
-        data = image.file.read(MAX_IMAGE_BYTES + 1)
-        if len(data) > MAX_IMAGE_BYTES:
-            raise HTTPException(status_code=413, detail="Image trop lourde (10 Mo max)")
-        try:
-            img = Image.open(io.BytesIO(data))
-            img.load()
-        except (UnidentifiedImageError, OSError):
-            raise HTTPException(status_code=400, detail="Image illisible") from None
-        # Une photo de téléphone est souvent stockée couchée, avec une étiquette
-        # EXIF « à tourner de 90° » : on applique cette rotation avant tout.
-        img = ImageOps.exif_transpose(img)
+        img = load_image(image)
         if box:
             img = img.crop(parse_box(box, img.size))
         result = app.state.reader.read_image(img)
         result["timings_ms"]["total"] = round((time.perf_counter() - t0) * 1000, 1)
         return result
+
+    @app.post("/detect", dependencies=[Depends(check_key)])
+    def detect(image: UploadFile = File(...)) -> dict:
+        t0 = time.perf_counter()
+        if app.state.detector is None:
+            raise HTTPException(status_code=503, detail="Détecteur de bulles non chargé")
+        img = load_image(image)
+        t1 = time.perf_counter()
+        boxes = postprocess(app.state.detector(img), img.width, img.height)
+        t2 = time.perf_counter()
+        return {
+            "width": img.width,
+            "height": img.height,
+            # Déjà dans l'ordre de lecture : l'appli numérote 1, 2, 3…
+            "bubbles": [
+                {"box": b.to_fractions(img.width, img.height),
+                 "score": round(b.score, 3), "kind": b.kind}
+                for b in boxes
+            ],
+            "timings_ms": {
+                "detect": round((t2 - t1) * 1000, 1),
+                "total": round((t2 - t0) * 1000, 1),
+            },
+        }
 
     return app
 

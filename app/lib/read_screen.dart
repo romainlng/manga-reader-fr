@@ -1,10 +1,16 @@
-// L'écran principal : photographier une page, entourer une bulle, la lire.
+// L'écran principal : photographier une page, toucher une bulle, la lire.
 //
 // Étapes pour l'utilisateur :
 //   1. « Photo » (appareil photo) ou « Galerie » (capture d'écran d'un manga numérique) ;
-//   2. glisser le doigt pour tracer un cadre autour de la bulle ;
-//   3. « Lire » : le serveur renvoie la phrase découpée en mots ;
+//   2. le serveur détecte les bulles (POST /detect) : elles s'affichent
+//      encadrées et numérotées dans l'ordre de lecture ;
+//   3. toucher une bulle la lit (POST /read sur son cadre) ; « Bulle suivante »
+//      lit la suivante dans l'ordre ;
 //   4. appui sur un mot -> fiche avec lecture, sens, bouton « Ajouter ».
+//
+// Secours : si une bulle est manquée, on l'entoure du doigt puis « Lire le cadre ».
+// Il n'y a plus de « Lire toute l'image » : manga-ocr ne lit qu'un bloc de
+// texte à la fois et invente une phrase face à une page entière.
 
 import 'dart:typed_data';
 
@@ -12,6 +18,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api_client.dart';
+import 'bubbles.dart';
 import 'reading.dart';
 import 'settings.dart';
 import 'settings_screen.dart';
@@ -32,9 +39,12 @@ class _ReadScreenState extends State<ReadScreen> {
   ServerSettings? _settings;
   Uint8List? _photo;
   Size? _photoSize; // taille de la photo en pixels
-  Rect? _box; // cadre de la bulle, en fractions (0 à 1) de la photo
+  List<Bubble> _bubbles = const []; // bulles détectées, dans l'ordre de lecture
+  int? _selected; // numéro de la bulle lue (index dans _bubbles)
+  Rect? _box; // cadre tracé à la main, en fractions (0 à 1) de la photo
   Offset? _dragStart;
   bool _loading = false;
+  bool _detected = false; // la détection a-t-elle déjà tourné sur cette photo ?
   String? _error;
   Reading? _reading;
 
@@ -56,33 +66,74 @@ class _ReadScreenState extends State<ReadScreen> {
     setState(() {
       _photo = bytes;
       _photoSize = Size(decoded.width.toDouble(), decoded.height.toDouble());
+      _bubbles = const [];
+      _selected = null;
+      _detected = false;
       _box = null;
       _reading = null;
       _error = null;
     });
+    await _detect();
   }
 
-  Future<void> _run(Future<Reading> Function(ApiClient) call) async {
+  /// Appelle le serveur avec la barre de chargement ; renvoie null en cas d'erreur
+  /// (le message est alors affiché).
+  Future<T?> _call<T>(Future<T> Function(ApiClient) call) async {
     final settings = _settings;
     if (settings == null || !settings.isComplete) {
       await _openSettings();
-      return;
+      return null;
     }
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final reading = await call(ApiClient(settings));
-      if (mounted) setState(() => _reading = reading);
+      return await call(ApiClient(settings));
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
+      return null;
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  void _read() => _run((api) => api.read(_photo!, _box ?? const Rect.fromLTRB(0, 0, 1, 1)));
+  Future<void> _run(Future<Reading> Function(ApiClient) call) async {
+    final reading = await _call(call);
+    if (reading != null && mounted) setState(() => _reading = reading);
+  }
+
+  Future<void> _detect() async {
+    final photo = _photo!;
+    final detection = await _call((api) => api.detect(photo));
+    if (detection == null || !mounted || photo != _photo) return; // autre photo entre-temps
+    setState(() {
+      _bubbles = detection.bubbles;
+      _detected = true;
+    });
+  }
+
+  /// Lit la bulle numéro [index] (0 = la première dans l'ordre de lecture).
+  void _readBubble(int index) {
+    setState(() {
+      _selected = index;
+      _box = null;
+      _reading = null;
+    });
+    _run((api) => api.read(_photo!, _bubbles[index].box));
+  }
+
+  /// Lit le cadre tracé à la main.
+  void _readBox() {
+    setState(() => _selected = null);
+    _run((api) => api.read(_photo!, _box!));
+  }
+
+  /// Prochaine bulle à lire dans l'ordre, ou null si on est à la dernière.
+  int? get _next {
+    final next = _selected == null ? 0 : _selected! + 1;
+    return next < _bubbles.length ? next : null;
+  }
 
   Future<void> _editText() async {
     final controller = TextEditingController(text: _reading?.text ?? '');
@@ -169,7 +220,9 @@ class _ReadScreenState extends State<ReadScreen> {
           Expanded(flex: 3, child: _photo == null ? _buildEmpty() : _buildPhoto()),
           if (_loading) const LinearProgressIndicator(),
           if (_error != null || _reading != null)
-            Expanded(flex: 2, child: _buildResult()),
+            Expanded(flex: 2, child: _buildResult())
+          else if (_detected && !_loading)
+            _buildHint(),
         ],
       ),
       bottomNavigationBar: _buildActions(),
@@ -181,7 +234,7 @@ class _ReadScreenState extends State<ReadScreen> {
       child: Padding(
         padding: EdgeInsets.all(32),
         child: Text(
-          'Photographie une page de ton manga,\npuis entoure une bulle avec le doigt.',
+          'Photographie une page de ton manga :\nles bulles sont trouvées toutes seules,\ntouche celle que tu veux lire.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 18),
         ),
@@ -202,9 +255,17 @@ class _ReadScreenState extends State<ReadScreen> {
           );
 
       return GestureDetector(
+        // Toucher : lit la bulle sous le doigt.
+        onTapUp: (d) {
+          if (_loading) return;
+          final i = bubbleAt(_bubbles, toFraction(d.localPosition));
+          if (i != null) _readBubble(i);
+        },
+        // Glisser : trace un cadre à la main (secours si une bulle est manquée).
         onPanStart: (d) => setState(() {
           _dragStart = toFraction(d.localPosition);
           _box = null;
+          _selected = null;
         }),
         onPanUpdate: (d) => setState(() {
           _box = Rect.fromPoints(_dragStart!, toFraction(d.localPosition));
@@ -213,11 +274,30 @@ class _ReadScreenState extends State<ReadScreen> {
           fit: StackFit.expand,
           children: [
             Image.memory(_photo!, fit: BoxFit.contain),
-            CustomPaint(painter: _BoxPainter(_box, dest)),
+            CustomPaint(painter: _OverlayPainter(
+              bubbles: _bubbles,
+              selected: _selected,
+              box: _box,
+              dest: dest,
+              color: Theme.of(context).colorScheme.primary,
+            )),
           ],
         ),
       );
     });
+  }
+
+  /// Après la détection, avant toute lecture : combien de bulles, et quoi faire.
+  Widget _buildHint() {
+    final n = _bubbles.length;
+    final text = n == 0
+        ? 'Aucune bulle trouvée. Entoure un texte du doigt, puis « Lire le cadre ».'
+        : '$n bulle${n > 1 ? 's' : ''} trouvée${n > 1 ? 's' : ''}. Touche une bulle pour la lire, '
+            'ou entoure du doigt un texte oublié.';
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Text(text, textAlign: TextAlign.center),
+    );
   }
 
   Widget _buildResult() {
@@ -256,6 +336,37 @@ class _ReadScreenState extends State<ReadScreen> {
     );
   }
 
+  /// Le gros bouton change selon la situation :
+  /// cadre tracé à la main -> « Lire le cadre » ; bulles détectées -> « Bulle
+  /// suivante » ; détection pas encore faite ou ratée -> « Trouver les bulles ».
+  Widget _buildMainButton() {
+    final busy = _photo == null || _loading;
+    if (_box != null) {
+      return FilledButton.icon(
+        onPressed: busy ? null : _readBox,
+        icon: const Icon(Icons.crop_free),
+        label: const Text('Lire le cadre'),
+      );
+    }
+    if (_bubbles.isNotEmpty) {
+      final next = _next;
+      return FilledButton.icon(
+        onPressed: busy || next == null ? null : () => _readBubble(next),
+        icon: const Icon(Icons.translate),
+        label: Text(next == null
+            ? 'Dernière bulle'
+            : _selected == null
+                ? 'Lire la bulle 1'
+                : 'Bulle suivante (${next + 1}/${_bubbles.length})'),
+      );
+    }
+    return FilledButton.icon(
+      onPressed: busy || _detected ? null : _detect,
+      icon: const Icon(Icons.search),
+      label: const Text('Trouver les bulles'),
+    );
+  }
+
   Widget _buildActions() {
     return SafeArea(
       child: Padding(
@@ -274,13 +385,7 @@ class _ReadScreenState extends State<ReadScreen> {
               onPressed: _loading ? null : () => _pick(ImageSource.gallery),
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: _photo == null || _loading ? null : _read,
-                icon: const Icon(Icons.translate),
-                label: Text(_box == null ? 'Lire toute l\'image' : 'Lire la bulle'),
-              ),
-            ),
+            Expanded(child: _buildMainButton()),
           ],
         ),
       ),
@@ -288,23 +393,39 @@ class _ReadScreenState extends State<ReadScreen> {
   }
 }
 
-/// Dessine le cadre de la bulle par-dessus la photo, et assombrit le reste.
-class _BoxPainter extends CustomPainter {
-  _BoxPainter(this.box, this.dest);
+/// Dessine par-dessus la photo : les bulles détectées (numérotées), la bulle
+/// en cours de lecture, et le cadre tracé à la main (le reste est assombri).
+class _OverlayPainter extends CustomPainter {
+  _OverlayPainter({
+    required this.bubbles,
+    required this.selected,
+    required this.box,
+    required this.dest,
+    required this.color,
+  });
 
+  final List<Bubble> bubbles;
+  final int? selected;
   final Rect? box; // en fractions de la photo
   final Rect dest; // où la photo est dessinée, en pixels d'écran
+  final Color color;
+
+  /// Fractions de la photo -> pixels de l'écran.
+  Rect _toScreen(Rect b) => Rect.fromLTRB(
+        dest.left + b.left * dest.width,
+        dest.top + b.top * dest.height,
+        dest.left + b.right * dest.width,
+        dest.top + b.bottom * dest.height,
+      );
 
   @override
   void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < bubbles.length; i++) {
+      _paintBubble(canvas, _toScreen(bubbles[i].box), i + 1, i == selected);
+    }
     final b = box;
     if (b == null) return;
-    final r = Rect.fromLTRB(
-      dest.left + b.left * dest.width,
-      dest.top + b.top * dest.height,
-      dest.left + b.right * dest.width,
-      dest.top + b.bottom * dest.height,
-    );
+    final r = _toScreen(b);
     final shade = Path()
       ..addRect(Offset.zero & size)
       ..addRect(r)
@@ -319,7 +440,37 @@ class _BoxPainter extends CustomPainter {
     );
   }
 
+  /// Un cadre arrondi et une pastille numérotée en haut à droite (on lit
+  /// de droite à gauche, l'œil arrive par là).
+  void _paintBubble(Canvas canvas, Rect r, int number, bool isSelected) {
+    final rr = RRect.fromRectAndRadius(r, const Radius.circular(6));
+    if (isSelected) canvas.drawRRect(rr, Paint()..color = color.withValues(alpha: 0.18));
+    canvas.drawRRect(
+      rr,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = isSelected ? 3 : 1.5
+        ..color = isSelected ? color : color.withValues(alpha: 0.7),
+    );
+    const radius = 10.0;
+    final center = Offset(r.right, r.top);
+    canvas.drawCircle(center, radius, Paint()..color = color);
+    final label = TextPainter(
+      text: TextSpan(
+        text: '$number',
+        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    label.paint(canvas, center - Offset(label.width / 2, label.height / 2));
+  }
+
   @override
-  bool shouldRepaint(_BoxPainter old) => old.box != box || old.dest != dest;
+  bool shouldRepaint(_OverlayPainter old) =>
+      old.bubbles != bubbles ||
+      old.selected != selected ||
+      old.box != box ||
+      old.dest != dest ||
+      old.color != color;
 }
 

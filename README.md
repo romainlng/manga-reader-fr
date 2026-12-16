@@ -39,8 +39,8 @@
 | # | Étape | Résultat attendu | État |
 |---|---|---|---|
 | 1 | Socle + entraîneur kana | SM-2 testé, entraîneur kana FSRS sur le téléphone | ✅ |
-| 2 | Une bulle lue en français | Photo → bulle entourée → mots, lectures, sens en français, ajout aux révisions | 🔄 en cours |
-| 3 | Serveur API | Le PC reçoit une photo et renvoie bulles + mots en JSON | ⏳ |
+| 2 | Une bulle lue en français | Photo → bulle entourée → mots, lectures, sens en français, ajout aux révisions | ✅ |
+| 3 | Détection des bulles | Photo de la page → bulles trouvées seules, numérotées dans l'ordre de lecture → on touche pour lire | 🔄 en cours |
 | 4 | Appli Flutter | Photo de la page → bulles cliquables → définitions | ⏳ |
 | 5 | Révision dans l'appli | Mots ajoutés au paquet, révision SM-2 sur le téléphone | ⏳ |
 | 6 | README, tests, démo | Dépôt propre, v1 | ⏳ |
@@ -68,7 +68,7 @@ Lancer le serveur :
 
 ```powershell
 python -m server.keygen                               # crée la clé, à taper dans l'appli
-uvicorn server.api:app --host 0.0.0.0 --port 8000     # 1er lancement : télécharge le modèle OCR (~450 Mo)
+uvicorn server.api:app --host 0.0.0.0 --port 8000     # 1er lancement : télécharge l'OCR (~450 Mo) et le détecteur (~170 Mo)
 ```
 
 Windows demande d'autoriser Python sur le réseau : accepter pour le réseau
@@ -206,7 +206,60 @@ anglais plutôt que de prendre 謂 (いい, « sens »), rare mais traduit.
 
 ### Détection des bulles
 
-> TODO (Romain). Mesure : …
+Code : [`server/bubbles.py`](server/bubbles.py), route `POST /detect` dans
+[`server/api.py`](server/api.py), affichage dans [`app/lib/read_screen.dart`](app/lib/read_screen.dart).
+
+**Pourquoi** : manga-ocr lit **un seul bloc de texte** à la fois. Si on lui
+donne une page entière ou plusieurs bulles, il ne sait pas par où commencer
+et invente une phrase plausible (test du 16 déc. : « それでも » au lieu des
+5 bulles de la page). Il faut donc d'abord trouver chaque bulle, puis la lire seule.
+
+**Le modèle** : [`ogkalu/comic-text-and-bubble-detector`](https://huggingface.co/ogkalu/comic-text-and-bubble-detector)
+(Apache-2.0), un **RT-DETR-v2** de 43 M de paramètres entraîné sur ~11 000
+pages de manga, webtoon et comics. RT-DETR est un détecteur d'objets à base de
+Transformer (comme le ViT de manga-ocr) : un réseau ResNet-50 extrait les
+motifs de l'image, puis 300 « requêtes » apprises cherchent chacune un objet
+et renvoient un cadre, une classe et un score. Pas de seuil de chevauchement à
+régler comme avec YOLO : le modèle apprend à ne pas sortir deux fois le même objet.
+
+Il connaît trois classes : `bubble` (le contour de la bulle), `text_bubble`
+(le texte dans une bulle) et `text_free` (narration, texte hors bulle). On garde
+les deux classes de **texte** : leur cadre est serré sur les caractères, ce que
+manga-ocr préfère.
+
+**Étapes** :
+1. La photo est remise à l'endroit (EXIF), réduite à 640 × 640 et passée au modèle.
+2. On garde les cadres de texte de score ≥ 0,4 et on retire les doublons
+   (un même texte vu deux fois, ou un petit cadre inclus dans un grand).
+3. Chaque cadre reçoit une petite marge (10 % de son petit côté), pour ne pas
+   couper les furigana.
+4. **Ordre de lecture japonais** : on prend la bulle la plus haute ; toutes
+   celles qui commencent au-dessus de son milieu forment une « rangée », lue de
+   **droite à gauche** ; puis on passe à la rangée suivante.
+5. L'appli dessine les cadres numérotés. Toucher une bulle envoie son cadre à
+   `POST /read` (OCR + mots) ; « Bulle suivante » lit la suivante dans l'ordre.
+   Une bulle oubliée s'entoure encore du doigt (« Lire le cadre »).
+
+**Pourquoi ce modèle** :
+
+| Candidat | Licence | Pour | Contre |
+|---|---|---|---|
+| **comic-text-and-bubble-detector** (choisi) | Apache-2.0 | Classes « texte dans / hors bulle », tourne avec `transformers` (déjà installé pour manga-ocr) | 172 Mo, ~0,4 s sur CPU |
+| [comic-text-detector](https://github.com/dmMaze/comic-text-detector) (utilisé par mokuro) | GPL-3.0 | Éprouvé sur le manga, donne aussi les lignes | Licence GPL, incompatible avec un dépôt MIT si on l'intègre ; poids hors Hugging Face |
+| Modèles YOLO entraînés sur Manga109 | souvent AGPL (Ultralytics) | Rapides | Bibliothèque Ultralytics en AGPL ; Manga109 limité à un usage académique |
+
+**Mesures** ([`scripts/eval_detect.py`](scripts/eval_detect.py), sur mes propres pages, non publiées) :
+
+| Mesure | Résultat |
+|---|---|
+| Précision (cadres justes / cadres trouvés) | à mesurer |
+| Rappel (textes trouvés / textes de la page) | à mesurer |
+| Temps de détection par page | à mesurer (~0,45 s estimé sur un CPU 4 cœurs) |
+
+**Limites connues** : l'ordre de lecture ne connaît pas les cases. Quand une
+grande case à droite est à côté de deux petites cases empilées à gauche,
+l'ordre peut se tromper ; on peut toujours toucher la bulle voulue. Les
+onomatopées dessinées ne sont pas détectées (ce n'est pas du texte de police).
 
 ### Serveur API
 
@@ -215,6 +268,7 @@ Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
 | Point d'accès | Entrée | Sortie |
 |---|---|---|
 | `GET /health` | — | `{"ok": true}` |
+| `POST /detect` | photo de la page | zones de texte (`box` en fractions), dans l'ordre de lecture |
 | `POST /read` | photo + cadre de la bulle (`box`, fractions de 0 à 1) | texte, mots, temps de chaque étape |
 | `POST /analyze` | `{"text": "..."}` (texte corrigé à la main) | mots |
 
@@ -229,7 +283,9 @@ Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
 
 Code : [`app/lib/`](app/lib/). Trois onglets :
 
-- **Lire** : photo (ou capture d'écran), on entoure la bulle du doigt, « Lire ».
+- **Lire** : photo (ou capture d'écran) ; les bulles s'encadrent et se
+  numérotent toutes seules. On touche une bulle pour la lire, ou « Bulle
+  suivante ». Secours : entourer un texte du doigt, puis « Lire le cadre ».
   La phrase s'affiche mot par mot avec la lecture au-dessus ; un appui ouvre la
   fiche (sens, auxiliaires) et le bouton « Ajouter à mes révisions ». Un crayon
   permet de corriger le texte si l'OCR s'est trompé.
@@ -248,7 +304,8 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [manga-ocr](https://github.com/kha-white/manga-ocr) (code et modèle `kha-white/manga-ocr-base`) | OCR du texte de manga | Apache-2.0 | Garder l'avis de licence |
 | [SudachiPy](https://github.com/WorksApplications/sudachi.rs) + SudachiDict core | Découpage en mots, lectures | Apache-2.0 | Garder l'avis de licence |
 | [FastAPI](https://fastapi.tiangolo.com) | API | MIT | — |
-| Modèle de détection des bulles | Repérer les bulles sur la page | à confirmer (étape 3) | à confirmer |
+| [comic-text-and-bubble-detector](https://huggingface.co/ogkalu/comic-text-and-bubble-detector) (ogkalu) | Repérer les bulles sur la page | Apache-2.0 | Garder l'avis de licence |
+| [transformers](https://github.com/huggingface/transformers) (Hugging Face) | Faire tourner les deux modèles | Apache-2.0 | Garder l'avis de licence |
 
 Le dictionnaire fusionné `data/dict.sqlite` dérive de JMdict : s'il était un
 jour publié, ce serait sous CC BY-SA 4.0, avec attribution à l'EDRDG.

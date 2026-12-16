@@ -21,7 +21,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # L'OCR (PyTorch + modèle, ~1 Go) est à part : les tests et la CI n'en ont pas besoin.
-ocr = ["manga-ocr>=0.1.16"]  # Apache-2.0
+ocr = [
+    "manga-ocr>=0.1.16",     # OCR (Apache-2.0)
+    "transformers>=4.52",    # RT-DETR-v2, détecteur de bulles (Apache-2.0)
+]
 dev = ["pytest>=8", "httpx"]
 
 [tool.setuptools]
