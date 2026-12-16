@@ -207,7 +207,7 @@ anglais plutôt que de prendre 謂 (いい, « sens »), rare mais traduit.
 ### Détection des bulles
 
 Code : [`server/bubbles.py`](server/bubbles.py), route `POST /detect` dans
-[`server/api.py`](server/api.py), affichage dans [`app/lib/read_screen.dart`](app/lib/read_screen.dart).
+[`server/api.py`](server/api.py), affichage dans [`app/lib/screens/reader_screen.dart`](app/lib/screens/reader_screen.dart) et [`app/lib/screens/bubble_panel.dart`](app/lib/screens/bubble_panel.dart).
 
 **Pourquoi** : manga-ocr lit **un seul bloc de texte** à la fois. Si on lui
 donne une page entière ou plusieurs bulles, il ne sait pas par où commencer

@@ -1,13 +1,16 @@
-// Point d'entrée de l'appli : trois onglets (Lire, Mots, Kana).
+// Point d'entrée : charge les données puis ouvre l'appli à 4 onglets
+// (Bibliothèque, Révision, Cours, Profil), dans le style « cartoon pastel ».
 
 import 'package:material_ui/material_ui.dart';
 
-import 'deck.dart';
-import 'read_screen.dart';
-import 'review_screen.dart';
+import 'app_data.dart';
+import 'app_prefs.dart';
+import 'screens/course_screen.dart';
+import 'screens/library_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/revision_screen.dart';
 import 'storage.dart';
-import 'vocab_deck.dart';
-import 'vocab_screen.dart';
+import 'ui/cartoon.dart';
 
 Future<void> main() async {
   // Nécessaire avant d'utiliser un plugin (ici shared_preferences) dans main.
@@ -16,32 +19,42 @@ Future<void> main() async {
   final deck = await loadDeck();
   deck.maybeIntroduceNewRow(DateTime.now().toUtc());
   await saveDeck(deck);
-  final vocab = await loadVocab();
-
-  runApp(MangaApp(deck: deck, vocab: vocab));
+  final data = AppData(
+    deck: deck,
+    vocab: await loadVocab(),
+    library: await loadLibrary(),
+    prefs: await AppPrefs.load(),
+  );
+  runApp(MangaApp(data: data));
 }
 
 class MangaApp extends StatelessWidget {
-  const MangaApp({super.key, required this.deck, required this.vocab});
+  const MangaApp({super.key, required this.data});
 
-  final Deck deck;
-  final VocabDeck vocab;
+  final AppData data;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Manga',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      home: HomeShell(deck: deck, vocab: vocab),
+    // ListenableBuilder : quand un réglage change (le thème par exemple),
+    // l'appli entière est redessinée.
+    return ListenableBuilder(
+      listenable: data.prefs,
+      builder: (context, _) => MaterialApp(
+        title: 'Manga',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: data.prefs.themeMode,
+        home: HomeShell(data: data),
+      ),
     );
   }
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.deck, required this.vocab});
+  const HomeShell({super.key, required this.data});
 
-  final Deck deck;
-  final VocabDeck vocab;
+  final AppData data;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -52,23 +65,25 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Chaque onglet est reconstruit quand on y revient : la file des mots à
-    // réviser tient ainsi compte des mots ajoutés depuis l'onglet « Lire ».
+    // Chaque onglet est reconstruit quand on y revient : les compteurs tiennent
+    // ainsi compte des mots ajoutés pendant la lecture.
     final body = switch (_tab) {
-      0 => ReadScreen(vocab: widget.vocab),
-      1 => VocabScreen(vocab: widget.vocab),
-      _ => ReviewScreen(deck: widget.deck),
+      0 => LibraryScreen(data: widget.data),
+      1 => RevisionScreen(data: widget.data),
+      2 => CourseScreen(data: widget.data),
+      _ => ProfileScreen(data: widget.data),
     };
     return Scaffold(
-      body: body,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.menu_book), label: 'Lire'),
-          NavigationDestination(icon: Icon(Icons.style), label: 'Mots'),
-          NavigationDestination(icon: Icon(Icons.abc), label: 'Kana'),
-        ],
+      body: Halftone(
+        child: Stack(
+          children: [
+            Positioned.fill(child: SafeArea(bottom: false, child: body)),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: FloatingTabBar(index: _tab, onTap: (i) => setState(() => _tab = i)),
+            ),
+          ],
+        ),
       ),
     );
   }
