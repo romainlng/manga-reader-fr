@@ -252,7 +252,7 @@ manga-ocr préfère.
 | [comic-text-detector](https://github.com/dmMaze/comic-text-detector) (utilisé par mokuro) | GPL-3.0 | Éprouvé sur le manga, donne aussi les lignes | Licence GPL, incompatible avec un dépôt MIT si on l'intègre ; poids hors Hugging Face |
 | Modèles YOLO entraînés sur Manga109 | souvent AGPL (Ultralytics) | Rapides | Bibliothèque Ultralytics en AGPL ; Manga109 limité à un usage académique |
 
-**Mesures** ([`scripts/eval_detect.py`](scripts/eval_detect.py), sur mes propres pages, non publiées) :
+**Mesures** ([`scripts/eval_detect.py`](scripts/eval_detect.py), sur mes propres pages, photos ou scans PDF de tomes achetés, non publiées) :
 
 | Mesure | Résultat |
 |---|---|
