@@ -3,6 +3,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'dart:ui' show Rect;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -64,6 +66,28 @@ void main() {
       expect(seen.url.toString(), 'http://pc:8000/detect');
       expect(seen.headers['X-API-Key'], 'cle');
       expect(d.bubbles, hasLength(3));
+    });
+
+    test('envoie la page choisie dans le champ box', () async {
+      String body = '';
+      final client = MockClient((request) async {
+        body = request.body;
+        return http.Response.bytes(utf8.encode(jsonEncode(sample)), 200);
+      });
+      await ApiClient(settings, client: client)
+          .detect(Uint8List.fromList([1, 2, 3]), page: const Rect.fromLTRB(0.2, 0, 1, 1));
+      expect(body, contains('name="box"'));
+      expect(body, contains('0.2000,0.0000,1.0000,1.0000'));
+    });
+
+    test('sans page, pas de champ box', () async {
+      String body = '';
+      final client = MockClient((request) async {
+        body = request.body;
+        return http.Response.bytes(utf8.encode(jsonEncode(sample)), 200);
+      });
+      await ApiClient(settings, client: client).detect(Uint8List.fromList([1, 2, 3]));
+      expect(body, isNot(contains('name="box"')));
     });
 
     test('503 : détecteur non chargé, message clair', () async {

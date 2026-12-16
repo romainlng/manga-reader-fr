@@ -7,8 +7,9 @@ Points d'accès :
 - POST /read     : photo (multipart, champ « image ») + cadre de la bulle
                    (champ « box » = « x0,y0,x1,y1 » en fractions de 0 à 1,
                    facultatif) -> texte + mots
-- POST /detect   : photo (multipart, champ « image ») -> zones de texte
-                   (cadres en fractions), dans l'ordre de lecture japonais
+- POST /detect   : photo (multipart, champ « image ») + cadre de la page
+                   (champ « box », facultatif) -> zones de texte (cadres en
+                   fractions de la photo entière), dans l'ordre de lecture japonais
 - POST /analyze  : texte JSON {"text": "..."} -> mots (pour corriger l'OCR à la main)
 
 Sécurité : pas de comptes en v1. Chaque requête doit porter l'en-tête
@@ -128,13 +129,19 @@ def create_app(reader: Reader | None = None, api_key: str | None = None,
         return result
 
     @app.post("/detect", dependencies=[Depends(check_key)])
-    def detect(image: UploadFile = File(...)) -> dict:
+    def detect(image: UploadFile = File(...), box: str | None = Form(default=None)) -> dict:
         t0 = time.perf_counter()
         if app.state.detector is None:
             raise HTTPException(status_code=503, detail="Détecteur de bulles non chargé")
         img = load_image(image)
+        # « box » (facultatif) = la page à lire, quand la page voisine est
+        # visible sur la photo : on ne cherche les bulles que dedans.
+        x0, y0, x1, y1 = parse_box(box, img.size) if box else (0, 0, img.width, img.height)
+        page = img.crop((x0, y0, x1, y1))
         t1 = time.perf_counter()
-        boxes = postprocess(app.state.detector(img), img.width, img.height)
+        boxes = postprocess(app.state.detector(page), page.width, page.height)
+        # Cadres trouvés dans la page -> cadres dans la photo entière.
+        boxes = [b.shifted(x0, y0) for b in boxes]
         t2 = time.perf_counter()
         return {
             "width": img.width,
