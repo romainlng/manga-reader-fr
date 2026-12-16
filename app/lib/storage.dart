@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'deck.dart';
+import 'library.dart';
 import 'vocab_deck.dart';
 
 const String _key = 'deck_v1';
@@ -50,4 +51,23 @@ Future<VocabDeck> loadVocab() async {
 Future<void> saveVocab(VocabDeck deck) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(_vocabKey, jsonEncode(deck.toJson()));
+}
+
+const String _libraryKey = 'library_v1';
+
+Future<Library> loadLibrary() async {
+  final prefs = await SharedPreferences.getInstance();
+  final text = prefs.getString(_libraryKey);
+  if (text == null) return Library();
+  try {
+    return Library.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  } catch (e) {
+    debugPrint('Bibliothèque illisible, nouvelle liste : $e');
+    return Library();
+  }
+}
+
+Future<void> saveLibrary(Library library) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_libraryKey, jsonEncode(library.toJson()));
 }

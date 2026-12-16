@@ -7,10 +7,13 @@ import 'reading.dart';
 /// La phrase, mot par mot, avec la lecture (furigana) au-dessus des kanji.
 /// Un appui sur un mot appelle [onTap].
 class SentenceView extends StatelessWidget {
-  const SentenceView({super.key, required this.words, required this.onTap});
+  const SentenceView({super.key, required this.words, required this.onTap, this.showReadings = true});
 
   final List<Word> words;
   final void Function(Word) onTap;
+
+  /// Furigana : la lecture en kana au-dessus des mots (réglable).
+  final bool showReadings;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,7 @@ class SentenceView extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    w.needsReading ? w.reading : ' ',
+                    showReadings && w.needsReading ? w.reading : ' ',
                     style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
                   ),
                   Text(
