@@ -45,6 +45,7 @@ flutter test test/answer_check_test.dart  # un seul fichier
 |---|---|
 | `lib/main.dart` | point d'entrée : charge les données, applique le thème, ouvre les 4 onglets |
 | `lib/ui/cartoon.dart` | la direction artistique : couleurs pastel, thème clair/sombre, boutons, cartes, barre d'onglets flottante |
+| `lib/ui/text_prompt.dart` | boîte de saisie réutilisable (titre, pseudo, texte d'une bulle) |
 | `lib/screens/library_screen.dart` | onglet Bibliothèque (couvertures, import de pages) |
 | `lib/screens/reader_screen.dart` | lecture d'une page : bulles, cadre au doigt, pages suivantes |
 | `lib/screens/bubble_panel.dart` | le panneau d'une bulle : phrase, Mots / Kanji / Grammaire |
@@ -94,6 +95,15 @@ flutter test test/answer_check_test.dart  # un seul fichier
 pour l'instant qu'un dictionnaire mot à mot ; il faudra une route `/translate`
 (modèle opus-mt-ja-fr, licence Apache-2.0).
 
+## Icône
+
+Bulle jaune avec あ sur fond rose tramé, dans le style de l'appli. Source
+vectorielle : `icon/icone.svg`. Android l'affiche comme icône adaptative
+(`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`) : un fond, un
+dessin réduit pour rester dans la zone visible quelle que soit la forme
+(rond, carré arrondi…), et une version monochrome pour les icônes à thème
+d'Android 13+.
+
 ## Polices
 
 Fournies dans `assets/fonts/`, sous licence SIL Open Font License 1.1 (texte
@@ -121,6 +131,7 @@ de la licence à côté de chaque police) :
 
 ## Mesure
 
-55 tests (`flutter test`) : kana, réponses, planification, sauvegarde, dialogue
-avec le serveur, bibliothèque, série de jours, et affichage des 4 onglets, du
-mode sombre et du panneau d'une bulle.
+63 tests (`flutter test`) : kana, réponses, planification, sauvegarde, dialogue
+avec le serveur, bibliothèque, série de jours, affichage des 4 onglets, mode
+sombre, panneau d'une bulle, boîtes de saisie, et mise en page avec le texte
+agrandi (x1,3 et x1,6) sur deux tailles d'écran.

@@ -11,6 +11,7 @@ import '../library.dart';
 import '../page_files.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
+import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
 import 'reader_screen.dart';
 
@@ -86,33 +87,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
   static const _new = 'nouveau';
 
   Future<Manga?> _newManga() async {
-    final title = TextEditingController();
-    final volume = TextEditingController(text: '1');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nouveau manga'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: title, autofocus: true, decoration: const InputDecoration(labelText: 'Titre')),
-            TextField(
-              controller: volume,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Tome'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Créer')),
-        ],
-      ),
+    final values = await showTextPrompt(
+      context,
+      title: 'Nouveau manga',
+      confirm: 'Créer',
+      fields: [
+        promptField(label: 'Titre'),
+        promptField(label: 'Tome', initial: '1', keyboard: TextInputType.number),
+      ],
     );
-    final t = title.text, v = int.tryParse(volume.text.trim()) ?? 1;
-    title.dispose();
-    volume.dispose();
-    if (ok != true) return null;
+    if (values == null) return null;
+    final t = values[0], v = int.tryParse(values[1]) ?? 1;
     final m = _library.add(t, volume: v, now: DateTime.now().toUtc());
     await saveLibrary(_library);
     if (mounted) setState(() {});
@@ -201,19 +186,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
       case 'add':
         await _addPages(manga);
       case 'rename':
-        final controller = TextEditingController(text: manga.title);
-        final title = await showDialog<String>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Renommer'),
-            content: TextField(controller: controller, autofocus: true),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
-              FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('OK')),
-            ],
-          ),
-        );
-        controller.dispose();
+        final title = (await showTextPrompt(
+          context,
+          title: 'Renommer',
+          fields: [promptField(initial: manga.title)],
+        ))?.single;
         if (title != null && title.isNotEmpty) {
           setState(() => manga.title = title);
           await saveLibrary(_library);

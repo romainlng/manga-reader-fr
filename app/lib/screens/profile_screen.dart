@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
 import '../ui/cartoon.dart';
+import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
 
 /// Un badge : nom, emoji, et s'il est gagné.
@@ -29,20 +30,12 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _editPseudo() async {
-    final ctrl = TextEditingController(text: widget.data.prefs.pseudo);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ton pseudo'),
-        content: TextField(controller: ctrl, autofocus: true, maxLength: 24),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('OK')),
-        ],
-      ),
+    final values = await showTextPrompt(
+      context,
+      title: 'Ton pseudo',
+      fields: [promptField(initial: widget.data.prefs.pseudo, maxLength: 24)],
     );
-    if (ok == true) widget.data.prefs.setPseudo(ctrl.text);
-    ctrl.dispose();
+    if (values != null) widget.data.prefs.setPseudo(values.single);
     if (mounted) setState(() {});
   }
 
@@ -52,6 +45,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final data = widget.data;
     final pseudo = data.prefs.pseudo.isEmpty ? 'Lecteur' : data.prefs.pseudo;
     final badges = badgesFor(data);
+    // Texte agrandi dans les réglages du téléphone : cases plus hautes.
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     return ListView(
       padding: const EdgeInsets.only(bottom: FloatingTabBar.reservedHeight),
       children: [
@@ -116,7 +111,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.7,
+            childAspectRatio: 1.7 / textScale,
             children: [
               _Stat('${data.cardCount}', 'cartes', Pastel.yellow),
               _Stat('${data.streak(DateTime.now())} 🔥', 'jours de série', Pastel.flame),
@@ -140,7 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.9,
+            childAspectRatio: 0.9 / textScale,
             children: [for (final b in badges) _BadgeTile(b)],
           ),
         ),
@@ -160,12 +155,15 @@ class _Stat extends StatelessWidget {
     return CartoonBox(
       color: color,
       padding: const EdgeInsets.all(10),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FittedBox(child: Text(value, style: const TextStyle(fontFamily: titleFont, fontSize: 26, color: Pastel.ink))),
-          Text(label, style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w700)),
-        ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(value, style: const TextStyle(fontFamily: titleFont, fontSize: 26, color: Pastel.ink)),
+            Text(label, style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w700)),
+          ],
+        ),
       ),
     );
   }
