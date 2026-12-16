@@ -9,6 +9,9 @@
 //   4. appui sur un mot -> fiche avec lecture, sens, bouton « Ajouter ».
 //
 // Secours : si une bulle est manquée, on l'entoure du doigt puis « Lire le cadre ».
+// Page voisine visible sur la photo : bouton « Choisir la page » (icône de
+// recadrage), on entoure la page voulue, puis « Valider la page ». Les bulles
+// sont alors cherchées dans cette page seulement.
 // Il n'y a plus de « Lire toute l'image » : manga-ocr ne lit qu'un bloc de
 // texte à la fois et invente une phrase face à une page entière.
 
@@ -42,6 +45,8 @@ class _ReadScreenState extends State<ReadScreen> {
   List<Bubble> _bubbles = const []; // bulles détectées, dans l'ordre de lecture
   int? _selected; // numéro de la bulle lue (index dans _bubbles)
   Rect? _box; // cadre tracé à la main, en fractions (0 à 1) de la photo
+  Rect? _page; // page choisie (fractions), null = toute la photo
+  bool _choosingPage = false; // le doigt trace-t-il la page (et non une bulle) ?
   Offset? _dragStart;
   bool _loading = false;
   bool _detected = false; // la détection a-t-elle déjà tourné sur cette photo ?
@@ -70,6 +75,8 @@ class _ReadScreenState extends State<ReadScreen> {
       _selected = null;
       _detected = false;
       _box = null;
+      _page = null;
+      _choosingPage = false;
       _reading = null;
       _error = null;
     });
@@ -103,13 +110,28 @@ class _ReadScreenState extends State<ReadScreen> {
     if (reading != null && mounted) setState(() => _reading = reading);
   }
 
-  Future<void> _detect() async {
+  /// Cherche les bulles, dans toute la photo ou dans la [page] choisie.
+  Future<void> _detect({Rect? page}) async {
     final photo = _photo!;
-    final detection = await _call((api) => api.detect(photo));
+    final detection = await _call((api) => api.detect(photo, page: page));
     if (detection == null || !mounted || photo != _photo) return; // autre photo entre-temps
     setState(() {
       _bubbles = detection.bubbles;
       _detected = true;
+      _page = page;
+      _choosingPage = false;
+      _box = null;
+      _selected = null;
+      _reading = null;
+    });
+  }
+
+  /// Bouton « Choisir la page » : le prochain cadre tracé au doigt sera la page.
+  void _toggleChoosePage() {
+    setState(() {
+      _choosingPage = !_choosingPage;
+      _box = null;
+      _error = null;
     });
   }
 
@@ -219,9 +241,9 @@ class _ReadScreenState extends State<ReadScreen> {
         children: [
           Expanded(flex: 3, child: _photo == null ? _buildEmpty() : _buildPhoto()),
           if (_loading) const LinearProgressIndicator(),
-          if (_error != null || _reading != null)
+          if (_error != null || (_reading != null && !_choosingPage))
             Expanded(flex: 2, child: _buildResult())
-          else if (_detected && !_loading)
+          else if (_choosingPage || (_detected && !_loading))
             _buildHint(),
         ],
       ),
@@ -257,7 +279,7 @@ class _ReadScreenState extends State<ReadScreen> {
       return GestureDetector(
         // Toucher : lit la bulle sous le doigt.
         onTapUp: (d) {
-          if (_loading) return;
+          if (_loading || _choosingPage) return;
           final i = bubbleAt(_bubbles, toFraction(d.localPosition));
           if (i != null) _readBubble(i);
         },
@@ -275,6 +297,7 @@ class _ReadScreenState extends State<ReadScreen> {
           children: [
             Image.memory(_photo!, fit: BoxFit.contain),
             CustomPaint(painter: _OverlayPainter(
+              page: _page,
               bubbles: _bubbles,
               selected: _selected,
               box: _box,
@@ -290,7 +313,9 @@ class _ReadScreenState extends State<ReadScreen> {
   /// Après la détection, avant toute lecture : combien de bulles, et quoi faire.
   Widget _buildHint() {
     final n = _bubbles.length;
-    final text = n == 0
+    final text = _choosingPage
+        ? 'Entoure du doigt la page à lire, puis « Valider la page ».'
+        : n == 0
         ? 'Aucune bulle trouvée. Entoure un texte du doigt, puis « Lire le cadre ».'
         : '$n bulle${n > 1 ? 's' : ''} trouvée${n > 1 ? 's' : ''}. Touche une bulle pour la lire, '
             'ou entoure du doigt un texte oublié.';
@@ -341,6 +366,13 @@ class _ReadScreenState extends State<ReadScreen> {
   /// suivante » ; détection pas encore faite ou ratée -> « Trouver les bulles ».
   Widget _buildMainButton() {
     final busy = _photo == null || _loading;
+    if (_choosingPage) {
+      return FilledButton.icon(
+        onPressed: busy || _box == null ? null : () => _detect(page: _box),
+        icon: const Icon(Icons.check),
+        label: const Text('Valider la page'),
+      );
+    }
     if (_box != null) {
       return FilledButton.icon(
         onPressed: busy ? null : _readBox,
@@ -384,6 +416,13 @@ class _ReadScreenState extends State<ReadScreen> {
               icon: const Icon(Icons.photo_library),
               onPressed: _loading ? null : () => _pick(ImageSource.gallery),
             ),
+            const SizedBox(width: 8),
+            // Rempli quand le mode « choisir la page » est actif.
+            (_choosingPage ? IconButton.filled : IconButton.filledTonal)(
+              tooltip: 'Choisir la page',
+              icon: const Icon(Icons.crop),
+              onPressed: _photo == null || _loading ? null : _toggleChoosePage,
+            ),
             const SizedBox(width: 12),
             Expanded(child: _buildMainButton()),
           ],
@@ -393,10 +432,12 @@ class _ReadScreenState extends State<ReadScreen> {
   }
 }
 
-/// Dessine par-dessus la photo : les bulles détectées (numérotées), la bulle
-/// en cours de lecture, et le cadre tracé à la main (le reste est assombri).
+/// Dessine par-dessus la photo : la page choisie (le reste est grisé), les
+/// bulles détectées (numérotées), la bulle en cours de lecture, et le cadre
+/// tracé à la main (le reste est assombri).
 class _OverlayPainter extends CustomPainter {
   _OverlayPainter({
+    required this.page,
     required this.bubbles,
     required this.selected,
     required this.box,
@@ -404,6 +445,7 @@ class _OverlayPainter extends CustomPainter {
     required this.color,
   });
 
+  final Rect? page; // en fractions de la photo
   final List<Bubble> bubbles;
   final int? selected;
   final Rect? box; // en fractions de la photo
@@ -420,6 +462,24 @@ class _OverlayPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final p = page;
+    if (p != null) {
+      final r = _toScreen(p);
+      canvas.drawPath(
+        Path()
+          ..addRect(Offset.zero & size)
+          ..addRect(r)
+          ..fillType = PathFillType.evenOdd,
+        Paint()..color = const Color(0x66FFFFFF), // page voisine délavée
+      );
+      canvas.drawRect(
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = color,
+      );
+    }
     for (var i = 0; i < bubbles.length; i++) {
       _paintBubble(canvas, _toScreen(bubbles[i].box), i + 1, i == selected);
     }
@@ -467,6 +527,7 @@ class _OverlayPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_OverlayPainter old) =>
+      old.page != page ||
       old.bubbles != bubbles ||
       old.selected != selected ||
       old.box != box ||

@@ -239,6 +239,10 @@ manga-ocr préfère.
 5. L'appli dessine les cadres numérotés. Toucher une bulle envoie son cadre à
    `POST /read` (OCR + mots) ; « Bulle suivante » lit la suivante dans l'ordre.
    Une bulle oubliée s'entoure encore du doigt (« Lire le cadre »).
+6. **Page voisine visible** (livre ouvert) : le bouton de recadrage ✂ permet
+   d'entourer la page à lire. L'appli envoie ce cadre à `/detect`, qui ne
+   cherche les bulles que dedans ; les bulles de la page voisine ne viennent
+   plus se glisser en tête de l'ordre de lecture.
 
 **Pourquoi ce modèle** :
 
@@ -256,6 +260,14 @@ manga-ocr préfère.
 | Rappel (textes trouvés / textes de la page) | à mesurer |
 | Temps de détection par page | à mesurer (~0,45 s estimé sur un CPU 4 cœurs) |
 
+**Pourquoi ne pas détecter les cases automatiquement ?** Essayé avec OpenCV
+(seuillage et recherche des marges blanches entre cases) sur de vraies photos :
+le papier gris et les dessins qui débordent des cases faussent le résultat. Les
+modèles de cases fiables sont soit réservés à la recherche (Magi), soit
+entraînés avec Ultralytics, dont la licence AGPL-3.0 s'étend aux modèles
+produits et imposerait l'AGPL à tout le dépôt. Recadrer la page à la main est
+plus simple et toujours juste.
+
 **Limites connues** : l'ordre de lecture ne connaît pas les cases. Quand une
 grande case à droite est à côté de deux petites cases empilées à gauche,
 l'ordre peut se tromper ; on peut toujours toucher la bulle voulue. Les
@@ -268,7 +280,7 @@ Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
 | Point d'accès | Entrée | Sortie |
 |---|---|---|
 | `GET /health` | — | `{"ok": true}` |
-| `POST /detect` | photo de la page | zones de texte (`box` en fractions), dans l'ordre de lecture |
+| `POST /detect` | photo + page à lire (`box`, facultatif) | zones de texte (`box` en fractions de la photo), dans l'ordre de lecture |
 | `POST /read` | photo + cadre de la bulle (`box`, fractions de 0 à 1) | texte, mots, temps de chaque étape |
 | `POST /analyze` | `{"text": "..."}` (texte corrigé à la main) | mots |
 
@@ -286,6 +298,7 @@ Code : [`app/lib/`](app/lib/). Trois onglets :
 - **Lire** : photo (ou capture d'écran) ; les bulles s'encadrent et se
   numérotent toutes seules. On touche une bulle pour la lire, ou « Bulle
   suivante ». Secours : entourer un texte du doigt, puis « Lire le cadre ».
+  Si la page voisine est visible, le bouton ✂ permet d'entourer la page à lire.
   La phrase s'affiche mot par mot avec la lecture au-dessus ; un appui ouvre la
   fiche (sens, auxiliaires) et le bouton « Ajouter à mes révisions ». Un crayon
   permet de corriger le texte si l'OCR s'est trompé.

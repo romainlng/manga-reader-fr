@@ -34,23 +34,28 @@ class ApiClient {
   Future<Reading> read(Uint8List photo, Rect box) async {
     final request = http.MultipartRequest('POST', _uri('/read'))
       ..headers.addAll(_headers)
-      ..fields['box'] = [box.left, box.top, box.right, box.bottom]
-          .map((v) => v.clamp(0.0, 1.0).toStringAsFixed(4))
-          .join(',')
+      ..fields['box'] = _boxField(box)
       ..files.add(http.MultipartFile.fromBytes('image', photo, filename: 'page.jpg'));
     return Reading.fromJson(
         await _send(() async => http.Response.fromStream(await _client.send(request))));
   }
 
   /// Envoie la photo de la page ; le serveur renvoie les bulles trouvées,
-  /// dans l'ordre de lecture.
-  Future<Detection> detect(Uint8List photo) async {
+  /// dans l'ordre de lecture. [page] (fractions) limite la recherche à la page
+  /// choisie, quand la page voisine est visible sur la photo.
+  Future<Detection> detect(Uint8List photo, {Rect? page}) async {
     final request = http.MultipartRequest('POST', _uri('/detect'))
       ..headers.addAll(_headers)
       ..files.add(http.MultipartFile.fromBytes('image', photo, filename: 'page.jpg'));
+    if (page != null) request.fields['box'] = _boxField(page);
     return Detection.fromJson(
         await _send(() async => http.Response.fromStream(await _client.send(request))));
   }
+
+  /// Cadre en fractions -> « x0,y0,x1,y1 », le format attendu par le serveur.
+  static String _boxField(Rect box) => [box.left, box.top, box.right, box.bottom]
+      .map((v) => v.clamp(0.0, 1.0).toStringAsFixed(4))
+      .join(',');
 
   /// Analyse un texte tapé ou corrigé à la main (sans OCR).
   Future<Reading> analyze(String text) async => Reading.fromJson(await _send(() => _client.post(

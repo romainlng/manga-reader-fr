@@ -56,6 +56,10 @@ class Box:
     def area(self) -> float:
         return max(0.0, self.width) * max(0.0, self.height)
 
+    def shifted(self, dx: float, dy: float) -> "Box":
+        """Le même cadre, décalé (pour repasser d'une page recadrée à la photo entière)."""
+        return Box(self.x0 + dx, self.y0 + dy, self.x1 + dx, self.y1 + dy, self.score, self.kind)
+
     def to_fractions(self, width: int, height: int) -> list[float]:
         """Cadre en fractions de 0 à 1 de l'image (le format qu'attend /read)."""
         return [

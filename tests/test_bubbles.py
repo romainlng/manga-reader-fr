@@ -135,6 +135,20 @@ def test_detect_puis_read_sur_une_bulle(client):
     assert r.json()["text"] == "猫"
 
 
+def test_detect_limite_a_la_page_choisie(client):
+    """Avec box = moitié droite, les bulles sont cherchées dans la moitié droite
+    seulement, mais renvoyées en fractions de la photo entière."""
+    r = client.post("/detect", files={"image": ("p.png", _png((200, 100)), "image/png")},
+                    data={"box": "0.5,0,1,1"}, headers={"X-API-Key": KEY})
+    assert r.status_code == 200
+    boxes = [b["box"] for b in r.json()["bubbles"]]
+    assert len(boxes) == 2
+    assert all(b[0] >= 0.5 for b in boxes)  # tout est dans la page de droite
+    # 1re bulle : x de 0.6 à 0.8 de la demi-page -> 0.8 à 0.9 de la photo (+ marge)
+    assert boxes[0][0] == pytest.approx(0.8, abs=0.02)
+    assert boxes[0][2] == pytest.approx(0.9, abs=0.02)
+
+
 def test_detect_cle_obligatoire(client):
     r = client.post("/detect", files={"image": ("p.png", _png(), "image/png")})
     assert r.status_code == 401
