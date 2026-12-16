@@ -63,24 +63,54 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
+  // PageView : on change d'onglet en glissant le doigt vers la gauche ou la
+  // droite. La lecture d'une page s'ouvre en plein écran par-dessus (route à
+  // part) : le glissement ne gêne donc ni le zoom ni le cadre tracé au doigt.
+  final _pages = PageController();
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  /// Toucher un onglet de la barre : glissement animé s'il est voisin, saut
+  /// direct sinon (pour ne pas faire défiler les onglets intermédiaires).
+  void _goTo(int i) {
+    if ((i - _tab).abs() == 1) {
+      _pages.animateToPage(i, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+    } else {
+      _pages.jumpToPage(i);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Chaque onglet est reconstruit quand on y revient : les compteurs tiennent
-    // ainsi compte des mots ajoutés pendant la lecture.
-    final body = switch (_tab) {
-      0 => LibraryScreen(data: widget.data),
-      1 => RevisionScreen(data: widget.data),
-      2 => CourseScreen(data: widget.data),
-      _ => ProfileScreen(data: widget.data),
-    };
+    // Les onglets hors de l'écran ne sont pas gardés en mémoire : chacun est
+    // reconstruit quand on y revient, et ses compteurs tiennent ainsi compte
+    // des mots ajoutés pendant la lecture.
     return Scaffold(
       body: Halftone(
         child: Stack(
           children: [
-            Positioned.fill(child: SafeArea(bottom: false, child: body)),
+            Positioned.fill(
+              child: SafeArea(
+                bottom: false,
+                child: PageView(
+                  controller: _pages,
+                  onPageChanged: (i) => setState(() => _tab = i),
+                  children: [
+                    LibraryScreen(data: widget.data),
+                    RevisionScreen(data: widget.data),
+                    CourseScreen(data: widget.data),
+                    ProfileScreen(data: widget.data),
+                  ],
+                ),
+              ),
+            ),
             Align(
               alignment: Alignment.bottomCenter,
-              child: FloatingTabBar(index: _tab, onTap: (i) => setState(() => _tab = i)),
+              child: FloatingTabBar(index: _tab, onTap: _goTo),
             ),
           ],
         ),

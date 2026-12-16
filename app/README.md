@@ -81,7 +81,7 @@ flutter test test/answer_check_test.dart  # un seul fichier
 3. **Le thème change sans redémarrer** : `AppPrefs` est un `ChangeNotifier` ;
    `MangaApp` l'écoute avec un `ListenableBuilder` et se redessine dès que tu
    choisis Clair, Sombre ou Auto.
-4. **La barre d'onglets flotte** : les onglets sont dans un `Stack`, la barre
+4. **La barre d'onglets flotte, et on glisse d'un onglet à l'autre** (`PageView`) : les onglets sont dans un `Stack`, la barre
    est posée par-dessus en bas, et chaque liste garde une marge en bas
    (`FloatingTabBar.reservedHeight`) pour que rien ne reste caché dessous.
 5. **Kanji vert ou rouge** : un kanji est « connu » s'il apparaît dans un mot de
