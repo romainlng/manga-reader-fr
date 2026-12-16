@@ -20,6 +20,7 @@ AppData emptyData() => AppData(deck: Deck(), vocab: VocabDeck(), library: Librar
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  swipeTests();
 
   testWidgets('les 4 onglets s’ouvrent depuis la barre flottante', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
@@ -100,5 +101,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('négation'), findsOneWidget);
     expect(find.textContaining('c\'est'), findsOneWidget);
+  });
+}
+
+void swipeTests() {
+  testWidgets('glisser vers la gauche passe à l’onglet suivant, vers la droite revient', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MangaApp(data: emptyData()));
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Cartes du jour'), findsOneWidget);
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Premiers kanji'), findsOneWidget);
+    await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Cartes du jour'), findsOneWidget);
+    // La barre suit : toucher Profil saute directement au dernier onglet.
+    await tester.tap(find.text('Profil').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Badges'), findsOneWidget);
   });
 }
