@@ -252,13 +252,26 @@ manga-ocr préfère.
 | [comic-text-detector](https://github.com/dmMaze/comic-text-detector) (utilisé par mokuro) | GPL-3.0 | Éprouvé sur le manga, donne aussi les lignes | Licence GPL, incompatible avec un dépôt MIT si on l'intègre ; poids hors Hugging Face |
 | Modèles YOLO entraînés sur Manga109 | souvent AGPL (Ultralytics) | Rapides | Bibliothèque Ultralytics en AGPL ; Manga109 limité à un usage académique |
 
-**Mesures** ([`scripts/eval_detect.py`](scripts/eval_detect.py), sur mes propres pages, photos ou scans PDF de tomes achetés, non publiées) :
+**Mesures** ([`scripts/eval_detect.py`](scripts/eval_detect.py), 16 déc. 2026) :
+11 pages numériques de *Black Jack ni Yoroshiku* (佐藤秀峰), manga que son
+auteur a rendu libre de réutilisation en 2012, captures d'écran d'une
+librairie numérique légale ; 71 textes (bulles, narration, panneaux).
 
 | Mesure | Résultat |
 |---|---|
-| Précision (cadres justes / cadres trouvés) | à mesurer |
-| Rappel (textes trouvés / textes de la page) | à mesurer |
-| Temps de détection par page | à mesurer (~0,45 s estimé sur un CPU 4 cœurs) |
+| Précision (cadres justes / cadres trouvés) | **100 %** (71 / 71) |
+| Rappel (textes trouvés / textes de la page) | **100 %** (71 / 71) |
+| Temps de détection par page (CPU de mon PC) | **0,54 s** (médiane) |
+
+Règles de comptage : un cadre est juste s'il entoure un texte entier et un
+seul ; les onomatopées dessinées et les panneaux du décor non détectés ne
+comptent pas comme manqués, mais un cadre posé sur une onomatopée (ガリッ,
+プルルル) compte comme juste, car c'est bien du texte.
+
+Ce score parfait vaut pour des **pages numériques nettes** d'une seule série,
+sur un petit échantillon : il faut le confirmer sur des photos de tomes papier
+(lumière, flou, page courbée) et sur d'autres styles. Sur les photos des
+premiers essais, une bulle « …… » a été manquée sur une page.
 
 **Pourquoi ne pas détecter les cases automatiquement ?** Essayé avec OpenCV
 (seuillage et recherche des marges blanches entre cases) sur de vraies photos :
@@ -271,7 +284,8 @@ plus simple et toujours juste.
 **Limites connues** : l'ordre de lecture ne connaît pas les cases. Quand une
 grande case à droite est à côté de deux petites cases empilées à gauche,
 l'ordre peut se tromper ; on peut toujours toucher la bulle voulue. Les
-onomatopées dessinées ne sont pas détectées (ce n'est pas du texte de police).
+onomatopées dessinées sont détectées une fois sur deux environ : ce n'est pas
+du texte de police, et le modèle hésite.
 
 ### Serveur API
 
