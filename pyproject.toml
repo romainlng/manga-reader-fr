@@ -24,6 +24,7 @@ dependencies = [
 ocr = [
     "manga-ocr>=0.1.16",     # OCR (Apache-2.0)
     "transformers>=4.52",    # RT-DETR-v2, détecteur de bulles (Apache-2.0)
+    "pypdfium2>=4",          # lecture des scans PDF pour les mesures (Apache-2.0 / BSD-3)
 ]
 dev = ["pytest>=8", "httpx"]
 

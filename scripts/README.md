@@ -8,6 +8,6 @@ dépôt, `.venv` activé. Les résultats vont dans `data/eval/` (non versionné)
 | `make_synthetic.py` | Fabrique des bulles synthétiques (texte connu) pour mesurer l'OCR |
 | `eval_ocr.py` | Taux d'erreur par caractère (CER) de manga-ocr sur un dossier d'images |
 | `eval_coverage.py` | Pourcentage de mots trouvés dans le dictionnaire (et en français) |
-| `eval_detect.py` | Précision, rappel et temps de la détection des bulles sur tes pages |
+| `eval_detect.py` | Précision, rappel et temps de la détection des bulles sur tes pages (photos ou scans PDF) |
 | `bench_api.py` | Temps de réponse du serveur (médiane, 90e centile) |
 | `vit_inspect.py` | Explore l'encodeur ViT de manga-ocr : taille, couches, carte d'attention |
