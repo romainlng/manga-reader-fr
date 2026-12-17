@@ -1,10 +1,15 @@
 // Où l'appli trouve les modèles sur le téléphone.
 //
-// Les modèles (~400 Mo) ne sont ni dans le dépôt Git ni dans l'APK : le
-// script scripts/push_models.ps1 les copie par câble USB (adb) dans le
-// dossier privé de l'appli sur la mémoire du téléphone :
-//   /sdcard/Android/data/io.github.romainlng.kana_app/files/models/
-// Ce dossier est effacé si on désinstalle l'appli.
+// Les modèles (~550 Mo avec le dictionnaire) ne sont ni dans le dépôt Git
+// ni dans l'APK : le script scripts/push_models.ps1 les copie par câble USB
+// (adb) dans le dossier PRIVÉ de l'appli :
+//   /data/user/0/io.github.romainlng.kana_app/files/models/
+// (avec « run-as », possible car l'appli installée par flutter run est en
+// mode débogage). Ce dossier est effacé si on désinstalle l'appli.
+//
+// Ancien emplacement (17 déc.), encore accepté : le dossier de l'appli sur
+// la mémoire partagée, /sdcard/Android/data/<appli>/files/models/. Sur les
+// Android récents, l'appli ne voit pas toujours les fichiers qu'adb y copie.
 
 import 'dart:io';
 
@@ -31,14 +36,16 @@ class ModelDir {
           if (files.any((f) => !File(file(f)).existsSync())) part,
       ];
 
-  static ModelDir? _cached;
-
-  /// Le dossier des modèles (créé s'il n'existe pas, pour qu'adb puisse y copier).
+  /// Le dossier des modèles : le dossier privé, sauf si seul l'ancien
+  /// emplacement contient des modèles. Pas de cache : après une copie, l'appli
+  /// voit les nouveaux fichiers sans redémarrer.
   static Future<ModelDir> find() async {
-    if (_cached != null) return _cached!;
-    final base = await getExternalStorageDirectory() ?? await getApplicationSupportDirectory();
-    final dir = Directory('${base.path}/models');
-    if (!dir.existsSync()) dir.createSync(recursive: true);
-    return _cached = ModelDir(dir.path);
+    final private = ModelDir('${(await getApplicationSupportDirectory()).path}/models');
+    final external = await getExternalStorageDirectory();
+    if (external != null) {
+      final old = ModelDir('${external.path}/models');
+      if (old.missing().length < private.missing().length) return old;
+    }
+    return private;
   }
 }
