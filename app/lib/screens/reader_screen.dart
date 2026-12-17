@@ -6,6 +6,8 @@
 //      s'affichent numérotées dans l'ordre de lecture ;
 //   2. toucher une bulle la lit (POST /read) : le panneau du bas explique ses
 //      mots, ses kanji (vert = déjà appris, rouge = nouveau) et sa grammaire ;
+//      la traduction française (POST /translate) est demandée tout de suite,
+//      mais reste cachée jusqu'à ce qu'on la touche ;
 //   3. « Bulle suivante » lit la suivante ; les flèches du haut changent de page.
 //
 // Secours (repris de l'ancien écran « Lire ») : entourer du doigt une bulle
@@ -60,6 +62,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _detected = false; // la détection a-t-elle déjà tourné sur cette photo ?
   String? _error;
   Reading? _reading;
+  Future<String>? _translation; // traduction de la bulle lue (cachée ou non)
 
   Manga get _manga => widget.manga;
   String get _path => _manga.pages[_pageIndex];
@@ -103,6 +106,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _box = null;
       _choosingPage = false;
       _reading = null;
+      _translation = null;
       _error = null;
     });
     if (cached == null) await _detect();
@@ -142,8 +146,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _run(Future<Reading> Function(ApiClient) call) async {
+    setState(() => _translation = null);
     final reading = await _call(call);
-    if (reading != null && mounted) setState(() => _reading = reading);
+    if (reading != null && mounted) {
+      setState(() {
+        _reading = reading;
+        _translation = _translate(reading);
+      });
+    }
+  }
+
+  /// Demande la traduction dès la lecture : elle est prête quand on la révèle.
+  Future<String>? _translate(Reading reading) {
+    final settings = _settings;
+    if (settings == null || reading.words.isEmpty) return null;
+    // ..ignore() : une erreur (serveur coupé…) ne plante pas l'appli si la
+    // traduction n'est jamais révélée ; la carte l'affiche sinon.
+    return ApiClient(settings).translate(reading.text)..ignore();
   }
 
   /// Cherche les bulles, dans toute la photo ou dans la [page] choisie.
@@ -162,6 +181,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _box = null;
       _selected = null;
       _reading = null;
+      _translation = null;
     });
   }
 
@@ -179,6 +199,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _selected = index;
       _box = null;
       _reading = null;
+      _translation = null;
     });
     _run((api) => api.read(_photo!, _bubbles[index].box));
   }
@@ -303,6 +324,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       error: _error,
                       loading: _loading,
                       furigana: widget.data.prefs.furigana,
+                      translation: _translation,
+                      showTranslation: widget.data.prefs.showTranslation,
                       known: widget.data.knownKanjiSet,
                       number: _selected == null ? null : _selected! + 1,
                       total: _bubbles.length,
@@ -311,6 +334,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       onEdit: _editText,
                       onClose: () => setState(() {
                         _reading = null;
+                        _translation = null;
                         _error = null;
                       }),
                       bottom: _buildActions(),

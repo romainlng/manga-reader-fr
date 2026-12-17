@@ -1,8 +1,8 @@
-# manga-reader-fr
+# manga-reader-fr · Yomu (読む, « lire »)
 
-> Un lecteur de manga japonais pour francophones : on photographie une page de **son propre manga**, et l'appli affiche, bulle par bulle, la lecture des kanji, le découpage en mots et leur sens en français. Les mots inconnus rejoignent un paquet de révision espacée.
+> Un lecteur de manga japonais pour francophones : on photographie une page de **son propre manga**, et l'appli affiche, bulle par bulle, la lecture des kanji, le découpage en mots, leur sens en français et la traduction de la bulle (cachée, pour chercher d'abord). Les mots inconnus rejoignent un paquet de révision espacée.
 
-🚧 **Projet en cours** (démarré en décembre 2026). Projet personnel d'apprentissage du japonais, pas un produit commercial.
+**v1 terminée** (17 déc. 2026) : la chaîne complète tourne, du téléphone au PC. Projet personnel d'apprentissage du japonais, pas un produit commercial. Prochaine étape : la v2, sans PC (voir [Versions](#versions)).
 
 ## Pourquoi ce projet
 
@@ -19,7 +19,8 @@
 │  - photo de la page      │ ◀──────────────────── │  1. détection des bulles       │
 │  - bulles cliquables     │   JSON : bulles,      │  2. OCR (manga-ocr)            │
 │  - lectures, définitions │   mots, lectures,     │  3. découpage en mots          │
-│  - révision SM-2         │   sens en français    │  4. dictionnaire JMdict+Jibiki │
+│  - traduction cachée     │   sens en français,   │  4. dictionnaire JMdict+Jibiki │
+│  - révision FSRS         │   traduction          │  5. traduction (opus-mt-ja-fr) │
 └──────────────────────────┘                       └────────────────────────────────┘
 ```
 
@@ -40,12 +41,22 @@
 |---|---|---|---|
 | 1 | Socle + entraîneur kana | SM-2 testé, entraîneur kana FSRS sur le téléphone | ✅ |
 | 2 | Une bulle lue en français | Photo → bulle entourée → mots, lectures, sens en français, ajout aux révisions | ✅ |
-| 3 | Détection des bulles | Photo de la page → bulles trouvées seules, numérotées dans l'ordre de lecture → on touche pour lire | 🔄 en cours |
-| 4 | Appli Flutter | Photo de la page → bulles cliquables → définitions | ⏳ |
-| 5 | Révision dans l'appli | Mots ajoutés au paquet, révision SM-2 sur le téléphone | ⏳ |
-| 6 | README, tests, démo | Dépôt propre, v1 | ⏳ |
+| 3 | Détection des bulles | Photo de la page → bulles trouvées seules, numérotées dans l'ordre de lecture → on touche pour lire | ✅ |
+| 4 | Appli Flutter | Bibliothèque, lecture, panneau Mots / Kanji / Grammaire, interface « cartoon pastel » | ✅ |
+| 5 | Révision dans l'appli | Mots ajoutés à la collection, révision FSRS sur le téléphone | ✅ |
+| 6 | Traduction de la bulle, README | Phrase entière en français, cachée par défaut | ✅ |
+| 7 | Mesures | CER de l'OCR, temps de l'API, qualité de la traduction sur mes bulles | ⏳ |
 
 Chaque brique est mesurée par un chiffre (taux d'erreur, couverture, temps), reporté ci-dessous.
+
+### Versions
+
+| Version | But |
+|---|---|
+| **v1** (déc. 2026) | Tout marche, avec les modèles sur le PC et l'appli sur le téléphone |
+| v2 | Appli indépendante du PC : détecteur, OCR (décodeur allégé), découpage, dictionnaire et traduction sur le téléphone |
+| v3 | Version personnelle peaufinée, au fil des bugs et des envies |
+| v4 | Ouverture au public, seulement si elle apporte une vraie différence |
 
 ## Installation
 
@@ -68,12 +79,12 @@ Lancer le serveur :
 
 ```powershell
 python -m server.keygen                               # crée la clé, à taper dans l'appli
-uvicorn server.api:app --host 0.0.0.0 --port 8000     # 1er lancement : télécharge l'OCR (~450 Mo) et le détecteur (~170 Mo)
+uvicorn server.api:app --host 0.0.0.0 --port 8000     # 1er lancement : télécharge l'OCR (~450 Mo), le détecteur (~170 Mo) et le traducteur (~300 Mo)
 ```
 
 Windows demande d'autoriser Python sur le réseau : accepter pour le réseau
-**privé**. Dans l'appli, onglet « Lire » → ⚙ : adresse du PC (`ipconfig` →
-« Adresse IPv4 ») et clé.
+**privé**. Dans l'appli, roue ⚙ → Réglages → Serveur : adresse du PC
+(`ipconfig` → « Adresse IPv4 », par ex. `http://192.168.1.195:8000`) et clé.
 
 ## Lancer les tests
 
@@ -287,6 +298,59 @@ l'ordre peut se tromper ; on peut toujours toucher la bulle voulue. Les
 onomatopées dessinées sont détectées une fois sur deux environ : ce n'est pas
 du texte de police, et le modèle hésite.
 
+### Traduction de la bulle
+
+Code : [`server/translate.py`](server/translate.py), route `POST /translate`,
+affichage dans [`app/lib/screens/bubble_panel.dart`](app/lib/screens/bubble_panel.dart).
+
+**Pourquoi** : le dictionnaire donne le sens de chaque mot, pas celui de la
+phrase. Avec « お前は猫を食べた », on obtient « toi / (sujet) / chat / (objet) /
+manger, au passé » : il reste à recoller les morceaux. La traduction de la
+bulle entière sert à **vérifier** ce qu'on a compris : elle est donc **cachée
+par défaut** et un toucher sur « Voir la traduction » la révèle (un autre la
+recache). Le réglage « Traduction visible » l'affiche d'office.
+
+**Le modèle** : [`Helsinki-NLP/opus-mt-ja-fr`](https://huggingface.co/Helsinki-NLP/opus-mt-ja-fr)
+(Apache-2.0), un Transformer **encodeur-décodeur** de la famille MarianMT,
+~76 M de paramètres. Même principe que manga-ocr, mais avec du texte en entrée :
+
+```
+« お前は猫を食べた »
+   │  SentencePiece : découpe en sous-mots (▁お前 / は / 猫 / を / 食べ / た) → numéros
+   ▼
+ENCODEUR : chaque sous-mot devient un vecteur qui « regarde » toute la phrase
+   │
+   ▼
+DÉCODEUR : écrit le français sous-mot par sous-mot ; l'attention croisée
+           choisit les mots japonais utiles à chaque pas
+   │  recherche en faisceau : on garde les 4 meilleures phrases en cours
+   ▼
+« Tu as mangé le chat. »          (découpage et traduction donnés pour l'exemple)
+```
+
+C'est une traduction **directe** japonais → français, sans passer par
+l'anglais. Avant la traduction, le texte lu par l'OCR est nettoyé : les
+retours à la ligne des colonnes de la bulle sont recollés, et les suites de
+signes (« ！！！！ », « ………… ») réduites à deux.
+
+**Pourquoi ce modèle** (vérifié le 17 déc. 2026) :
+
+| Candidat | Licence | Taille | Pour | Contre |
+|---|---|---|---|---|
+| **opus-mt-ja-fr** (choisi) | Apache-2.0 | 76 M (~300 Mo, ~80 Mo en int8) | Petit, rapide sur CPU, visable sur téléphone en v2 | Entraîné sur des sous-titres et des phrases simples : le langage des mangas (argot, onomatopées) le met en difficulté |
+| TranslateGemma 4B (Google) | conditions Gemma | 4 milliards (~3 Go) | Bien meilleur sur les phrases difficiles | Trop gros pour le téléphone ; licence non standard |
+| NLLB-200 (Meta) | CC BY-NC 4.0 | 600 M et plus | Couvre 200 langues | Usage non commercial seulement |
+
+**Mesure** : BLEU 33,6 sur Tatoeba ja→fr (chiffre de l'auteur du modèle). Sur
+mes propres bulles : temps par bulle et part de traductions jugées justes, à
+mesurer.
+
+**Limites connues** : le modèle traduit une bulle sans contexte (il ne voit ni
+l'image ni les bulles précédentes), donc les sujets sous-entendus, très
+fréquents en japonais, sont parfois mal devinés (« je » au lieu de « il »).
+Il ne connaît pas non plus le ton des personnages (お前 « toi », familier,
+voire rude). La traduction est une aide pour vérifier, pas une vérité.
+
 ### Serveur API
 
 Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
@@ -297,6 +361,7 @@ Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
 | `POST /detect` | photo + page à lire (`box`, facultatif) | zones de texte (`box` en fractions de la photo), dans l'ordre de lecture |
 | `POST /read` | photo + cadre de la bulle (`box`, fractions de 0 à 1) | texte, mots, temps de chaque étape |
 | `POST /analyze` | `{"text": "..."}` (texte corrigé à la main) | mots |
+| `POST /translate` | `{"text": "..."}` (texte de la bulle) | traduction française |
 
 - **Clé d'accès** : en-tête `X-API-Key`, comparée en temps constant. Pas de comptes.
 - La photo est tournée selon son étiquette EXIF, puis recadrée sur la bulle.
@@ -307,18 +372,13 @@ Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
 
 ### Appli mobile
 
-Code : [`app/lib/`](app/lib/). Trois onglets :
-
-- **Lire** : photo (ou capture d'écran) ; les bulles s'encadrent et se
-  numérotent toutes seules. On touche une bulle pour la lire, ou « Bulle
-  suivante ». Secours : entourer un texte du doigt, puis « Lire le cadre ».
-  Si la page voisine est visible, le bouton ✂ permet d'entourer la page à lire.
-  La phrase s'affiche mot par mot avec la lecture au-dessus ; un appui ouvre la
-  fiche (sens, auxiliaires) et le bouton « Ajouter à mes révisions ». Un crayon
-  permet de corriger le texte si l'OCR s'est trompé.
-- **Mots** : révision des mots ajoutés (FSRS-6, paquet Dart `fsrs`), avec la
-  bulle d'origine en contexte.
-- **Kana** : l'entraîneur de l'étape 1.
+Code : [`app/lib/`](app/lib/), détails dans [`app/README.md`](app/README.md).
+Quatre onglets dans une barre flottante (on passe de l'un à l'autre en
+glissant le doigt) : **Bibliothèque** (ses mangas, photo ou import des pages),
+**Révision** (série de jours 🔥, mots et kana, FSRS-6 avec le paquet Dart
+`fsrs`), **Cours** (premiers pas, hiragana, katakana) et **Profil**. Toucher un
+manga ouvre la **lecture** : bulles numérotées, panneau Mots / Kanji /
+Grammaire, traduction cachée. Les pages restent sur le téléphone.
 
 ## Données, modèles et licences
 
@@ -332,7 +392,8 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [SudachiPy](https://github.com/WorksApplications/sudachi.rs) + SudachiDict core | Découpage en mots, lectures | Apache-2.0 | Garder l'avis de licence |
 | [FastAPI](https://fastapi.tiangolo.com) | API | MIT | — |
 | [comic-text-and-bubble-detector](https://huggingface.co/ogkalu/comic-text-and-bubble-detector) (ogkalu) | Repérer les bulles sur la page | Apache-2.0 | Garder l'avis de licence |
-| [transformers](https://github.com/huggingface/transformers) (Hugging Face) | Faire tourner les deux modèles | Apache-2.0 | Garder l'avis de licence |
+| [opus-mt-ja-fr](https://huggingface.co/Helsinki-NLP/opus-mt-ja-fr) (Helsinki-NLP, OPUS-MT) | Traduire la bulle en français | Apache-2.0 | Garder l'avis de licence ; citer OPUS-MT |
+| [transformers](https://github.com/huggingface/transformers) (Hugging Face) + [SentencePiece](https://github.com/google/sentencepiece) | Faire tourner les modèles | Apache-2.0 | Garder l'avis de licence |
 
 Le dictionnaire fusionné `data/dict.sqlite` dérive de JMdict : s'il était un
 jour publié, ce serait sous CC BY-SA 4.0, avec attribution à l'EDRDG.

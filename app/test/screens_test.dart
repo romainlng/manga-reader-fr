@@ -60,6 +60,19 @@ void main() {
     expect(Cartoon.of(ctx).bg, Cartoon.dark.bg);
   });
 
+  testWidgets('Réglages : traduction cachée par défaut, visible au choix', (tester) async {
+    final data = emptyData();
+    expect(data.prefs.showTranslation, isFalse);
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MangaApp(data: data));
+    await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Traduction visible'));
+    await tester.pumpAndSettle();
+    expect(data.prefs.showTranslation, isTrue);
+  });
+
   testWidgets('panneau de bulle : kanji nouveau en rouge, ajout, grammaire', (tester) async {
     final reading = Reading.fromJson(sample);
     List<Word>? added;
@@ -75,6 +88,8 @@ void main() {
             error: null,
             loading: false,
             furigana: true,
+            translation: Future.value('Tu as mangé le chat.'),
+            showTranslation: false,
             known: const {},
             number: 2,
             total: 5,
@@ -88,6 +103,14 @@ void main() {
       ),
     ));
     expect(find.text('BULLE 2 / 5'), findsOneWidget);
+    // Traduction cachée par défaut ; un toucher la révèle, un autre la recache.
+    expect(find.textContaining('Tu as mangé'), findsNothing);
+    await tester.tap(find.text('Voir la traduction'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tu as mangé le chat.'), findsOneWidget);
+    await tester.tap(find.textContaining('Tu as mangé le chat.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Voir la traduction'), findsOneWidget);
     expect(find.text('Kanji (1)'), findsOneWidget);
     expect(find.text('manger'), findsOneWidget); // onglet Mots
 

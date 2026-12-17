@@ -5,15 +5,16 @@ L'appli a 4 onglets, dans une barre qui flotte en bas de l'écran :
 - **Bibliothèque** : tes mangas en couvertures. Le « + » photographie une page
   ou importe des captures ; toucher un manga ouvre la lecture.
 - **Lecture** : la page reste en japonais. Le serveur trouve les bulles ;
-  toucher une bulle ouvre un panneau avec la phrase (furigana au choix), et
-  trois onglets : Mots, Kanji (vert = déjà dans ta collection, rouge = nouveau)
+  toucher une bulle ouvre un panneau avec la phrase (furigana au choix), la
+  traduction française (cachée : « Voir la traduction » la révèle) et trois
+  onglets : Mots, Kanji (vert = déjà dans ta collection, rouge = nouveau)
   et Grammaire.
 - **Révision** : la série de jours 🔥, les cartes du jour (mots puis kana) et
   ta collection.
 - **Cours** : premiers pas, hiragana, katakana ; les leçons de premiers kanji
   arrivent ensuite.
 - **Profil** : pseudo, chiffres, badges. La roue ⚙ ouvre les Réglages (thème
-  clair / sombre / auto, furigana, serveur).
+  clair / sombre / auto, furigana, traduction visible ou cachée, serveur).
 
 Les pages restent sur le téléphone (dossier privé de l'appli), jamais sur
 GitHub. Seule la page en cours de lecture est envoyée au serveur de ton PC.

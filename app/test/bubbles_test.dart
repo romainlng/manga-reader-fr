@@ -91,10 +91,47 @@ void main() {
     });
 
     test('503 : détecteur non chargé, message clair', () async {
+      // FastAPI renvoie {"detail": "..."} : l'appli reprend ce texte.
+      final client = MockClient((_) async => http.Response.bytes(
+          utf8.encode(jsonEncode({'detail': 'Détecteur de bulles non chargé'})), 503));
+      expect(
+        () => ApiClient(settings, client: client).detect(Uint8List(0)),
+        throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('Détecteur'))),
+      );
+    });
+
+    test('503 sans détail : message générique', () async {
       final client = MockClient((_) async => http.Response('', 503));
       expect(
         () => ApiClient(settings, client: client).detect(Uint8List(0)),
-        throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('détecteur'))),
+        throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('modèle'))),
+      );
+    });
+  });
+
+  group('ApiClient.translate', () {
+    const settings = ServerSettings(baseUrl: 'http://pc:8000', apiKey: 'cle');
+
+    test('envoie le texte et renvoie la traduction', () async {
+      late http.Request seen;
+      final client = MockClient((request) async {
+        seen = request;
+        return http.Response.bytes(
+            utf8.encode(jsonEncode({'text': '猫', 'translation': 'Chat.', 'timings_ms': {'translate': 80.0}})),
+            200);
+      });
+      final fr = await ApiClient(settings, client: client).translate('猫');
+      expect(fr, 'Chat.');
+      expect(seen.url.toString(), 'http://pc:8000/translate');
+      expect(jsonDecode(seen.body), {'text': '猫'});
+    });
+
+    test('503 : traducteur non chargé', () async {
+      final client = MockClient((_) async => http.Response.bytes(
+          utf8.encode(jsonEncode({'detail': 'Traducteur non chargé'})), 503));
+      expect(
+        () => ApiClient(settings, client: client).translate('猫'),
+        throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('Traducteur'))),
       );
     });
   });
