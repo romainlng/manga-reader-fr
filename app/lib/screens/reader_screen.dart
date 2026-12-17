@@ -2,12 +2,15 @@
 // détectées, et l'explication de la bulle touchée.
 //
 // Étapes pour l'utilisateur :
-//   1. la page s'ouvre ; le serveur détecte les bulles (POST /detect), elles
+//   1. la page s'ouvre ; les bulles sont détectées (detect), elles
 //      s'affichent numérotées dans l'ordre de lecture ;
-//   2. toucher une bulle la lit (POST /read) : le panneau du bas explique ses
+//   2. toucher une bulle la lit (read) : le panneau du bas explique ses
 //      mots, ses kanji (vert = déjà appris, rouge = nouveau) et sa grammaire ;
-//      la traduction française (POST /translate) est demandée tout de suite,
+//      la traduction française (translate) est demandée tout de suite,
 //      mais reste cachée jusqu'à ce qu'on la touche ;
+//
+// Le calcul se fait sur le téléphone (LocalEngine, v2) ou sur le serveur du
+// PC (ApiClient, v1), selon le réglage « Calcul sur le téléphone ».
 //   3. « Bulle suivante » lit la suivante ; les flèches du haut changent de page.
 //
 // Secours (repris de l'ancien écran « Lire ») : entourer du doigt une bulle
@@ -22,7 +25,9 @@ import 'package:material_ui/material_ui.dart';
 import '../api_client.dart';
 import '../app_data.dart';
 import '../bubbles.dart';
+import '../engine.dart';
 import '../library.dart';
+import '../local/local_engine.dart';
 import '../reading.dart';
 import '../settings.dart';
 import '../settings_screen.dart';
@@ -121,14 +126,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _loadPage();
   }
 
-  // ---------------------------------------------------------------- serveur
+  // ---------------------------------------------------------------- calcul
 
-  /// Appelle le serveur avec la barre de chargement ; renvoie null en cas d'erreur
-  /// (le message est alors affiché).
-  Future<T?> _call<T>(Future<T> Function(ApiClient) call) async {
+  /// Le téléphone (v2) ou le serveur du PC (v1), selon le réglage. null si
+  /// le serveur est choisi mais pas encore renseigné.
+  ReadingEngine? get _engine {
+    if (widget.data.prefs.onDevice) return LocalEngine.instance;
     final settings = _settings;
-    if (settings == null || !settings.isComplete) {
-      setState(() => _error = 'Renseigne d\'abord l\'adresse du serveur et la clé (bouton ⚙).');
+    return settings != null && settings.isComplete ? ApiClient(settings) : null;
+  }
+
+  /// Lance un calcul avec la barre de chargement ; renvoie null en cas
+  /// d'erreur (le message est alors affiché).
+  Future<T?> _call<T>(Future<T> Function(ReadingEngine) call) async {
+    final engine = _engine;
+    if (engine == null) {
+      setState(() => _error = 'Renseigne d\'abord l\'adresse du serveur et la clé (bouton ⚙), '
+          'ou active « Calcul sur le téléphone » dans les réglages.');
       return null;
     }
     setState(() {
@@ -136,16 +150,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _error = null;
     });
     try {
-      return await call(ApiClient(settings));
+      return await call(engine);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
+      return null;
+    } catch (e) {
+      // Erreur imprévue d'un modèle sur le téléphone : on l'affiche telle
+      // quelle (utile pour la signaler) au lieu de planter.
+      if (mounted) setState(() => _error = 'Erreur pendant le calcul : $e');
       return null;
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  Future<void> _run(Future<Reading> Function(ApiClient) call) async {
+  Future<void> _run(Future<Reading> Function(ReadingEngine) call) async {
     setState(() => _translation = null);
     final reading = await _call(call);
     if (reading != null && mounted) {
@@ -158,11 +177,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// Demande la traduction dès la lecture : elle est prête quand on la révèle.
   Future<String>? _translate(Reading reading) {
-    final settings = _settings;
-    if (settings == null || reading.words.isEmpty) return null;
+    final engine = _engine;
+    if (engine == null || reading.words.isEmpty) return null;
     // ..ignore() : une erreur (serveur coupé…) ne plante pas l'appli si la
     // traduction n'est jamais révélée ; la carte l'affiche sinon.
-    return ApiClient(settings).translate(reading.text)..ignore();
+    return engine.translate(reading.text)..ignore();
   }
 
   /// Cherche les bulles, dans toute la photo ou dans la [page] choisie.

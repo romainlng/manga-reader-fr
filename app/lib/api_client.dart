@@ -7,6 +7,7 @@ import 'dart:ui' show Rect;
 import 'package:http/http.dart' as http;
 
 import 'bubbles.dart';
+import 'engine.dart';
 import 'reading.dart';
 import 'settings.dart';
 
@@ -18,7 +19,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-class ApiClient {
+class ApiClient implements ReadingEngine {
   ApiClient(this.settings, {http.Client? client}) : _client = client ?? http.Client();
 
   final ServerSettings settings;
@@ -31,6 +32,7 @@ class ApiClient {
   Map<String, String> get _headers => {'X-API-Key': settings.apiKey};
 
   /// Envoie la photo et le cadre de la bulle (fractions de 0 à 1 de l'image).
+  @override
   Future<Reading> read(Uint8List photo, Rect box) async {
     final request = http.MultipartRequest('POST', _uri('/read'))
       ..headers.addAll(_headers)
@@ -43,6 +45,7 @@ class ApiClient {
   /// Envoie la photo de la page ; le serveur renvoie les bulles trouvées,
   /// dans l'ordre de lecture. [page] (fractions) limite la recherche à la page
   /// choisie, quand la page voisine est visible sur la photo.
+  @override
   Future<Detection> detect(Uint8List photo, {Rect? page}) async {
     final request = http.MultipartRequest('POST', _uri('/detect'))
       ..headers.addAll(_headers)
@@ -58,6 +61,7 @@ class ApiClient {
       .join(',');
 
   /// Analyse un texte tapé ou corrigé à la main (sans OCR).
+  @override
   Future<Reading> analyze(String text) async => Reading.fromJson(await _send(() => _client.post(
         _uri('/analyze'),
         headers: {..._headers, 'Content-Type': 'application/json'},
@@ -65,6 +69,7 @@ class ApiClient {
       )));
 
   /// Traduit en français le texte d'une bulle (route /translate).
+  @override
   Future<String> translate(String text) async {
     final json = await _send(() => _client.post(
           _uri('/translate'),

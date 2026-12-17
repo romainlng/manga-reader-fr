@@ -27,6 +27,12 @@ ocr = [
     "sentencepiece>=0.2",    # découpage en sous-mots du traducteur opus-mt-ja-fr (Apache-2.0)
     "pypdfium2>=4",          # lecture des scans PDF pour les mesures (Apache-2.0 / BSD-3)
 ]
+# Export des modèles pour le téléphone (v2) : python scripts/export_mobile.py
+mobile = [
+    "onnx>=1.20",            # format des modèles (Apache-2.0)
+    "onnxruntime>=1.23",     # exécution et quantification int8 (MIT)
+    "onnxscript",            # utilisé par torch.onnx (MIT)
+]
 dev = ["pytest>=8", "httpx"]
 
 [tool.setuptools]

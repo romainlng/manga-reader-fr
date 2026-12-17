@@ -1,9 +1,11 @@
 // Écran Réglages (la roue en haut des onglets) : thème clair / sombre / auto,
-// furigana, traduction cachée ou visible, et l'accès à l'écran du serveur.
+// furigana, traduction cachée ou visible, calcul sur le téléphone ou sur le
+// PC, et l'accès à l'écran du serveur.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
+import '../local/model_files.dart';
 import '../settings.dart';
 import '../settings_screen.dart';
 import '../ui/cartoon.dart';
@@ -119,6 +121,25 @@ class AppSettingsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SectionTitle('Calcul'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: CartoonBox(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            title: const Text('Calcul sur le téléphone',
+                                style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Sans le PC. Sinon, le serveur du PC lit les bulles (v1)'),
+                            value: prefs.onDevice,
+                            onChanged: prefs.setOnDevice,
+                          ),
+                          if (prefs.onDevice) const _ModelStatus(),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SectionTitle('Serveur'),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -146,6 +167,34 @@ class AppSettingsScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Quels modèles sont présents sur le téléphone, et où les copier.
+class _ModelStatus extends StatelessWidget {
+  const _ModelStatus();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
+    return FutureBuilder<ModelDir>(
+      future: ModelDir.find(),
+      builder: (context, snap) {
+        final dir = snap.data;
+        if (dir == null) return const SizedBox.shrink();
+        final missing = dir.missing();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Text(
+            missing.isEmpty
+                ? 'Modèles présents : tout tourne sur le téléphone.'
+                : 'Manquant : ${missing.join(', ')}. Sur le PC : python scripts/export_mobile.py '
+                    'puis scripts\\push_models.ps1 (dossier ${dir.path}).',
+            style: TextStyle(color: missing.isEmpty ? c.ink : c.mute, fontSize: 13),
+          ),
+        );
+      },
     );
   }
 }
