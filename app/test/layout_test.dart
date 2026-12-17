@@ -85,6 +85,10 @@ void main() {
                       error: null,
                       loading: false,
                       furigana: true,
+                      translation: Future.value(
+                          'Hé, toi là-bas ! Tu crois vraiment que tu vas t’en tirer comme ça, '
+                          'après tout ce que tu as fait au village ?'),
+                      showTranslation: true,
                       known: const {},
                       number: 2,
                       total: 15,

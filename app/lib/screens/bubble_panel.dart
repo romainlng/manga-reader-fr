@@ -4,8 +4,9 @@
 // Dessous, trois onglets : Mots (sens de chaque mot), Kanji (vert = déjà dans
 // ta collection, rouge = nouveau) et Grammaire (particules, terminaisons).
 //
-// La traduction de la bulle entière n'existe pas encore : le serveur n'a qu'un
-// dictionnaire mot à mot. Un encart le dit en attendant la route /translate.
+// Entre la phrase et les onglets : la traduction française de la bulle entière
+// (route /translate). Cachée par défaut : on essaie d'abord de comprendre avec
+// les mots, puis on la touche pour vérifier (réglage « Traduction visible »).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,8 @@ class BubblePanel extends StatelessWidget {
     required this.error,
     required this.loading,
     required this.furigana,
+    required this.translation,
+    required this.showTranslation,
     required this.known,
     required this.number,
     required this.total,
@@ -35,6 +38,8 @@ class BubblePanel extends StatelessWidget {
   final String? error;
   final bool loading;
   final bool furigana;
+  final Future<String>? translation; // demandée dès que la bulle est lue
+  final bool showTranslation; // visible d'office, sans toucher
   final Set<String> known; // kanji déjà dans la collection
   final int? number; // numéro de la bulle (null = cadre tracé au doigt)
   final int total;
@@ -102,7 +107,14 @@ class BubblePanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          _TranslationNote(),
+          if (translation != null)
+            _TranslationCard(
+              // Nouvelle bulle = nouvelle carte, de nouveau cachée.
+              key: ObjectKey(translation),
+              translation: translation!,
+              startRevealed: showTranslation,
+            ),
+          const SizedBox(height: 4),
           TabBar(
             labelStyle: const TextStyle(fontFamily: bodyFont, fontWeight: FontWeight.w800),
             labelColor: c.ink,
@@ -135,16 +147,68 @@ class BubblePanel extends StatelessWidget {
   }
 }
 
-class _TranslationNote extends StatelessWidget {
+/// La traduction de la bulle : un bouton « Voir la traduction » tant qu'elle
+/// est cachée, puis la phrase en français (ou l'erreur du serveur).
+class _TranslationCard extends StatefulWidget {
+  const _TranslationCard({super.key, required this.translation, required this.startRevealed});
+
+  final Future<String> translation;
+  final bool startRevealed;
+
+  @override
+  State<_TranslationCard> createState() => _TranslationCardState();
+}
+
+class _TranslationCardState extends State<_TranslationCard> {
+  late bool _revealed = widget.startRevealed;
+
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: c.soft, borderRadius: BorderRadius.circular(10)),
-      child: Text(
-        'Traduction de la bulle : bientôt. Touche un mot pour son sens.',
-        style: TextStyle(fontSize: 12, color: c.mute, fontWeight: FontWeight.w700),
+    final style = TextStyle(fontSize: 14, color: c.ink, fontWeight: FontWeight.w700);
+    return Material(
+      color: _revealed ? Pastel.yellow.withValues(alpha: 0.35) : c.soft,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        // Un toucher révèle ; un autre recache (pour se tester de nouveau).
+        onTap: () => setState(() => _revealed = !_revealed),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          child: !_revealed
+              ? Row(
+                  children: [
+                    Icon(Icons.visibility_outlined, size: 18, color: c.mute),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text('Voir la traduction',
+                          style: TextStyle(fontSize: 13, color: c.mute, fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                )
+              : FutureBuilder<String>(
+                  future: widget.translation,
+                  builder: (context, snap) {
+                    if (snap.hasError) {
+                      return Text('Traduction indisponible : ${snap.error}',
+                          style: TextStyle(fontSize: 12, color: Pastel.newText, fontWeight: FontWeight.w700));
+                    }
+                    if (!snap.hasData) {
+                      return Text('Traduction…', style: TextStyle(fontSize: 13, color: c.mute));
+                    }
+                    final fr = snap.data!.trim();
+                    return ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 72),
+                      child: SingleChildScrollView(
+                        child: Text.rich(TextSpan(children: [
+                          const TextSpan(text: '🇫🇷  '),
+                          TextSpan(text: fr.isEmpty ? '(rien à traduire)' : fr, style: style),
+                        ])),
+                      ),
+                    );
+                  },
+                ),
+        ),
       ),
     );
   }

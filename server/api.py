@@ -11,6 +11,7 @@ Points d'accès :
                    (champ « box », facultatif) -> zones de texte (cadres en
                    fractions de la photo entière), dans l'ordre de lecture japonais
 - POST /analyze  : texte JSON {"text": "..."} -> mots (pour corriger l'OCR à la main)
+- POST /translate: texte JSON {"text": "..."} -> traduction française de la bulle
 
 Sécurité : pas de comptes en v1. Chaque requête doit porter l'en-tête
 « X-API-Key » avec la clé privée stockée dans data/api_key.txt (créée par
@@ -34,6 +35,7 @@ from server.bubbles import BubbleDetector, load_detector, postprocess
 from server.dictionary.lookup import DEFAULT_PATH, Dictionary
 from server.ocr import OcrEngine, load_manga_ocr
 from server.pipeline import Reader
+from server.translate import Translator, load_translator
 
 KEY_FILE = Path("data/api_key.txt")
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # une photo de téléphone fait 2 à 6 Mo
@@ -84,9 +86,10 @@ def load_image(image: UploadFile) -> Image.Image:
 
 def create_app(reader: Reader | None = None, api_key: str | None = None,
                ocr: OcrEngine | None = None,
-               detector: BubbleDetector | None = None) -> FastAPI:
+               detector: BubbleDetector | None = None,
+               translator: Translator | None = None) -> FastAPI:
     """Construit l'application. Les tests passent un faux OCR, un faux
-    détecteur et une clé connue."""
+    détecteur, une fausse traduction et une clé connue."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -97,6 +100,8 @@ def create_app(reader: Reader | None = None, api_key: str | None = None,
         )
         # En vrai (reader non fourni), on charge aussi le détecteur de bulles.
         app.state.detector = detector or (None if reader else load_detector())
+        # Et le traducteur japonais -> français (opus-mt-ja-fr).
+        app.state.translator = translator or (None if reader else load_translator())
         yield
 
     app = FastAPI(title="manga-reader-fr", lifespan=lifespan)
@@ -117,6 +122,20 @@ def create_app(reader: Reader | None = None, api_key: str | None = None,
         result = app.state.reader.analyze_text(body.text)
         result["timings_ms"]["total"] = round((time.perf_counter() - t0) * 1000, 1)
         return result
+
+    @app.post("/translate", dependencies=[Depends(check_key)])
+    def translate(body: TextIn) -> dict:
+        # Route séparée de /read : l'appli ne la demande que pour la bulle
+        # ouverte, et la lecture des mots s'affiche sans attendre la traduction.
+        if app.state.translator is None:
+            raise HTTPException(status_code=503, detail="Traducteur non chargé")
+        t0 = time.perf_counter()
+        translation = app.state.translator(body.text)
+        return {
+            "text": body.text,
+            "translation": translation,
+            "timings_ms": {"translate": round((time.perf_counter() - t0) * 1000, 1)},
+        }
 
     @app.post("/read", dependencies=[Depends(check_key)])
     def read(image: UploadFile = File(...), box: str | None = Form(default=None)) -> dict:

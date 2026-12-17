@@ -64,6 +64,16 @@ class ApiClient {
         body: jsonEncode({'text': text}),
       )));
 
+  /// Traduit en français le texte d'une bulle (route /translate).
+  Future<String> translate(String text) async {
+    final json = await _send(() => _client.post(
+          _uri('/translate'),
+          headers: {..._headers, 'Content-Type': 'application/json'},
+          body: jsonEncode({'text': text}),
+        ));
+    return json['translation'] as String;
+  }
+
   /// Vérifie que le serveur répond et que la clé est bonne.
   Future<void> check() async {
     await analyze('猫');
@@ -85,10 +95,21 @@ class ApiClient {
       case 401:
         throw ApiException('Clé d\'accès refusée : vérifie-la dans les réglages.');
       case 503:
-        throw ApiException('Le détecteur de bulles n\'est pas chargé : '
+        // Le serveur dit quel modèle manque (détecteur ou traducteur).
+        throw ApiException('${_detail(response) ?? 'Un modèle n\'est pas chargé'} : '
             'relance le serveur (après pip install -e ".[ocr,dev]").');
       default:
         throw ApiException('Erreur du serveur (${response.statusCode}).');
+    }
+  }
+
+  /// Le champ « detail » d'une erreur FastAPI, s'il existe.
+  static String? _detail(http.Response response) {
+    try {
+      final json = jsonDecode(utf8.decode(response.bodyBytes));
+      return json is Map && json['detail'] is String ? json['detail'] as String : null;
+    } on FormatException {
+      return null;
     }
   }
 }

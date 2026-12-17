@@ -1,5 +1,5 @@
 // Écran Réglages (la roue en haut des onglets) : thème clair / sombre / auto,
-// furigana, et l'accès à l'écran du serveur.
+// furigana, traduction cachée ou visible, et l'accès à l'écran du serveur.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -103,6 +103,19 @@ class AppSettingsScreen extends StatelessWidget {
                         subtitle: const Text('La lecture en kana au-dessus des kanji'),
                         value: prefs.furigana,
                         onChanged: prefs.setFurigana,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: CartoonBox(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: SwitchListTile(
+                        title: const Text('Traduction visible', style: TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: const Text('Sinon, elle reste cachée : touche-la pour vérifier ce que tu as compris'),
+                        value: prefs.showTranslation,
+                        onChanged: prefs.setShowTranslation,
                       ),
                     ),
                   ),

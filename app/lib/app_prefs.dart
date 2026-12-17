@@ -1,4 +1,4 @@
-// Préférences de l'appli (thème, furigana, pseudo), gardées sur le téléphone.
+// Préférences de l'appli (thème, furigana, traduction, pseudo), gardées sur le téléphone.
 //
 // ChangeNotifier : les écrans qui écoutent ces réglages sont redessinés dès
 // qu'un réglage change (par exemple le thème, depuis l'écran Réglages).
@@ -7,10 +7,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppPrefs extends ChangeNotifier {
-  AppPrefs({this.themeMode = ThemeMode.system, this.furigana = true, this.pseudo = ''});
+  AppPrefs({
+    this.themeMode = ThemeMode.system,
+    this.furigana = true,
+    this.showTranslation = false,
+    this.pseudo = '',
+  });
 
   ThemeMode themeMode;
   bool furigana; // lecture en kana au-dessus des kanji
+  // Traduction de la bulle visible d'office ? Non par défaut : on cherche
+  // d'abord à comprendre avec les mots, puis on touche pour vérifier.
+  bool showTranslation;
   String pseudo;
 
   static Future<AppPrefs> load() async {
@@ -21,6 +29,7 @@ class AppPrefs extends ChangeNotifier {
         orElse: () => ThemeMode.system,
       ),
       furigana: p.getBool('furigana') ?? true,
+      showTranslation: p.getBool('show_translation') ?? false,
       pseudo: p.getString('pseudo') ?? '',
     );
   }
@@ -29,6 +38,7 @@ class AppPrefs extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     await p.setString('theme_mode', themeMode.name);
     await p.setBool('furigana', furigana);
+    await p.setBool('show_translation', showTranslation);
     await p.setString('pseudo', pseudo);
   }
 
@@ -40,6 +50,12 @@ class AppPrefs extends ChangeNotifier {
 
   void setFurigana(bool v) {
     furigana = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setShowTranslation(bool v) {
+    showTranslation = v;
     notifyListeners();
     _save();
   }
