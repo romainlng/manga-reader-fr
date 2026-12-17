@@ -6,9 +6,9 @@
 // - Translator: opus-mt-ja-fr, japonais -> français.
 //
 // L'OCR et la traduction sont des encodeurs-décodeurs : la boucle
-// « un morceau à la fois » (greedyDecode) est ici, en Dart. Le pourquoi du
-// découpage en deux graphes et de la mémoire K/V est expliqué dans
-// server/mobile/decoders.py.
+// « un morceau à la fois » (decode, avec la recherche en faisceau de
+// beam_search.dart) est ici, en Dart. Le pourquoi du découpage en deux
+// graphes et de la mémoire K/V est expliqué dans server/mobile/decoders.py.
 
 import 'dart:convert';
 import 'dart:io';
@@ -17,6 +17,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
+import 'beam_search.dart';
 import 'text_tools.dart';
 
 final _ort = OnnxRuntime();
@@ -26,6 +27,18 @@ Future<OrtSession> _open(String path) => _ort.createSession(
       // 4 fils de calcul : les 4 grands cœurs du processeur du téléphone.
       options: OrtSessionOptions(intraOpNumThreads: 4),
     );
+
+/// Ouvre un pas de décodeur et vérifie qu'il vient du bon export (entrée
+/// beam_idx, ajoutée avec la recherche en faisceau).
+Future<OrtSession> _openDecoder(String path) async {
+  final session = await _open(path);
+  if (!session.inputNames.contains('beam_idx')) {
+    await session.close();
+    throw StateError('Modèles d\'une ancienne version : sur le PC, git pull, '
+        'python scripts/export_mobile.py ocr mt, puis .\\scripts\\push_models.ps1');
+  }
+  return session;
+}
 
 /// Lit un gros JSON (vocabulaire) hors du fil de l'interface.
 Future<Map<String, dynamic>> _readJson(String path) =>
@@ -83,50 +96,61 @@ class DecoderInfo {
         maxLen = j['max_len'] as int,
         start = j['start'] as int,
         eos = j['eos'] as int,
-        special = {for (final i in j['special'] as List) i as int};
+        special = {for (final i in j['special'] as List) i as int},
+        search = SearchSettings.fromJson(j['search'] as Map<String, dynamic>?);
 
   final int layers, heads, headDim, maxLen, start, eos;
   final Set<int> special;
+  final SearchSettings search; // absent (ancien export) : glouton
 
   List<int> get memoryShape => [layers, 1, heads, maxLen, headDim];
 }
 
-/// La boucle de génération « gloutonne » : à chaque pas on garde le morceau
-/// le plus probable (le décodeur ONNX fait déjà l'argmax). Même boucle que
-/// ort_greedy dans server/mobile/export.py.
-Future<List<int>> greedyDecode(OrtSession decoder, OrtValue crossK, OrtValue crossV, DecoderInfo info) async {
+/// La boucle de génération : à chaque pas, le décodeur ONNX reçoit le
+/// dernier morceau de chaque phrase en cours et renvoie leurs meilleurs
+/// morceaux suivants ; beamSearch choisit les phrases à garder. Même boucle
+/// que ort_generate dans server/mobile/export.py.
+Future<List<int>> decode(OrtSession decoder, OrtValue crossK, OrtValue crossV, DecoderInfo info) async {
+  // Mémoire vide pour UNE phrase : le premier pas n'en a qu'une ; ensuite
+  // le décodeur la recopie pour chaque phrase gardée (entrée beam_idx).
   final zeros = Float32List(info.memoryShape.reduce((a, b) => a * b));
   var selfK = await OrtValue.fromList(zeros, info.memoryShape);
   var selfV = await OrtValue.fromList(zeros, info.memoryShape);
-  final out = <int>[];
-  var token = info.start;
+
+  Future<StepResult> step(List<int> tokens, int pos, List<int> beamIdx) async {
+    final n = tokens.length;
+    final tok = await OrtValue.fromList(Int64List.fromList(tokens), [n, 1]);
+    final p = await OrtValue.fromList(Int64List.fromList([pos]), [1]);
+    final idx = await OrtValue.fromList(Int64List.fromList(beamIdx), [n]);
+    final res = await decoder.run({
+      'token': tok,
+      'pos': p,
+      'beam_idx': idx,
+      'self_k': selfK,
+      'self_v': selfV,
+      'cross_k': crossK,
+      'cross_v': crossV,
+    });
+    // L'ancienne mémoire est remplacée par la nouvelle (restée côté natif :
+    // on ne la recopie pas en Dart, seuls les meilleurs morceaux reviennent).
+    await _disposeAll([tok, p, idx, selfK, selfV]);
+    selfK = res['new_self_k']!;
+    selfV = res['new_self_v']!;
+    final logp = await _floats(res['top_logp']!);
+    final ids = [for (final x in await res['top_ids']!.asFlattenedList()) (x as num).toInt()];
+    await _disposeAll([res['top_logp'], res['top_ids']]);
+    final top = logp.length ~/ n;
+    return (
+      [for (var b = 0; b < n; b++) logp.sublist(b * top, (b + 1) * top)],
+      [for (var b = 0; b < n; b++) ids.sublist(b * top, (b + 1) * top)],
+    );
+  }
+
   try {
-    for (var pos = 0; pos < info.maxLen; pos++) {
-      final tok = await OrtValue.fromList(Int64List.fromList([token]), [1, 1]);
-      final p = await OrtValue.fromList(Int64List.fromList([pos]), [1]);
-      final res = await decoder.run({
-        'token': tok,
-        'pos': p,
-        'self_k': selfK,
-        'self_v': selfV,
-        'cross_k': crossK,
-        'cross_v': crossV,
-      });
-      // L'ancienne mémoire est remplacée par la nouvelle (restée côté natif :
-      // on ne la recopie pas en Dart, seul le numéro du morceau revient).
-      await _disposeAll([tok, p, selfK, selfV]);
-      selfK = res['new_self_k']!;
-      selfV = res['new_self_v']!;
-      final next = res['next_token']!;
-      token = ((await next.asFlattenedList()).first as num).toInt();
-      await next.dispose();
-      if (token == info.eos) break;
-      out.add(token);
-    }
+    return await beamSearch(step, info.start, info.eos, info.maxLen, info.search);
   } finally {
     await _disposeAll([selfK, selfV]);
   }
-  return out;
 }
 
 // ---------------------------------------------------------------- OCR
@@ -141,7 +165,7 @@ class OcrModel {
 
   static Future<OcrModel> load(String encoder, String decoder, String json) async {
     final j = await _readJson(json);
-    return OcrModel._(await _open(encoder), await _open(decoder), DecoderInfo(j),
+    return OcrModel._(await _open(encoder), await _openDecoder(decoder), DecoderInfo(j),
         List<String>.from(j['vocab'] as List), j['image_size'] as int);
   }
 
@@ -150,7 +174,7 @@ class OcrModel {
     final input = await OrtValue.fromList(pixels, [1, 3, imageSize, imageSize]);
     final enc = await _encoder.run({'pixels': input});
     try {
-      final ids = await greedyDecode(_decoder, enc['cross_k']!, enc['cross_v']!, info);
+      final ids = await decode(_decoder, enc['cross_k']!, enc['cross_v']!, info);
       return ocrPostprocess(ocrDecode(ids, vocab, info.special));
     } finally {
       await _disposeAll([input, ...enc.values]);
@@ -179,7 +203,7 @@ class Translator {
     final tokens = List<String>.from(j['tokens'] as List);
     return Translator._(
       await _open(encoder),
-      await _open(decoder),
+      await _openDecoder(decoder),
       DecoderInfo(j),
       scores,
       {for (final (i, t) in tokens.indexed) if (t.isNotEmpty) t: i},
@@ -195,7 +219,7 @@ class Translator {
     final input = await OrtValue.fromList(Int64List.fromList(ids), [1, ids.length]);
     final enc = await _encoder.run({'input_ids': input});
     try {
-      final out = await greedyDecode(_decoder, enc['cross_k']!, enc['cross_v']!, info);
+      final out = await decode(_decoder, enc['cross_k']!, enc['cross_v']!, info);
       return marianDecode(out, tokens, info.special);
     } finally {
       await _disposeAll([input, ...enc.values]);

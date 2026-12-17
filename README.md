@@ -152,13 +152,14 @@ Hugging Face) :
 ```
 image de la bulle ──▶ 224×224 px ──▶ 14×14 = 196 carrés de 16×16 px
                                        │
-                         ENCODEUR ViT  ▼  (DeiT, initialisé depuis facebook/deit-tiny-patch16-224)
+                         ENCODEUR ViT  ▼  (taille ViT-base : 12 couches, ~86 M paramètres)
               chaque carré devient un vecteur ; les couches d'auto-attention
               laissent chaque carré « regarder » tous les autres
                                        │ 196 vecteurs
-                      DÉCODEUR BERT    ▼  (cl-tohoku/bert-base-japanese-char-v2)
+                      DÉCODEUR BERT    ▼  (cl-tohoku/bert-base-japanese-char-v2, 2 couches, ~25 M)
               écrit le texte caractère par caractère ; à chaque caractère,
-              l'attention croisée choisit les carrés de l'image à lire
+              l'attention croisée choisit les carrés de l'image à lire ;
+              recherche en faisceau : on garde les 4 meilleures lectures en cours
                                        │
                                        ▼
                                « お前、何してるの？ »
@@ -403,13 +404,20 @@ décodeur** tourne à chaque caractère, avec une mémoire K/V de taille fixe po
 ne pas tout recalculer. Le décodeur est réécrit couche par couche
 ([`server/mobile/decoders.py`](server/mobile/decoders.py)) et vérifié :
 même suite de caractères que `model.generate` (tests sur de petits modèles,
-puis rapport sur les vrais modèles).
+puis rapport sur les vrais modèles). L'appli refait aussi la **recherche en
+faisceau** de l'original (4 phrases en cours, interdiction de répéter 3
+caractères de suite pour l'OCR) : le pas de décodeur traite les 4 phrases à
+la fois et renvoie leurs 16 meilleurs morceaux suivants. Une première version
+gloutonne (un seul candidat) ratait 10 bulles sur 40, même sans int8.
 
 **Quantification int8 = base de mesure.** Les poids des produits matriciels
 passent de 4 octets à 1 (quantification dynamique d'ONNX Runtime, sans
 calibration). C'est le point de départ chiffré (taille, vitesse, écart avec
 l'original dans `data/mobile/rapport.md`) avant le vrai chantier : **alléger
-le décodeur** (distillation, moins de couches), le poste lourd de manga-ocr.
+manga-ocr** (distillation). Contrairement à ce qu'on pourrait croire, le poste
+lourd est l'**encodeur ViT** (~86 M paramètres, 91 Mo en int8), pas le
+décodeur (2 couches, ~25 M, 27 Mo) : c'est donc le ViT qu'il faut distiller
+en premier.
 
 **Découpage sans Sudachi.** Sudachi n'existe pas en Dart. Sur le téléphone,
 on cherche le mot le plus long du dictionnaire en partant de chaque position,

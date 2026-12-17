@@ -57,3 +57,56 @@ def test_decode_detections_threshold_and_pixels():
     x0, y0, x1, y1, score, kind = out[0]
     assert (round(x0), round(y0), round(x1), round(y1), kind) == (400, 600, 600, 1400, "text_bubble")
     assert abs(score - 0.9) < 1e-9
+
+
+# ---------------------------------------------------------------- recherche en faisceau
+# Petit « modèle » déterministe : les scores dépendent de toute la phrase déjà
+# écrite, gardée comme une mémoire réordonnée par beam_idx (comme la mémoire
+# K/V). Le même existe en Dart (app/test/beam_search_test.dart), avec les mêmes
+# sorties attendues. La parité avec model.generate est vérifiée dans
+# tests/test_mobile_export.py (petits modèles transformers).
+
+TOY_V, TOY_EOS, TOY_START = 7, 0, 6
+
+
+def toy_model(seed):
+    state = [[TOY_START]]
+
+    def run(tokens, pos, beam_idx):
+        prev = [state[0][i] for i in beam_idx]
+        seqs = [p + [t] if pos > 0 else [t] for p, t in zip(prev, tokens)]
+        state[0] = seqs
+        lps, ids = [], []
+        for s in seqs:
+            h = seed
+            for x in s:
+                h = (h * 31 + x + 1) % 1000003
+            logits = [((h * (t + 7)) % 97) / 10 + (1.5 if t == TOY_EOS else 0) for t in range(TOY_V)]
+            m = max(logits)
+            z = m + math.log(sum(math.exp(v - m) for v in logits))
+            pairs = sorted(((v - z, t) for t, v in enumerate(logits)), key=lambda p: (-p[0], p[1]))
+            lps.append([p[0] for p in pairs])
+            ids.append([p[1] for p in pairs])
+        return lps, ids
+
+    return run
+
+
+def _toy_all(search):
+    return [ref.beam_search(toy_model(seed), TOY_START, TOY_EOS, 16, search) for seed in range(6)]
+
+
+def test_banned_tokens():
+    assert ref.banned_tokens([1, 2, 3, 4, 1, 2], 3) == {3}
+    assert ref.banned_tokens([1, 2], 3) == set()
+    assert ref.banned_tokens([5, 5, 5], 0) == set()
+
+
+def test_beam_search_toy_outputs():
+    assert _toy_all({"num_beams": 1, "max_length": 12}) == [
+        [6, 2, 1, 3], [3, 3, 3, 4, 4, 6, 3], [], [6, 6, 6], [4, 6], []]
+    assert _toy_all({"num_beams": 4, "no_repeat_ngram_size": 3, "length_penalty": 2.0,
+                     "early_stopping": True, "max_length": 12}) == [
+        [6, 2, 1, 3], [3, 3, 3, 1, 2], [], [5], [4, 6], [6, 6]]
+    assert _toy_all({"num_beams": 4, "max_length": 12, "forced_eos": True}) == [
+        [6, 2, 1, 3], [3, 3, 3, 4, 4, 6, 3, 6, 3, 2], [], [6, 6, 6, 5], [4, 6], []]
