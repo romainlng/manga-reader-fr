@@ -1,4 +1,4 @@
-# manga-reader-fr
+# manga-reader-fr · Yomu (読む, « lire »)
 
 > Un lecteur de manga japonais pour francophones : on photographie une page de **son propre manga**, et l'appli affiche, bulle par bulle, la lecture des kanji, le découpage en mots, leur sens en français et la traduction de la bulle (cachée, pour chercher d'abord). Les mots inconnus rejoignent un paquet de révision espacée.
 

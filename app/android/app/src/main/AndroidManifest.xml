@@ -5,7 +5,7 @@
          de la maison. À remplacer par HTTPS si le serveur sort un jour du réseau local. -->
     <application
         android:usesCleartextTraffic="true"
-        android:label="kana_app"
+        android:label="Yomu"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
