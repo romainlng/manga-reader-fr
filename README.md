@@ -54,7 +54,7 @@ Chaque brique est mesurée par un chiffre (taux d'erreur, couverture, temps), re
 | Version | But |
 |---|---|
 | **v1** (déc. 2026) | Tout marche, avec les modèles sur le PC et l'appli sur le téléphone |
-| v2 | Appli indépendante du PC : détecteur, OCR (décodeur allégé), découpage, dictionnaire et traduction sur le téléphone |
+| **v2** (en cours) | Appli indépendante du PC : détecteur, OCR, découpage, dictionnaire et traduction sur le téléphone ([détails](#appli-autonome-v2--tout-sur-le-téléphone)) ; ensuite, un décodeur OCR allégé |
 | v3 | Version personnelle peaufinée, au fil des bugs et des envies |
 | v4 | Ouverture au public, seulement si elle apporte une vraie différence |
 
@@ -380,6 +380,52 @@ glissant le doigt) : **Bibliothèque** (ses mangas, photo ou import des pages),
 manga ouvre la **lecture** : bulles numérotées, panneau Mots / Kanji /
 Grammaire, traduction cachée. Les pages restent sur le téléphone.
 
+### Appli autonome (v2) : tout sur le téléphone
+
+Le serveur du PC devient facultatif (réglage « Calcul sur le téléphone », le
+serveur reste en repli). Les modèles sont convertis au format **ONNX** et
+exécutés par **ONNX Runtime** dans l'appli (paquet Dart
+[`flutter_onnxruntime`](https://pub.dev/packages/flutter_onnxruntime), MIT).
+
+```
+PC (une fois)                                   Téléphone (à chaque bulle)
+scripts/export_mobile.py                        app/lib/local/
+  détecteur  -> detector.onnx (float32)           détection   -> detect_decode.dart
+  manga-ocr  -> ocr_encoder + ocr_decoder (int8)  OCR         -> onnx_models.dart
+  opus-mt    -> mt_encoder + mt_decoder (int8)    découpage   -> deinflect.dart + segmenter.dart
+  dict.sqlite (copie)                             dictionnaire-> sqlite_dict.dart
+scripts/push_models.ps1 (câble USB, adb) ──────►  traduction  -> onnx_models.dart + text_tools.dart
+```
+
+**Encodeur-décodeur en deux graphes.** L'OCR et la traduction écrivent leur
+réponse un morceau à la fois. L'encodeur tourne une fois ; le **pas de
+décodeur** tourne à chaque caractère, avec une mémoire K/V de taille fixe pour
+ne pas tout recalculer. Le décodeur est réécrit couche par couche
+([`server/mobile/decoders.py`](server/mobile/decoders.py)) et vérifié :
+même suite de caractères que `model.generate` (tests sur de petits modèles,
+puis rapport sur les vrais modèles).
+
+**Quantification int8 = base de mesure.** Les poids des produits matriciels
+passent de 4 octets à 1 (quantification dynamique d'ONNX Runtime, sans
+calibration). C'est le point de départ chiffré (taille, vitesse, écart avec
+l'original dans `data/mobile/rapport.md`) avant le vrai chantier : **alléger
+le décodeur** (distillation, moins de couches), le poste lourd de manga-ocr.
+
+**Découpage sans Sudachi.** Sudachi n'existe pas en Dart. Sur le téléphone,
+on cherche le mot le plus long du dictionnaire en partant de chaque position,
+après **déconjugaison par règles** (食べられなかった → 食べる + passif +
+négation + passé), comme les extensions de lecture Yomitan ou 10ten. Moins fin
+que Sudachi sur les phrases ambiguës ; le texte reste corrigeable à la main.
+
+| Mesure | Valeur |
+|---|---|
+| Taille des modèles sur le téléphone | à mesurer (`rapport.md`) |
+| OCR int8 : bulles identiques à l'original | à mesurer |
+| Temps par bulle sur le téléphone (Galaxy A54) | à mesurer |
+
+Mise en route : `pip install -e ".[ocr,mobile,dev]"`, `python scripts/export_mobile.py`,
+installer l'appli (`flutter run`) et l'ouvrir une fois, puis `.\scripts\push_models.ps1`.
+
 ## Données, modèles et licences
 
 Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les données et modèles tiers gardent leur propre licence ; ils sont téléchargés par script et ne sont pas versionnés ici.
@@ -394,6 +440,8 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [comic-text-and-bubble-detector](https://huggingface.co/ogkalu/comic-text-and-bubble-detector) (ogkalu) | Repérer les bulles sur la page | Apache-2.0 | Garder l'avis de licence |
 | [opus-mt-ja-fr](https://huggingface.co/Helsinki-NLP/opus-mt-ja-fr) (Helsinki-NLP, OPUS-MT) | Traduire la bulle en français | Apache-2.0 | Garder l'avis de licence ; citer OPUS-MT |
 | [transformers](https://github.com/huggingface/transformers) (Hugging Face) + [SentencePiece](https://github.com/google/sentencepiece) | Faire tourner les modèles | Apache-2.0 | Garder l'avis de licence |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) + [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Modèles sur le téléphone (v2) | MIT | Garder l'avis de licence |
+| [sqflite](https://pub.dev/packages/sqflite) | Dictionnaire SQLite sur le téléphone (v2) | BSD-2 | Garder l'avis de licence |
 
 Le dictionnaire fusionné `data/dict.sqlite` dérive de JMdict : s'il était un
 jour publié, ce serait sous CC BY-SA 4.0, avec attribution à l'EDRDG.

@@ -10,4 +10,6 @@ dépôt, `.venv` activé. Les résultats vont dans `data/eval/` (non versionné)
 | `eval_coverage.py` | Pourcentage de mots trouvés dans le dictionnaire (et en français) |
 | `eval_detect.py` | Précision, rappel et temps de la détection des bulles sur tes pages (photos ou scans PDF) |
 | `bench_api.py` | Temps de réponse du serveur (médiane, 90e centile) |
+| `export_mobile.py` | Convertit détecteur, OCR et traducteur en ONNX (int8) pour le téléphone, et mesure l'écart avec l'original (`data/mobile/rapport.md`) |
+| `push_models.ps1` | Copie `data/mobile/` sur le téléphone par câble USB (adb) |
 | `vit_inspect.py` | Explore l'encodeur ViT de manga-ocr : taille, couches, carte d'attention |

@@ -1,4 +1,4 @@
-// Préférences de l'appli (thème, furigana, traduction, pseudo), gardées sur le téléphone.
+// Préférences de l'appli (thème, furigana, traduction, pseudo, calcul), gardées sur le téléphone.
 //
 // ChangeNotifier : les écrans qui écoutent ces réglages sont redessinés dès
 // qu'un réglage change (par exemple le thème, depuis l'écran Réglages).
@@ -12,6 +12,7 @@ class AppPrefs extends ChangeNotifier {
     this.furigana = true,
     this.showTranslation = false,
     this.pseudo = '',
+    this.onDevice = true,
   });
 
   ThemeMode themeMode;
@@ -20,6 +21,9 @@ class AppPrefs extends ChangeNotifier {
   // d'abord à comprendre avec les mots, puis on touche pour vérifier.
   bool showTranslation;
   String pseudo;
+  // v2 : calcul sur le téléphone (modèles copiés par push_models.ps1) ;
+  // sinon, le serveur du PC comme en v1.
+  bool onDevice;
 
   static Future<AppPrefs> load() async {
     final p = await SharedPreferences.getInstance();
@@ -31,6 +35,7 @@ class AppPrefs extends ChangeNotifier {
       furigana: p.getBool('furigana') ?? true,
       showTranslation: p.getBool('show_translation') ?? false,
       pseudo: p.getString('pseudo') ?? '',
+      onDevice: p.getBool('on_device') ?? true,
     );
   }
 
@@ -40,6 +45,7 @@ class AppPrefs extends ChangeNotifier {
     await p.setBool('furigana', furigana);
     await p.setBool('show_translation', showTranslation);
     await p.setString('pseudo', pseudo);
+    await p.setBool('on_device', onDevice);
   }
 
   void setThemeMode(ThemeMode m) {
@@ -56,6 +62,12 @@ class AppPrefs extends ChangeNotifier {
 
   void setShowTranslation(bool v) {
     showTranslation = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setOnDevice(bool v) {
+    onDevice = v;
     notifyListeners();
     _save();
   }
