@@ -55,6 +55,9 @@ def tiny_marian():
     model = transformers.MarianMTModel(cfg).eval()
     with torch.no_grad():
         model.final_logits_bias[0, 0] += 2.5
+        # <pad> jamais écrit : generate (masque après softmax) et l'appli
+        # (masque avant) donnent alors les mêmes scores.
+        model.final_logits_bias[0, 79] = float("-inf")
     return model
 
 
