@@ -118,7 +118,7 @@ def score() -> None:
         "",
         "| Phrase | Sudachi (serveur) | Téléphone |",
         "|---|---|---|",
-        *[f"| {t} | {r} | {a} |" for t, r, a in m["diffs"][:25]],
+        *[f"| {t} | {r} | {a} |" for t, r, a in m["diffs"]],
     ]
     (OUT / "segment.md").write_text("\n".join(lines) + "\n", "utf-8")
     print("\n".join(lines[:10]))

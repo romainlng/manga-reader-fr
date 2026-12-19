@@ -1,18 +1,19 @@
 // Découpage d'une phrase en mots + recherche dans le dictionnaire, sur le
 // téléphone (remplace Sudachi et server/pipeline.py).
 //
-// Méthode « le mot le plus long du dictionnaire » :
-//   1. à la position i, on essaie le morceau le plus long possible
-//      (jusqu'à 12 caractères), puis de plus en plus court ;
-//   2. chaque morceau est déconjugué (deinflect.dart) : 食べられなかった
-//      propose 食べる, 食べられる… ;
-//   3. le premier morceau qui existe dans le dictionnaire, avec le bon type
-//      (un verbe v1 pour une règle de verbe v1), devient un mot ; on avance
-//      de sa longueur.
-// C'est ce que font les extensions de lecture (Yomitan, 10ten). Moins fin
-// que Sudachi (pas de modèle statistique) : un mot composé rare du
-// dictionnaire peut « avaler » une particule. La correction du texte à la
-// main reste possible dans l'appli.
+// Méthode : un « treillis » de mots possibles, comme Sudachi ou MeCab, mais
+// avec des coûts écrits à la main au lieu d'un modèle statistique :
+//   1. à chaque position, tous les morceaux de 1 à 12 caractères sont
+//      déconjugués (deinflect.dart : 食べられなかった propose 食べる…) et
+//      cherchés dans le dictionnaire, avec le bon type (verbe v1…) ;
+//   2. chaque mot trouvé a un coût (wordCost : 10, plus des pénalités pour
+//      les mots rares en kana, les expressions figées…) ;
+//   3. on garde le découpage de coût total minimal (programmation dynamique).
+// Sans pénalité, cela revient à « le moins de mots possible », la méthode des
+// extensions de lecture (Yomitan, 10ten). Les pénalités évitent qu'un mot
+// rare du dictionnaire « avale » une particule (があ + る au lieu de が + ある).
+// Mesure : scripts/compare_segment.py (accord avec Sudachi). La correction du
+// texte à la main reste possible dans l'appli.
 //
 // Dart pur : le dictionnaire passe par l'interface DictStore, que les tests
 // remplacent par un faux dictionnaire en mémoire (test/segmenter_test.dart).
@@ -59,9 +60,42 @@ const _maxWordLength = 12;
 /// Particules courantes : en kana seul, on préfère le sens « particule »
 /// (は = particule de thème, pas 歯 « dent »).
 const particles = {
-  'は', 'が', 'を', 'に', 'で', 'と', 'も', 'の', 'へ', 'や', 'か', 'よ', 'ね', 'な',
-  'わ', 'ぞ', 'ぜ', 'さ', 'から', 'まで', 'より', 'けど', 'って', 'しか', 'だけ', 'ばかり',
-  'など', 'こそ', 'でも', 'ので', 'のに', 'じゃ', 'ってば', 'かな', 'かしら', 'よね',
+  'は',
+  'が',
+  'を',
+  'に',
+  'で',
+  'と',
+  'も',
+  'の',
+  'へ',
+  'や',
+  'か',
+  'よ',
+  'ね',
+  'な',
+  'わ',
+  'ぞ',
+  'ぜ',
+  'さ',
+  'から',
+  'まで',
+  'より',
+  'けど',
+  'って',
+  'しか',
+  'だけ',
+  'ばかり',
+  'など',
+  'こそ',
+  'でも',
+  'ので',
+  'のに',
+  'じゃ',
+  'ってば',
+  'かな',
+  'かしら',
+  'よね',
 };
 
 /// Rôle des auxiliaires seuls (repris de server/segment.py).
@@ -107,53 +141,37 @@ class Segmenter {
   /// Découpe [text] et cherche chaque mot : même résultat que POST /analyze.
   Future<Reading> analyze(String text) async {
     final t0 = DateTime.now();
+    final edges = await _edges(text);
     final words = <Word>[];
-    var i = 0;
-    while (i < text.length) {
-      if (isPunctuation(text[i])) {
-        i++;
-        continue;
-      }
-      final match = await _longestMatch(text, i);
-      if (match == null) {
-        // Inconnu du dictionnaire : un caractère seul (ou une suite de
-        // katakana, souvent un mot étranger ou une onomatopée).
-        var j = i + 1;
-        if (isKatakana(text[i])) {
-          while (j < text.length && isKatakana(text[j])) {
-            j++;
-          }
-        }
-        final s = text.substring(i, j);
-        words.add(Word(surface: s, reading: toHiragana(s), base: s, pos: '', aux: const [], entries: const []));
-        i = j;
-      } else {
-        words.add(match.$1);
-        i += match.$2;
-      }
+    for (final e in _bestPath(text, edges)) {
+      words.add(e.word ?? _unknown(e.surface));
     }
     final ms = DateTime.now().difference(t0).inMicroseconds / 1000;
     return Reading(text: text, words: words, timingsMs: {'segment': ms});
   }
 
-  /// Le plus long mot du dictionnaire qui commence en [start], et sa longueur.
-  Future<(Word, int)?> _longestMatch(String text, int start) async {
-    final maxLen = (text.length - start).clamp(0, _maxWordLength);
-    // Tous les candidats de toutes les longueurs, en UNE requête.
-    final byLength = <int, List<Candidate>>{};
+  /// Tous les mots possibles : pour chaque position et chaque longueur, le
+  /// meilleur mot du dictionnaire (déconjugué), avec son coût. Une seule
+  /// série de requêtes pour toute la phrase.
+  Future<Map<int, List<_Edge>>> _edges(String text) async {
+    final pieces = <(int, int, List<Candidate>)>[];
     final forms = <String>{};
-    for (var len = maxLen; len >= 1; len--) {
-      final piece = text.substring(start, start + len);
-      if (isPunctuation(piece[piece.length - 1])) continue;
-      final cands = deinflect(piece);
-      byLength[len] = cands;
-      forms.addAll(cands.map((c) => c.term));
+    for (var i = 0; i < text.length; i++) {
+      if (isPunctuation(text[i])) continue;
+      for (var len = 1; len <= _maxWordLength && i + len <= text.length; len++) {
+        final piece = text.substring(i, i + len);
+        if (isPunctuation(piece[len - 1])) break;
+        // Un nombre est un mot à part : pas de « ３時 » qui couperait 時間.
+        if (len > 1 && piece.split('').any(isDigit) && !piece.split('').every(isDigit)) continue;
+        final cands = deinflect(piece);
+        pieces.add((i, len, cands));
+        forms.addAll(cands.map((c) => c.term));
+      }
     }
     final found = await store.lookupForms(forms);
-    for (var len = maxLen; len >= 1; len--) {
-      final cands = byLength[len];
-      if (cands == null) continue;
-      final surface = text.substring(start, start + len);
+    final edges = <int, List<_Edge>>{};
+    for (final (i, len, cands) in pieces) {
+      final surface = text.substring(i, i + len);
       final options = <(Candidate, List<StoredEntry>)>[];
       for (final c in cands) {
         final entries = [
@@ -171,10 +189,70 @@ class Segmenter {
         return a.$1.steps.length - b.$1.steps.length;
       });
       final (cand, entries) = options.first;
-      return (_word(surface, cand, entries), len);
+      edges
+          .putIfAbsent(i, () => [])
+          .add(_Edge(i, len, surface, _word(surface, cand, entries), 0, entries: entries));
     }
-    return null;
+    // Coûts, une fois toutes les arêtes connues (certaines règles regardent
+    // les mots plus courts qui commencent au même endroit).
+    for (final list in edges.values) {
+      final lengths = {for (final e in list) e.len};
+      for (final e in list) {
+        e.cost = wordCost(e.surface, e.word!, e.entries, shorterWordExists: lengths.contains(e.len - 1));
+      }
+    }
+    return edges;
   }
+
+  /// Le découpage le moins « cher » (programmation dynamique, comme le
+  /// treillis de Sudachi ou MeCab, avec des coûts écrits à la main).
+  List<_Edge> _bestPath(String text, Map<int, List<_Edge>> edges) {
+    final n = text.length;
+    final best = List<double>.filled(n + 1, double.infinity);
+    final back = List<_Edge?>.filled(n + 1, null);
+    best[0] = 0;
+    for (var i = 0; i < n; i++) {
+      if (best[i] == double.infinity) continue;
+      if (isPunctuation(text[i])) {
+        if (best[i] < best[i + 1]) {
+          best[i + 1] = best[i];
+          back[i + 1] = _Edge(i, 1, text[i], null, 0, skip: true);
+        }
+        continue;
+      }
+      // Inconnu du dictionnaire : un caractère seul (ou une suite de
+      // katakana, souvent un mot étranger ou une onomatopée ; ou un nombre).
+      // Un nombre garde ses unités : ３万８千, １０万.
+      var j = i + 1;
+      final number = isDigit(text[i]);
+      bool same(String c) =>
+          number ? isDigit(c) || _numberUnits.contains(c) : isKatakana(text[i]) && isKatakana(c);
+      while (j < n && same(text[j])) {
+        j++;
+      }
+      final unknownCost = number || j - i > 1 ? 12.0 : 30.0;
+      final all = [...?edges[i], _Edge(i, j - i, text.substring(i, j), null, unknownCost)];
+      for (final e in all) {
+        final c = best[i] + e.cost;
+        final end = i + e.len;
+        // À coût égal, le mot le plus long gagne (comme avant).
+        if (c < best[end] || (c == best[end] && back[end] != null && e.start < back[end]!.start)) {
+          best[end] = c;
+          back[end] = e;
+        }
+      }
+    }
+    final path = <_Edge>[];
+    for (var k = n; k > 0;) {
+      final e = back[k]!;
+      if (!e.skip) path.add(e);
+      k = e.start;
+    }
+    return path.reversed.toList();
+  }
+
+  Word _unknown(String s) =>
+      Word(surface: s, reading: toHiragana(s), base: s, pos: '', aux: const [], entries: const []);
 
   Word _word(String surface, Candidate cand, List<StoredEntry> entries) {
     final ranked = rankEntries(entries, surface);
@@ -187,10 +265,92 @@ class Segmenter {
       base: base,
       pos: pos,
       grammar: pos == 'auxiliaire' ? auxMeaning[surface] ?? '' : '',
-      aux: [for (final s in cand.steps) AuxPart(surface: s.form, base: s.form, meaning: s.meaning)],
+      aux: [
+        for (final s in cand.steps)
+          if (s.form.isNotEmpty) AuxPart(surface: s.form, base: s.form, meaning: s.meaning),
+      ],
       entries: [for (final e in ranked.take(3)) toDictEntry(e)],
     );
   }
+}
+
+/// Un mot possible du treillis : de [start], sur [len] caractères.
+class _Edge {
+  _Edge(
+    this.start,
+    this.len,
+    this.surface,
+    this.word,
+    this.cost, {
+    this.entries = const [],
+    this.skip = false,
+  });
+  final int start, len;
+  final String surface;
+  final Word? word; // null = inconnu du dictionnaire
+  double cost;
+  final List<StoredEntry> entries;
+  final bool skip; // ponctuation sautée
+}
+
+// Noms « grammaticaux » (形式名詞), presque toujours écrits en kana.
+const _formalNouns = {'こと', 'もの', 'ところ', 'とこ', 'ため', 'よう', 'はず', 'わけ', 'つもり', 'まま', 'ほう', 'うち', 'とき'};
+const _numberUnits = {'十', '百', '千', '万', '億'};
+const _endParticles = {'は', 'が', 'を', 'に', 'で', 'も', 'と', 'の', 'へ', 'か'};
+const _toolPos = ['particle', 'pre-noun', 'adverb', 'conjunction', 'auxiliary', 'copula'];
+const _grammarPos = ['particle', 'conjunction', 'auxiliary', 'copula', 'pronoun', 'adverb', 'interjection'];
+
+/// Coût d'un mot (plus bas = préféré). Un mot vaut 10 : à défaut d'autre
+/// règle, le découpage en moins de mots gagne (le plus long d'abord). Les
+/// pénalités corrigent les pièges du « plus long mot » :
+/// - mot rare (pas « courant » dans JMdict) : +5, +10 de plus s'il est écrit
+///   en kana (はいい, からもう, があ sont des entrées rares qui avalent une
+///   particule) ;
+/// - un seul kana qui n'est pas un mot-outil : +5 ;
+/// - mot écrit en kana alors qu'il s'écrit d'habitude en kanji : +3
+///   (べに = 紅 ne doit pas casser 食べに), +11 s'il est conjugué ;
+/// - expression figée de plusieurs mots : +5 par caractère après le 1er
+///   (今日は, 何があっても : on préfère montrer les mots un par un) ;
+/// - mot qui finit par une particule alors que le début est déjà un mot :
+///   +12 (それは = それ + は, 今日は = 今日 + は), sauf mots-outils.
+double wordCost(String surface, Word word, List<StoredEntry> entries, {required bool shorterWordExists}) {
+  var cost = 10.0;
+  final common = entries.any((e) => e.common);
+  final kana = isAllKana(surface);
+  if (!common) cost += kana ? 15 : 5;
+  final pos = {for (final e in entries) ...e.allPos};
+  final grammar = pos.any((p) => _grammarPos.any(p.startsWith));
+  // Particule composée (ので, には) : à égalité, on garde le mot d'avant
+  // entier (もの / で plutôt que も / ので).
+  if (grammar && surface.length > 1 && surface.split('').every(_endParticles.contains)) cost += 1;
+  // Un seul kana qui serait un nom (い = 胃, こ = 子) : presque toujours un
+  // morceau d'autre chose.
+  if (kana && surface.length == 1 && !grammar) cost += 5;
+  if (kana &&
+      surface.length > 1 &&
+      !grammar &&
+      !_formalNouns.contains(surface) &&
+      entries.every((e) => e.kanji.isNotEmpty)) {
+    // Conjugué en kana, c'est encore plus suspect : からもう n'est pas 絡もう.
+    cost += word.base == surface ? 3 : 11;
+  }
+  final onlyExpression = entries.every(
+    (e) => e.senses.every((s) => s.pos.every((p) => p.startsWith('expressions'))),
+  );
+  if (onlyExpression && word.aux.isEmpty) cost += 5.0 * (surface.length - 1);
+  // Sauf mots courants écrits en kana : mots-outils (この, しか, まで,
+  // ちょっと), mots sans kanji, noms « grammaticaux » (こと, もの). Un mot
+  // en kana d'habitude écrit en kanji reste suspect (いか = 烏賊 dans はいいか).
+  final kanaForKanji = entries.every((e) => e.kanji.isNotEmpty);
+  final tool = pos.any((p) => _toolPos.any(p.startsWith));
+  final exempt = _formalNouns.contains(surface) || (kana && common && (tool || !kanaForKanji));
+  if (surface.length > 1 &&
+      _endParticles.contains(surface[surface.length - 1]) &&
+      shorterWordExists &&
+      !exempt) {
+    cost += 12;
+  }
+  return cost;
 }
 
 /// Classement (comme server/dictionary/lookup.py) : particule d'abord pour
@@ -239,8 +399,6 @@ DictEntry toDictEntry(StoredEntry e, {int maxSenses = 5}) {
     kana: e.kana,
     common: e.common,
     lang: fr.isNotEmpty ? 'fr' : 'en',
-    senses: [
-      for (final s in chosen.take(maxSenses)) Sense(glosses: s.glosses, pos: s.pos, source: s.source),
-    ],
+    senses: [for (final s in chosen.take(maxSenses)) Sense(glosses: s.glosses, pos: s.pos, source: s.source)],
   );
 }
