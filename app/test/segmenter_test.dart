@@ -113,6 +113,17 @@ void main() {
       e(19, ['準備'], ['じゅんび'], ['noun (common) (futsuumeishi)'], 'préparation'),
       e(20, ['良い'], ['いい', 'よい'], ['adjective (keiyoushi)'], 'bien'),
       e(21, [], ['はいい'], ['interjection (kandoushi)'], 'oui oui', common: false),
+      e(22, [], ['この'], ['pre-noun adjectival (rentaishi)'], 'ce'),
+      e(23, ['子'], ['こ'], ['noun (common) (futsuumeishi)'], 'enfant'),
+      e(24, ['絡む'], ['からむ'], ['Godan verb with \'mu\' ending'], 'se mêler'),
+      e(25, [], ['しか'], ['particle'], 'seulement'),
+      e(26, [], ['か'], ['particle'], 'question'),
+      e(27, ['為る'], ['する'], ['suru verb - included'], 'faire'),
+      e(28, ['事'], ['こと'], ['noun (common) (futsuumeishi)'], 'chose'),
+      e(29, [], ['と'], ['particle'], 'et'),
+      e(30, ['千円'], ['せんえん'], ['noun (common) (futsuumeishi)'], 'mille yens'),
+      e(31, ['円'], ['えん'], ['noun (common) (futsuumeishi)'], 'yen'),
+      e(32, [], ['の'], ['particle'], 'de'),
     ]));
     Future<List<String>> cut2(String t) async => [for (final w in (await tricky.analyze(t)).words) w.surface];
 
@@ -138,5 +149,19 @@ void main() {
       expect(await cut2('からもう'), ['から', 'もう']);
       expect(await cut2('準備はいい'), ['準備', 'は', 'いい']);
     });
-  });
+  
+    test('mots-outils en kana gardés entiers : この, しか, こと', () async {
+      expect(await cut2('この'), ['この']);
+      expect(await cut2('しか'), ['しか']);
+      expect(await cut2('こと'), ['こと']);
+    });
+
+    test('から / もう, pas 絡もう en kana', () async {
+      expect(await cut2('からもう'), ['から', 'もう']);
+    });
+
+    test('nombre avec ses unités : ３万８千 / 円', () async {
+      expect(await cut2('３万８千円'), ['３万８千', '円']);
+    });
+});
 }

@@ -187,12 +187,14 @@ class Segmenter {
       }
       // Inconnu du dictionnaire : un caractère seul (ou une suite de
       // katakana, souvent un mot étranger ou une onomatopée ; ou un nombre).
+      // Un nombre garde ses unités : ３万８千, １０万.
       var j = i + 1;
-      bool Function(String) same = isKatakana(text[i]) ? isKatakana : (isDigit(text[i]) ? isDigit : (_) => false);
+      final number = isDigit(text[i]);
+      bool same(String c) => number ? isDigit(c) || _numberUnits.contains(c) : isKatakana(text[i]) && isKatakana(c);
       while (j < n && same(text[j])) {
         j++;
       }
-      final unknownCost = j - i > 1 ? 12.0 : 30.0;
+      final unknownCost = number || j - i > 1 ? 12.0 : 30.0;
       final all = [...?edges[i], _Edge(i, j - i, text.substring(i, j), null, unknownCost)];
       for (final e in all) {
         final c = best[i] + e.cost;
@@ -247,7 +249,9 @@ class _Edge {
   final bool skip; // ponctuation sautée
 }
 
+const _numberUnits = {'十', '百', '千', '万', '億'};
 const _endParticles = {'は', 'が', 'を', 'に', 'で', 'も', 'と', 'の', 'へ', 'か'};
+const _toolPos = ['particle', 'pre-noun', 'adverb', 'conjunction', 'auxiliary', 'copula'];
 const _grammarPos = ['particle', 'conjunction', 'auxiliary', 'copula', 'pronoun', 'adverb', 'interjection'];
 
 /// Coût d'un mot (plus bas = préféré). Un mot vaut 10 : à défaut d'autre
@@ -257,11 +261,11 @@ const _grammarPos = ['particle', 'conjunction', 'auxiliary', 'copula', 'pronoun'
 ///   en kana (はいい, からもう, があ sont des entrées rares qui avalent une
 ///   particule) ;
 /// - mot écrit en kana alors qu'il s'écrit d'habitude en kanji : +3
-///   (べに = 紅 ne doit pas casser 食べに) ;
+///   (べに = 紅 ne doit pas casser 食べに), +11 s'il est conjugué ;
 /// - expression figée de plusieurs mots : +5 par caractère après le 1er
 ///   (今日は, 何があっても : on préfère montrer les mots un par un) ;
 /// - mot qui finit par une particule alors que le début est déjà un mot :
-///   +12 (それは = それ + は, 本当に = 本当 + に).
+///   +12 (それは = それ + は, 今日は = 今日 + は), sauf mots-outils.
 double wordCost(String surface, Word word, List<StoredEntry> entries, {required bool shorterWordExists}) {
   var cost = 10.0;
   final common = entries.any((e) => e.common);
@@ -269,10 +273,21 @@ double wordCost(String surface, Word word, List<StoredEntry> entries, {required 
   if (!common) cost += kana ? 15 : 5;
   final pos = {for (final e in entries) ...e.allPos};
   final grammar = pos.any((p) => _grammarPos.any(p.startsWith));
-  if (kana && surface.length > 1 && !grammar && entries.every((e) => e.kanji.isNotEmpty)) cost += 3;
+  if (kana && surface.length > 1 && !grammar && entries.every((e) => e.kanji.isNotEmpty)) {
+    // Conjugué en kana, c'est encore plus suspect : からもう n'est pas 絡もう.
+    cost += word.base == surface ? 3 : 11;
+  }
   final onlyExpression = entries.every((e) => e.senses.every((s) => s.pos.every((p) => p.startsWith('expressions'))));
   if (onlyExpression && word.aux.isEmpty) cost += 5.0 * (surface.length - 1);
-  if (surface.length > 1 && _endParticles.contains(surface[surface.length - 1]) && shorterWordExists) {
+  // Sauf mots-outils courants (この, しか, まで, ちょっと, 本当に) et début
+  // d'un seul kana (こと n'est pas こ + と).
+  final prefix = surface.substring(0, surface.length - 1);
+  final tool = common && pos.any((p) => _toolPos.any(p.startsWith));
+  if (surface.length > 1 &&
+      _endParticles.contains(surface[surface.length - 1]) &&
+      shorterWordExists &&
+      !tool &&
+      !(isAllKana(prefix) && prefix.length < 2)) {
     cost += 12;
   }
   return cost;
