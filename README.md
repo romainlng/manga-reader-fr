@@ -420,10 +420,21 @@ décodeur (2 couches, ~25 M, 27 Mo) : c'est donc le ViT qu'il faut distiller
 en premier.
 
 **Découpage sans Sudachi.** Sudachi n'existe pas en Dart. Sur le téléphone,
-on cherche le mot le plus long du dictionnaire en partant de chaque position,
-après **déconjugaison par règles** (食べられなかった → 食べる + passif +
-négation + passé), comme les extensions de lecture Yomitan ou 10ten. Moins fin
-que Sudachi sur les phrases ambiguës ; le texte reste corrigeable à la main.
+chaque morceau de la phrase est **déconjugué par règles** (食べられなかった →
+食べる + passif + négation + passé, comme les extensions Yomitan ou 10ten),
+puis cherché dans le dictionnaire. Parmi tous les découpages possibles, on
+garde le moins « cher » (un **treillis**, comme Sudachi ou MeCab, mais avec
+des coûts écrits à la main au lieu d'un modèle appris) : 10 par mot, plus des
+pénalités pour les pièges vus sur de vraies phrases (mot rare en kana qui
+avale une particule, 今日は au lieu de 今日 + は…).
+
+Mesure contre Sudachi : 37 phrases sur 79 découpées pareil, F1 80 % sur les
+frontières de mots. Beaucoup d'écarts sont des choix défendables (本当に,
+かもしれない ou 医師免許 en un mot). Restent de vraies erreurs : noms propres
+absents du dictionnaire (斉藤 → 斉 / 藤), interjections (はあ), quelques
+formes (しない / で). Attention : les coûts ont été réglés sur ces mêmes
+phrases, donc le chiffre est sans doute optimiste ; à remesurer sur des pages
+nouvelles. Le texte reste corrigeable à la main.
 
 Mesures du 19 déc. 2026 (`data/mobile/rapport.md`, 40 bulles de 11 pages de
 *Black Jack ni Yoroshiku*, PC 4 cœurs) :
@@ -434,8 +445,8 @@ Mesures du 19 déc. 2026 (`data/mobile/rapport.md`, 40 bulles de 11 pages de
 | Détection : bulles identiques à l'original | 71/71 (cadres identiques) |
 | OCR : bulles identiques à l'original | 40/40 en float32, 39/40 en int8 (CER 0,5 %) |
 | OCR : temps par bulle (PC) | 142 ms en int8, contre 349 ms pour l'original PyTorch |
-| Traduction : phrases identiques au serveur v1 | 5/6 en float32 (la 6e reste juste, formulée autrement) |
-| Découpage en mots : accord avec Sudachi | à mesurer (`scripts/compare_segment.py`) |
+| Traduction : phrases identiques au serveur v1 | 20/20 en float32, 6/20 en int8 (surtout des reformulations : « ici » pour « là ») |
+| Découpage en mots : accord avec Sudachi (79 phrases) | 37/79 phrases identiques, F1 80 % sur les frontières (68 % avec le « plus long mot » du départ) |
 | Temps par bulle sur le téléphone (Galaxy A54) | à mesurer (réglage « Temps de calcul ») |
 
 Deux pièges trouvés en route, utiles si tu exportes d'autres modèles :
