@@ -54,7 +54,7 @@ Chaque brique est mesurée par un chiffre (taux d'erreur, couverture, temps), re
 | Version | But |
 |---|---|
 | **v1** (déc. 2026) | Tout marche, avec les modèles sur le PC et l'appli sur le téléphone |
-| **v2** (19 déc. 2026, mesures en cours) | Appli indépendante du PC : détecteur, OCR, découpage, dictionnaire et traduction tournent sur le téléphone ([détails](#appli-autonome-v2--tout-sur-le-téléphone)) ; ensuite, un OCR allégé (distillation de l'encodeur ViT) |
+| **v2** (terminée le 19 déc. 2026) | Appli indépendante du PC : détecteur, OCR, découpage, dictionnaire et traduction tournent sur le téléphone ([détails](#appli-autonome-v2--tout-sur-le-téléphone)) ; ensuite, un OCR allégé (distillation de l'encodeur ViT) |
 | v3 | Version personnelle peaufinée, au fil des bugs et des envies |
 | v4 | Ouverture au public, seulement si elle apporte une vraie différence |
 
@@ -447,7 +447,14 @@ Mesures du 19 déc. 2026 (`data/mobile/rapport.md`, 40 bulles de 11 pages de
 | OCR : temps par bulle (PC) | 142 ms en int8, contre 349 ms pour l'original PyTorch |
 | Traduction : phrases identiques au serveur v1 | 20/20 en float32, 6/20 en int8 (surtout des reformulations : « ici » pour « là ») |
 | Découpage en mots : accord avec Sudachi (79 phrases) | 37/79 phrases identiques, F1 80 % sur les frontières (68 % avec le « plus long mot » du départ) |
-| Temps par bulle sur le téléphone (Galaxy A54) | à mesurer (réglage « Temps de calcul ») |
+| Temps par bulle sur le téléphone (Galaxy A54, photo papier, 6 bulles) | OCR 0,9 à 2 s (~1,1 s en médiane), découpage 7 à 100 ms, traduction 0,4 à 0,9 s (réglage « Temps de calcul ») |
+
+Défauts connus, à corriger en v3 :
+- quand JMdict n'a pas de sens en français, la fiche affiche l'anglais
+  (いい « good, excellent », そういう « such, like that ») ;
+- quelques mots coupés bizarrement (っ ou お seuls, いな / ちゃん), en partie
+  parce que l'OCR d'une photo papier mélange parfois l'ordre des colonnes ;
+- l'OCR (encodeur ViT) reste le poste lent : c'est la cible de la distillation.
 
 Deux pièges trouvés en route, utiles si tu exportes d'autres modèles :
 - l'original ne garde pas le caractère le plus probable à chaque pas mais les
