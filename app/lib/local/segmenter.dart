@@ -60,9 +60,42 @@ const _maxWordLength = 12;
 /// Particules courantes : en kana seul, on préfère le sens « particule »
 /// (は = particule de thème, pas 歯 « dent »).
 const particles = {
-  'は', 'が', 'を', 'に', 'で', 'と', 'も', 'の', 'へ', 'や', 'か', 'よ', 'ね', 'な',
-  'わ', 'ぞ', 'ぜ', 'さ', 'から', 'まで', 'より', 'けど', 'って', 'しか', 'だけ', 'ばかり',
-  'など', 'こそ', 'でも', 'ので', 'のに', 'じゃ', 'ってば', 'かな', 'かしら', 'よね',
+  'は',
+  'が',
+  'を',
+  'に',
+  'で',
+  'と',
+  'も',
+  'の',
+  'へ',
+  'や',
+  'か',
+  'よ',
+  'ね',
+  'な',
+  'わ',
+  'ぞ',
+  'ぜ',
+  'さ',
+  'から',
+  'まで',
+  'より',
+  'けど',
+  'って',
+  'しか',
+  'だけ',
+  'ばかり',
+  'など',
+  'こそ',
+  'でも',
+  'ので',
+  'のに',
+  'じゃ',
+  'ってば',
+  'かな',
+  'かしら',
+  'よね',
 };
 
 /// Rôle des auxiliaires seuls (repris de server/segment.py).
@@ -156,7 +189,9 @@ class Segmenter {
         return a.$1.steps.length - b.$1.steps.length;
       });
       final (cand, entries) = options.first;
-      edges.putIfAbsent(i, () => []).add(_Edge(i, len, surface, _word(surface, cand, entries), 0, entries: entries));
+      edges
+          .putIfAbsent(i, () => [])
+          .add(_Edge(i, len, surface, _word(surface, cand, entries), 0, entries: entries));
     }
     // Coûts, une fois toutes les arêtes connues (certaines règles regardent
     // les mots plus courts qui commencent au même endroit).
@@ -190,7 +225,8 @@ class Segmenter {
       // Un nombre garde ses unités : ３万８千, １０万.
       var j = i + 1;
       final number = isDigit(text[i]);
-      bool same(String c) => number ? isDigit(c) || _numberUnits.contains(c) : isKatakana(text[i]) && isKatakana(c);
+      bool same(String c) =>
+          number ? isDigit(c) || _numberUnits.contains(c) : isKatakana(text[i]) && isKatakana(c);
       while (j < n && same(text[j])) {
         j++;
       }
@@ -240,7 +276,15 @@ class Segmenter {
 
 /// Un mot possible du treillis : de [start], sur [len] caractères.
 class _Edge {
-  _Edge(this.start, this.len, this.surface, this.word, this.cost, {this.entries = const [], this.skip = false});
+  _Edge(
+    this.start,
+    this.len,
+    this.surface,
+    this.word,
+    this.cost, {
+    this.entries = const [],
+    this.skip = false,
+  });
   final int start, len;
   final String surface;
   final Word? word; // null = inconnu du dictionnaire
@@ -249,6 +293,8 @@ class _Edge {
   final bool skip; // ponctuation sautée
 }
 
+// Noms « grammaticaux » (形式名詞), presque toujours écrits en kana.
+const _formalNouns = {'こと', 'もの', 'ところ', 'とこ', 'ため', 'よう', 'はず', 'わけ', 'つもり', 'まま', 'ほう', 'うち', 'とき'};
 const _numberUnits = {'十', '百', '千', '万', '億'};
 const _endParticles = {'は', 'が', 'を', 'に', 'で', 'も', 'と', 'の', 'へ', 'か'};
 const _toolPos = ['particle', 'pre-noun', 'adverb', 'conjunction', 'auxiliary', 'copula'];
@@ -260,6 +306,7 @@ const _grammarPos = ['particle', 'conjunction', 'auxiliary', 'copula', 'pronoun'
 /// - mot rare (pas « courant » dans JMdict) : +5, +10 de plus s'il est écrit
 ///   en kana (はいい, からもう, があ sont des entrées rares qui avalent une
 ///   particule) ;
+/// - un seul kana qui n'est pas un mot-outil : +5 ;
 /// - mot écrit en kana alors qu'il s'écrit d'habitude en kanji : +3
 ///   (べに = 紅 ne doit pas casser 食べに), +11 s'il est conjugué ;
 /// - expression figée de plusieurs mots : +5 par caractère après le 1er
@@ -273,21 +320,34 @@ double wordCost(String surface, Word word, List<StoredEntry> entries, {required 
   if (!common) cost += kana ? 15 : 5;
   final pos = {for (final e in entries) ...e.allPos};
   final grammar = pos.any((p) => _grammarPos.any(p.startsWith));
-  if (kana && surface.length > 1 && !grammar && entries.every((e) => e.kanji.isNotEmpty)) {
+  // Particule composée (ので, には) : à égalité, on garde le mot d'avant
+  // entier (もの / で plutôt que も / ので).
+  if (grammar && surface.length > 1 && surface.split('').every(_endParticles.contains)) cost += 1;
+  // Un seul kana qui serait un nom (い = 胃, こ = 子) : presque toujours un
+  // morceau d'autre chose.
+  if (kana && surface.length == 1 && !grammar) cost += 5;
+  if (kana &&
+      surface.length > 1 &&
+      !grammar &&
+      !_formalNouns.contains(surface) &&
+      entries.every((e) => e.kanji.isNotEmpty)) {
     // Conjugué en kana, c'est encore plus suspect : からもう n'est pas 絡もう.
     cost += word.base == surface ? 3 : 11;
   }
-  final onlyExpression = entries.every((e) => e.senses.every((s) => s.pos.every((p) => p.startsWith('expressions'))));
+  final onlyExpression = entries.every(
+    (e) => e.senses.every((s) => s.pos.every((p) => p.startsWith('expressions'))),
+  );
   if (onlyExpression && word.aux.isEmpty) cost += 5.0 * (surface.length - 1);
-  // Sauf mots-outils courants (この, しか, まで, ちょっと, 本当に) et début
-  // d'un seul kana (こと n'est pas こ + と).
-  final prefix = surface.substring(0, surface.length - 1);
-  final tool = common && pos.any((p) => _toolPos.any(p.startsWith));
+  // Sauf mots courants écrits en kana : mots-outils (この, しか, まで,
+  // ちょっと), mots sans kanji, noms « grammaticaux » (こと, もの). Un mot
+  // en kana d'habitude écrit en kanji reste suspect (いか = 烏賊 dans はいいか).
+  final kanaForKanji = entries.every((e) => e.kanji.isNotEmpty);
+  final tool = pos.any((p) => _toolPos.any(p.startsWith));
+  final exempt = _formalNouns.contains(surface) || (kana && common && (tool || !kanaForKanji));
   if (surface.length > 1 &&
       _endParticles.contains(surface[surface.length - 1]) &&
       shorterWordExists &&
-      !tool &&
-      !(isAllKana(prefix) && prefix.length < 2)) {
+      !exempt) {
     cost += 12;
   }
   return cost;
@@ -339,8 +399,6 @@ DictEntry toDictEntry(StoredEntry e, {int maxSenses = 5}) {
     kana: e.kana,
     common: e.common,
     lang: fr.isNotEmpty ? 'fr' : 'en',
-    senses: [
-      for (final s in chosen.take(maxSenses)) Sense(glosses: s.glosses, pos: s.pos, source: s.source),
-    ],
+    senses: [for (final s in chosen.take(maxSenses)) Sense(glosses: s.glosses, pos: s.pos, source: s.source)],
   );
 }
