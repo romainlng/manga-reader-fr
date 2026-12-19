@@ -142,3 +142,9 @@ String marianDecode(List<int> ids, List<String> tokens, Set<int> special) => [
       for (final i in ids)
         if (!special.contains(i) && i < tokens.length) tokens[i],
     ].join().replaceAll('▁', ' ').trim();
+
+/// Chiffre arabe, en demi ou pleine chasse (3, ３).
+bool isDigit(String c) {
+  final u = c.codeUnitAt(0);
+  return (u >= 0x30 && u <= 0x39) || (u >= 0xFF10 && u <= 0xFF19);
+}

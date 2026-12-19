@@ -81,6 +81,8 @@ const _nasai = Step('なさい', 'ordre poli');
 const _adverb = Step('く', 'forme adverbiale');
 const _noun = Step('さ', 'nom (le fait d\'être…)');
 const _sou = Step('そう', 'avoir l\'air de');
+// Radical seul (食べ, 読み) : devant に (« aller manger »), ou en liaison.
+const _stem = Step('', 'radical (forme liée)');
 
 // Les 9 terminaisons des verbes v5 et leurs bases : -a (négation), -i (ます),
 // -e (potentiel, ordre), -o (volonté), et la forme en -te / -ta.
@@ -130,6 +132,7 @@ List<_Rule> _buildRules() {
     add('$stemたり', base, _none, type, _tari);
     add('$stemなさい', base, _none, type, _nasai);
     add('$stemそう', base, _none, type, _sou);
+    if (stem.isNotEmpty || type == WordType.v1) add(stem, base, _none, type, _stem); // 食べ(に行く)
     add('$negず', base, _none, type, _zu);
     add('$negぬ', base, _none, type, _nu);
   }
@@ -170,6 +173,7 @@ List<_Rule> _buildRules() {
     add('$iたい', u, _adj, WordType.v5, _want);
     add('$iなさい', u, _none, WordType.v5, _nasai);
     add('$iそう', u, _none, WordType.v5, _sou);
+    add(i, u, _none, WordType.v5, _stem); // 読み(に行く)
     add('$eる', u, _ichidan, WordType.v5, _potential); // 読める
     add(e, u, _none, WordType.v5, _imperative); // 読め
     add('$eば', u, _none, WordType.v5, _cond);

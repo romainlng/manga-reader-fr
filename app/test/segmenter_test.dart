@@ -88,4 +88,55 @@ void main() {
     expect(surfaceReading('した', 'する', 'する'), 'した');
     expect(surfaceReading('猫', '猫', 'ねこ'), 'ねこ');
   });
+
+  group('pièges du « plus long mot » (vus sur le vrai dictionnaire)', () {
+    // Faux dictionnaire qui reproduit les entrées de JMdict en cause.
+    final tricky = Segmenter(FakeDict([
+      e(1, ['食'], ['しょく'], ['noun (common) (futsuumeishi)'], 'nourriture'),
+      e(2, ['紅'], ['べに'], ['noun (common) (futsuumeishi)'], 'rouge'),
+      e(3, ['食べる'], ['たべる'], ['Ichidan verb'], 'manger'),
+      e(4, [], ['に'], ['particle'], 'à'),
+      e(5, ['行く'], ['いく'], ['Godan verb - Iku/Yuku special class'], 'aller'),
+      e(6, [], ['が'], ['particle'], 'sujet'),
+      e(7, [], ['があ'], ['interjection (kandoushi)'], 'onomatopée', common: false),
+      e(8, ['有る'], ['ある'], ['Godan verb with \'ru\' ending'], 'il y a'),
+      e(9, ['時間'], ['じかん'], ['noun (common) (futsuumeishi)'], 'heure'),
+      e(10, ['３時'], ['さんじ'], ['noun (common) (futsuumeishi)'], 'trois heures'),
+      e(11, ['時'], ['とき'], ['noun (common) (futsuumeishi)'], 'moment'),
+      e(12, ['間'], ['あいだ'], ['noun (common) (futsuumeishi)'], 'intervalle'),
+      e(13, ['今日'], ['きょう'], ['noun (common) (futsuumeishi)'], 'aujourd\'hui'),
+      e(14, ['今日は'], ['こんにちは'], ['interjection (kandoushi)'], 'bonjour'),
+      e(15, [], ['は'], ['particle'], 'thème'),
+      e(16, [], ['から'], ['particle'], 'depuis'),
+      e(17, [], ['もう'], ['adverb (fukushi)'], 'déjà'),
+      e(18, [], ['からもう'], ['expressions (phrases, clauses, etc.)'], '?', common: false),
+      e(19, ['準備'], ['じゅんび'], ['noun (common) (futsuumeishi)'], 'préparation'),
+      e(20, ['良い'], ['いい', 'よい'], ['adjective (keiyoushi)'], 'bien'),
+      e(21, [], ['はいい'], ['interjection (kandoushi)'], 'oui oui', common: false),
+    ]));
+    Future<List<String>> cut2(String t) async => [for (final w in (await tricky.analyze(t)).words) w.surface];
+
+    test('食べに行こう : radical du verbe, pas 食 + べに', () async {
+      expect(await cut2('食べに行こう'), ['食べ', 'に', '行こう']);
+      final w = (await tricky.analyze('食べに')).words.first;
+      expect(w.base, '食べる');
+      expect(w.aux, isEmpty); // le radical n'ajoute pas d'étape affichée
+    });
+
+    test('がある : particule + verbe, pas があ + る', () async {
+      expect(await cut2('があある'), ['があ', 'ある']); // ici があ est bien seul
+      expect(await cut2('がある'), ['が', 'ある']);
+    });
+
+    test('nombres : ３ / 時間, pas ３時 / 間', () async {
+      expect(await cut2('３時間'), ['３', '時間']);
+      expect(await cut2('２４時間'), ['２４', '時間']);
+    });
+
+    test('particule avalée : 今日 / は, から / もう, は / いい', () async {
+      expect(await cut2('今日は'), ['今日', 'は']);
+      expect(await cut2('からもう'), ['から', 'もう']);
+      expect(await cut2('準備はいい'), ['準備', 'は', 'いい']);
+    });
+  });
 }
