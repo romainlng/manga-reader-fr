@@ -68,6 +68,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   String? _error;
   Reading? _reading;
   Future<String>? _translation; // traduction de la bulle lue (cachée ou non)
+  double? _detectMs; // temps de la détection des bulles (réglage Temps de calcul)
+  double? _translateMs;
 
   Manga get _manga => widget.manga;
   String get _path => _manga.pages[_pageIndex];
@@ -181,7 +183,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (engine == null || reading.words.isEmpty) return null;
     // ..ignore() : une erreur (serveur coupé…) ne plante pas l'appli si la
     // traduction n'est jamais révélée ; la carte l'affiche sinon.
-    return engine.translate(reading.text)..ignore();
+    final watch = Stopwatch()..start();
+    _translateMs = null;
+    final future = engine.translate(reading.text);
+    future.then((_) {
+      if (mounted && identical(_translation, future)) {
+        setState(() => _translateMs = watch.elapsedMicroseconds / 1000);
+      }
+    }).ignore();
+    return future..ignore();
   }
 
   /// Cherche les bulles, dans toute la photo ou dans la [page] choisie.
@@ -192,6 +202,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final detection = await _call((api) => api.detect(photo, page: page));
     if (detection == null || !mounted || photo != _photo) return; // autre page entre-temps
     _detectionCache[path] = (detection.bubbles, page);
+    _detectMs = detection.timingsMs['total'];
     setState(() {
       _bubbles = detection.bubbles;
       _detected = true;
@@ -345,6 +356,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       furigana: widget.data.prefs.furigana,
                       translation: _translation,
                       showTranslation: widget.data.prefs.showTranslation,
+                      timings: widget.data.prefs.showTimings && _reading != null
+                          ? timingLine(_reading!, detectMs: _detectMs, translateMs: _translateMs)
+                          : null,
                       known: widget.data.knownKanjiSet,
                       number: _selected == null ? null : _selected! + 1,
                       total: _bubbles.length,

@@ -102,4 +102,11 @@ void main() {
       );
     });
   });
+
+  test('timingLine : temps de calcul sous la bulle', () {
+    const r = Reading(text: '猫', words: [], timingsMs: {'ocr': 851.4, 'segment': 12.2, 'total': 870});
+    expect(timingLine(r, detectMs: 620, translateMs: 410.6),
+        'page 620 ms · OCR 851 ms · mots 12 ms · traduction 411 ms');
+    expect(timingLine(r), 'OCR 851 ms · mots 12 ms · traduction…');
+  });
 }

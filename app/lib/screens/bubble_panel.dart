@@ -24,6 +24,7 @@ class BubblePanel extends StatelessWidget {
     required this.furigana,
     required this.translation,
     required this.showTranslation,
+    this.timings,
     required this.known,
     required this.number,
     required this.total,
@@ -40,6 +41,7 @@ class BubblePanel extends StatelessWidget {
   final bool furigana;
   final Future<String>? translation; // demandée dès que la bulle est lue
   final bool showTranslation; // visible d'office, sans toucher
+  final String? timings; // « OCR 850 ms · mots 12 ms… » (réglage Temps de calcul)
   final Set<String> known; // kanji déjà dans la collection
   final int? number; // numéro de la bulle (null = cadre tracé au doigt)
   final int total;
@@ -106,6 +108,11 @@ class BubblePanel extends StatelessWidget {
               ),
             ),
           ),
+          if (timings != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(timings!, style: TextStyle(color: c.mute, fontSize: 12)),
+            ),
           const SizedBox(height: 8),
           if (translation != null)
             _TranslationCard(
