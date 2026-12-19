@@ -124,3 +124,18 @@ class Reading {
         },
       );
 }
+
+
+/// Ligne de temps de calcul sous la bulle : « page 620 ms · OCR 850 ms ·
+/// mots 12 ms · traduction 410 ms ». La 1re bulle inclut le chargement des
+/// modèles : mesurer à partir de la 2e.
+String timingLine(Reading r, {double? detectMs, double? translateMs}) {
+  String ms(double v) => '${v.round()} ms';
+  final t = r.timingsMs;
+  return [
+    if (detectMs != null) 'page ${ms(detectMs)}',
+    if (t['ocr'] != null) 'OCR ${ms(t['ocr']!)}',
+    if (t['segment'] != null) 'mots ${ms(t['segment']!)}',
+    translateMs != null ? 'traduction ${ms(translateMs)}' : 'traduction…',
+  ].join(' · ');
+}

@@ -136,6 +136,12 @@ class AppSettingsScreen extends StatelessWidget {
                             onChanged: prefs.setOnDevice,
                           ),
                           if (prefs.onDevice) const _ModelStatus(),
+                          SwitchListTile(
+                            title: const Text('Temps de calcul', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Affiché sous chaque bulle, pour mesurer la vitesse'),
+                            value: prefs.showTimings,
+                            onChanged: prefs.setShowTimings,
+                          ),
                         ],
                       ),
                     ),

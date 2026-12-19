@@ -219,6 +219,8 @@ def export_ocr(pages) -> list[str]:
                                info["start"], info["eos"], info, info["search"])
             texts[name].append(ref.ocr_postprocess(ref.ocr_decode(ids, info["vocab"], special)))
             times[name].append(time.perf_counter() - t0)
+    # Textes lus, pour scripts/compare_segment.py (reste dans data/, hors Git).
+    (OUT / "bulles.txt").write_text("\n".join(texts["origine"]) + "\n", "utf-8")
     say(f"- {len(crops)} bulles de tes pages, comparées à manga-ocr d'origine (PyTorch) :")
     say("")
     say("| Version | Bulles identiques | CER vs origine | Temps médian (PC, 4 cœurs) |")

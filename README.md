@@ -54,7 +54,7 @@ Chaque brique est mesurée par un chiffre (taux d'erreur, couverture, temps), re
 | Version | But |
 |---|---|
 | **v1** (déc. 2026) | Tout marche, avec les modèles sur le PC et l'appli sur le téléphone |
-| **v2** (en cours) | Appli indépendante du PC : détecteur, OCR, découpage, dictionnaire et traduction sur le téléphone ([détails](#appli-autonome-v2--tout-sur-le-téléphone)) ; ensuite, un décodeur OCR allégé |
+| **v2** (19 déc. 2026, mesures en cours) | Appli indépendante du PC : détecteur, OCR, découpage, dictionnaire et traduction tournent sur le téléphone ([détails](#appli-autonome-v2--tout-sur-le-téléphone)) ; ensuite, un OCR allégé (distillation de l'encodeur ViT) |
 | v3 | Version personnelle peaufinée, au fil des bugs et des envies |
 | v4 | Ouverture au public, seulement si elle apporte une vraie différence |
 
@@ -425,11 +425,31 @@ après **déconjugaison par règles** (食べられなかった → 食べる + 
 négation + passé), comme les extensions de lecture Yomitan ou 10ten. Moins fin
 que Sudachi sur les phrases ambiguës ; le texte reste corrigeable à la main.
 
+Mesures du 19 déc. 2026 (`data/mobile/rapport.md`, 40 bulles de 11 pages de
+*Black Jack ni Yoroshiku*, PC 4 cœurs) :
+
 | Mesure | Valeur |
 |---|---|
-| Taille des modèles sur le téléphone | à mesurer (`rapport.md`) |
-| OCR int8 : bulles identiques à l'original | à mesurer |
-| Temps par bulle sur le téléphone (Galaxy A54) | à mesurer |
+| Taille sur le téléphone | ~523 Mo : détecteur 172 Mo (float32), OCR 118 Mo (int8, au lieu de 461), traduction 141 Mo (int8, au lieu de 559), dictionnaire 92 Mo |
+| Détection : bulles identiques à l'original | 71/71 (cadres identiques) |
+| OCR : bulles identiques à l'original | 40/40 en float32, 39/40 en int8 (CER 0,5 %) |
+| OCR : temps par bulle (PC) | 142 ms en int8, contre 349 ms pour l'original PyTorch |
+| Traduction : phrases identiques au serveur v1 | 5/6 en float32 (la 6e reste juste, formulée autrement) |
+| Découpage en mots : accord avec Sudachi | à mesurer (`scripts/compare_segment.py`) |
+| Temps par bulle sur le téléphone (Galaxy A54) | à mesurer (réglage « Temps de calcul ») |
+
+Deux pièges trouvés en route, utiles si tu exportes d'autres modèles :
+- l'original ne garde pas le caractère le plus probable à chaque pas mais les
+  4 meilleures lectures (recherche en faisceau) : une version gloutonne ratait
+  10 bulles sur 40, en float32 comme en int8 ;
+- opus-mt-ja-fr met souvent sa plus forte probabilité sur `<pad>`, interdit :
+  il faut l'enlever **avant** le softmax, sinon le faisceau compare des scores
+  incomparables et la traduction se répète.
+
+**Vérifier le découpage sur le vrai dictionnaire** (sur le PC) :
+`python scripts/compare_segment.py ref`, puis dans `app\` :
+`flutter test test/real_dict_test.dart`, puis
+`python scripts/compare_segment.py score` (résultat dans `data/mobile/segment.md`).
 
 Mise en route : `pip install -e ".[ocr,mobile,dev]"`, `python scripts/export_mobile.py`,
 installer l'appli (`flutter run`) et l'ouvrir une fois, puis `.\scripts\push_models.ps1`.

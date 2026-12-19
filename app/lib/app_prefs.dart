@@ -13,6 +13,7 @@ class AppPrefs extends ChangeNotifier {
     this.showTranslation = false,
     this.pseudo = '',
     this.onDevice = true,
+    this.showTimings = false,
   });
 
   ThemeMode themeMode;
@@ -24,6 +25,8 @@ class AppPrefs extends ChangeNotifier {
   // v2 : calcul sur le téléphone (modèles copiés par push_models.ps1) ;
   // sinon, le serveur du PC comme en v1.
   bool onDevice;
+  // Temps de calcul affiché sous la bulle (pour mesurer la v2 sur le téléphone).
+  bool showTimings;
 
   static Future<AppPrefs> load() async {
     final p = await SharedPreferences.getInstance();
@@ -36,6 +39,7 @@ class AppPrefs extends ChangeNotifier {
       showTranslation: p.getBool('show_translation') ?? false,
       pseudo: p.getString('pseudo') ?? '',
       onDevice: p.getBool('on_device') ?? true,
+      showTimings: p.getBool('show_timings') ?? false,
     );
   }
 
@@ -46,6 +50,7 @@ class AppPrefs extends ChangeNotifier {
     await p.setBool('show_translation', showTranslation);
     await p.setString('pseudo', pseudo);
     await p.setBool('on_device', onDevice);
+    await p.setBool('show_timings', showTimings);
   }
 
   void setThemeMode(ThemeMode m) {
@@ -68,6 +73,12 @@ class AppPrefs extends ChangeNotifier {
 
   void setOnDevice(bool v) {
     onDevice = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setShowTimings(bool v) {
+    showTimings = v;
     notifyListeners();
     _save();
   }
