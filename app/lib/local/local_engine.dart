@@ -41,8 +41,8 @@ class LocalEngine implements ReadingEngine {
   Future<T> _load<T>(String part, Future<T> Function(ModelDir dir) load) async {
     final dir = await ModelDir.find();
     if (dir.missing().contains(part)) {
-      throw ApiException('Modèle « $part » absent du téléphone. Sur le PC : '
-          'python scripts/export_mobile.py, puis scripts\\push_models.ps1 '
+      throw ApiException('Modèle « $part » absent du téléphone (cherché dans ${dir.path}). '
+          'Sur le PC : python scripts/export_mobile.py, puis .\\scripts\\push_models.ps1 '
           '(ou repasse sur le serveur PC dans les réglages).');
     }
     try {

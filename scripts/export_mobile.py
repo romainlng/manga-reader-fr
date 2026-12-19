@@ -159,11 +159,21 @@ def bubble_crops(pages, limit: int = 40) -> list[Image.Image]:
     return crops[:limit]
 
 
+def describe_search(search: dict) -> str:
+    if search["num_beams"] <= 1:
+        return "gloutonne (le morceau le plus probable à chaque pas)"
+    parts = [f"faisceau de {search['num_beams']}"]
+    if search["no_repeat_ngram_size"]:
+        parts.append(f"pas de répétition de {search['no_repeat_ngram_size']} morceaux")
+    parts.append(f"pénalité de longueur {search['length_penalty']}")
+    return ", ".join(parts)
+
+
 def export_ocr(pages) -> list[str]:
     from manga_ocr import MangaOcr
 
     from server.mobile.export import export_ocr as do_export
-    from server.mobile.export import ort_greedy, quantize_int8
+    from server.mobile.export import ort_generate, quantize_int8, search_settings
 
     say("## OCR (manga-ocr)")
     mocr = MangaOcr(force_cpu=True)
@@ -177,12 +187,15 @@ def export_ocr(pages) -> list[str]:
         "start": cfg.decoder_start_token_id, "eos": cfg.eos_token_id,
         "special": sorted(tok.all_special_ids),
         "vocab": tok.convert_ids_to_tokens(list(range(len(tok)))),
+        # manga-ocr appelle generate(max_length=300) : mêmes réglages ici.
+        "search": search_settings(model, max_length=300),
     })
     (OUT / "ocr.json").write_text(json.dumps(info, ensure_ascii=False), "utf-8")
     n_param = sum(p.numel() for p in model.parameters()) / 1e6
     n_dec = sum(p.numel() for p in model.decoder.parameters()) / 1e6
     say(f"- Paramètres : {n_param:.0f} M, dont décodeur {n_dec:.0f} M "
         f"({info['layers']} couches, {info['heads']} têtes)")
+    say(f"- Recherche : {describe_search(info['search'])}")
     fp32 = [WORK / f"ocr_{p}.fp32.onnx" for p in ("encoder", "decoder")]
     int8 = [OUT / f"ocr_{p}.onnx" for p in ("encoder", "decoder")]
     say(f"- Taille : float32 {size_mb(*fp32)}, int8 {size_mb(*int8)}")
@@ -202,8 +215,8 @@ def export_ocr(pages) -> list[str]:
         times["origine"].append(time.perf_counter() - t0)
         for name, (enc, dec) in variants.items():
             t0 = time.perf_counter()
-            ids = ort_greedy(enc, dec, {"pixels": ocr_pixels(crop, size)},
-                             info["start"], info["eos"], info)
+            ids = ort_generate(enc, dec, {"pixels": ocr_pixels(crop, size)},
+                               info["start"], info["eos"], info, info["search"])
             texts[name].append(ref.ocr_postprocess(ref.ocr_decode(ids, info["vocab"], special)))
             times[name].append(time.perf_counter() - t0)
     say(f"- {len(crops)} bulles de tes pages, comparées à manga-ocr d'origine (PyTorch) :")
@@ -234,7 +247,7 @@ def export_mt(sentences: list[str]) -> None:
     from huggingface_hub import hf_hub_download
     from transformers import MarianMTModel, MarianTokenizer
 
-    from server.mobile.export import export_marian, ort_greedy, quantize_int8
+    from server.mobile.export import export_marian, ort_generate, quantize_int8, search_settings
 
     say("## Traduction (opus-mt-ja-fr)")
     model = MarianMTModel.from_pretrained(MT_MODEL).eval()
@@ -255,11 +268,14 @@ def export_mt(sentences: list[str]) -> None:
         "start": cfg.decoder_start_token_id, "eos": cfg.eos_token_id, "pad": cfg.pad_token_id,
         "unk": vocab.get("<unk>", tok.unk_token_id), "special": sorted(tok.all_special_ids),
         "pieces": scores, "tokens": tokens,
+        # Comme le serveur v1 (server/translate.py) : faisceau de 4, 128 morceaux au plus.
+        "search": search_settings(model, num_beams=4, max_length=MT_MAX_LEN + 1),
     })
     (OUT / "mt.json").write_text(json.dumps(info, ensure_ascii=False), "utf-8")
     fp32 = [WORK / f"mt_{p}.fp32.onnx" for p in ("encoder", "decoder")]
     int8 = [OUT / f"mt_{p}.onnx" for p in ("encoder", "decoder")]
     say(f"- Taille : float32 {size_mb(*fp32)}, int8 {size_mb(*int8)}")
+    say(f"- Recherche : {describe_search(info['search'])}")
 
     sentences = [ref.clean_for_translation(s) for s in sentences if s.strip()][:20] or [
         "お前は何をしているんだ", "猫を食べた", "ありがとう、また明日ね！", "これは俺のせいじゃない…"]
@@ -267,31 +283,37 @@ def export_mt(sentences: list[str]) -> None:
         ref.marian_encode(s, scores, vocab, info["unk"], info["eos"]) == tok(s).input_ids
         for s in sentences)
     say(f"- Découpage SentencePiece de l'appli identique à transformers : {same_tok}/{len(sentences)}")
-    enc8, dec8 = (session(p) for p in int8)
-    same, times, rows = 0, [], []
+    variants = {"float32": [session(p) for p in fp32], "int8": [session(p) for p in int8]}
+    same = {name: 0 for name in variants}
+    times = {name: [] for name in variants}
+    rows = []
     special = set(info["special"])
     for s in sentences:
         ids = ref.marian_encode(s, scores, vocab, info["unk"], info["eos"])
         with torch.inference_mode():
-            want = tok.decode(model.generate(torch.tensor([ids]), num_beams=1, do_sample=False,
+            want = tok.decode(model.generate(torch.tensor([ids]), num_beams=4,
                                              max_new_tokens=MT_MAX_LEN)[0],
                               skip_special_tokens=True)
-            beam = tok.decode(model.generate(torch.tensor([ids]), num_beams=4,
-                                             max_new_tokens=MT_MAX_LEN)[0],
-                              skip_special_tokens=True)
-        t0 = time.perf_counter()
-        out = ort_greedy(enc8, dec8, {"input_ids": np.array([ids], np.int64)}, info["start"], info["eos"], info)
-        times.append(time.perf_counter() - t0)
-        got = ref.marian_decode(out, tokens, special)
-        same += got == want
-        rows.append((s, beam, got))
-    say(f"- Traduction int8 identique à transformers (glouton) : {same}/{len(sentences)} ; "
-        f"temps médian {statistics.median(times) * 1000:.0f} ms (PC, 4 cœurs)")
+        got = {}
+        for name, (enc, dec) in variants.items():
+            t0 = time.perf_counter()
+            out = ort_generate(enc, dec, {"input_ids": np.array([ids], np.int64)},
+                               info["start"], info["eos"], info, info["search"])
+            times[name].append(time.perf_counter() - t0)
+            got[name] = ref.marian_decode(out, tokens, special)
+            same[name] += got[name] == want
+        rows.append((s, want, got["int8"]))
+    say(f"- {len(sentences)} phrases, comparées au serveur v1 (transformers, faisceau de 4) :")
     say("")
-    say("| Japonais | Serveur v1 (faisceau de 4) | Téléphone (int8, glouton) |")
+    say("| Version | Traductions identiques | Temps médian (PC, 4 cœurs) |")
     say("|---|---|---|")
-    for s, beam, got in rows[:8]:
-        say(f"| {s} | {beam} | {got} |")
+    for name in variants:
+        say(f"| {name} | {same[name]}/{len(sentences)} | {statistics.median(times[name]) * 1000:.0f} ms |")
+    say("")
+    say("| Japonais | Serveur v1 | Téléphone (int8) |")
+    say("|---|---|---|")
+    for s, want, got in rows[:8]:
+        say(f"| {s} | {want} | {got} |")
     say()
 
 

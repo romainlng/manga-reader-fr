@@ -16,6 +16,7 @@ import torch
 from server.mobile.decoders import (
     MarianDecoderStep, MarianEncoder, OcrDecoderStep, OcrEncoder, empty_memory,
 )
+from server.mobile.reference import beam_search
 
 OPSET = 18
 
@@ -54,6 +55,26 @@ def quantize_int8(src: Path, dst: Path) -> Path:
     return dst
 
 
+# ---------------------------------------------------------------- pas de décodeur
+
+STEP_INPUTS = ["token", "pos", "beam_idx", "self_k", "self_v", "cross_k", "cross_v"]
+STEP_OUTPUTS = ["top_logp", "top_ids", "new_self_k", "new_self_v"]
+
+
+def _export_step(step, layers, heads, head_dim, max_len, start, cross_k, cross_v, path,
+                 cross_dynamic) -> Path:
+    """Exporte un pas de décodeur avec un nombre de phrases variable :
+    B (phrases de ce pas) et P (phrases du pas d'avant, 1 au premier pas).
+    On trace avec B = 2 et P = 1 pour que ces tailles ne soient pas figées."""
+    self_k, self_v = empty_memory(layers, heads, max_len, head_dim)
+    args = (torch.tensor([[start], [start]]), torch.tensor([0]), torch.tensor([0, 0]),
+            self_k, self_v, cross_k, cross_v)
+    dynamic = {"token": {0: "b"}, "beam_idx": {0: "b"}, "self_k": {1: "p"},
+               "self_v": {1: "p"}, "top_logp": {0: "b"}, "top_ids": {0: "b"},
+               "new_self_k": {1: "b"}, "new_self_v": {1: "b"}, **cross_dynamic}
+    return _export(step, args, path, STEP_INPUTS, STEP_OUTPUTS, dynamic=dynamic)
+
+
 # ---------------------------------------------------------------- manga-ocr
 
 
@@ -69,11 +90,8 @@ def export_ocr(model, mean, std, out: Path, max_len: int, image_size: int = 224)
     with torch.inference_mode():
         cross_k, cross_v = enc(pixels)
     step = OcrDecoderStep(model, max_len)
-    self_k, self_v = empty_memory(layers, heads, max_len, head_dim)
-    _export(step, (torch.tensor([[2]]), torch.tensor([0]), self_k, self_v, cross_k, cross_v),
-            out / "ocr_decoder.fp32.onnx",
-            ["token", "pos", "self_k", "self_v", "cross_k", "cross_v"],
-            ["next_token", "new_self_k", "new_self_v"])
+    _export_step(step, layers, heads, head_dim, max_len, 2, cross_k, cross_v,
+                 out / "ocr_decoder.fp32.onnx", cross_dynamic={})
     return {"layers": layers, "heads": heads, "head_dim": head_dim, "max_len": max_len,
             "image_size": image_size, "encoder_len": int(cross_k.shape[3])}
 
@@ -93,13 +111,9 @@ def export_marian(model, out: Path, max_len: int) -> dict:
     with torch.inference_mode():
         cross_k, cross_v = enc(ids)
     step = MarianDecoderStep(model, max_len)
-    self_k, self_v = empty_memory(layers, heads, max_len, head_dim)
-    start = cfg.decoder_start_token_id
-    _export(step, (torch.tensor([[start]]), torch.tensor([0]), self_k, self_v, cross_k, cross_v),
-            out / "mt_decoder.fp32.onnx",
-            ["token", "pos", "self_k", "self_v", "cross_k", "cross_v"],
-            ["next_token", "new_self_k", "new_self_v"],
-            dynamic={"cross_k": {3: "n"}, "cross_v": {3: "n"}})
+    _export_step(step, layers, heads, head_dim, max_len, cfg.decoder_start_token_id,
+                 cross_k, cross_v, out / "mt_decoder.fp32.onnx",
+                 cross_dynamic={"cross_k": {3: "n"}, "cross_v": {3: "n"}})
     return {"layers": layers, "heads": heads, "head_dim": head_dim, "max_len": max_len}
 
 
@@ -139,21 +153,37 @@ def export_detector(model, out: Path, size: int, mean=None, std=None) -> dict:
 # ---------------------------------------------------------------- boucle ONNX Runtime
 
 
-def ort_greedy(encoder_sess, decoder_sess, encoder_input: dict, start: int, eos: int,
-               info: dict) -> list[int]:
-    """La même boucle que l'appli Dart, avec ONNX Runtime en Python."""
+def ort_generate(encoder_sess, decoder_sess, encoder_input: dict, start: int, eos: int,
+                 info: dict, search: dict) -> list[int]:
+    """La même boucle que l'appli Dart (recherche en faisceau), avec ONNX
+    Runtime en Python."""
     cross_k, cross_v = encoder_sess.run(None, encoder_input)
     shape = (info["layers"], 1, info["heads"], info["max_len"], info["head_dim"])
-    self_k = np.zeros(shape, np.float32)
-    self_v = np.zeros(shape, np.float32)
-    token, out = start, []
-    for pos in range(info["max_len"]):
-        nxt, self_k, self_v = decoder_sess.run(None, {
-            "token": np.array([[token]], np.int64), "pos": np.array([pos], np.int64),
-            "self_k": self_k, "self_v": self_v, "cross_k": cross_k, "cross_v": cross_v,
+    memory = [np.zeros(shape, np.float32), np.zeros(shape, np.float32)]
+
+    def run(tokens, pos, beam_idx):
+        logp, ids, memory[0], memory[1] = decoder_sess.run(None, {
+            "token": np.array([[t] for t in tokens], np.int64),
+            "pos": np.array([pos], np.int64), "beam_idx": np.array(beam_idx, np.int64),
+            "self_k": memory[0], "self_v": memory[1], "cross_k": cross_k, "cross_v": cross_v,
         })
-        token = int(nxt[0])
-        if token == eos:
-            break
-        out.append(token)
+        return logp.tolist(), ids.tolist()
+
+    return beam_search(run, start, eos, info["max_len"], search)
+
+
+def search_settings(model, **overrides) -> dict:
+    """Réglages de recherche de model.generate (generation_config du modèle,
+    plus ceux que l'appel ajoute), écrits dans ocr.json / mt.json pour que
+    l'appli cherche exactement comme l'original."""
+    g = model.generation_config
+    out = {
+        "num_beams": g.num_beams or 1,
+        "no_repeat_ngram_size": g.no_repeat_ngram_size or 0,
+        "length_penalty": float(g.length_penalty if g.length_penalty is not None else 1.0),
+        "early_stopping": g.early_stopping is True,
+        "max_length": g.max_length,
+        "forced_eos": g.forced_eos_token_id is not None,
+    }
+    out.update(overrides)
     return out

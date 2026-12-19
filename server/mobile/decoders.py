@@ -12,7 +12,14 @@ lui faut donc deux graphes ONNX :
    l'attention croisée (« cross_k », « cross_v ») : elles ne changent plus
    pendant toute la génération ;
 2. le PAS DE DÉCODEUR, lancé une fois par morceau écrit : dernier morceau +
-   sa position + mémoire -> morceau suivant + mémoire mise à jour.
+   sa position + mémoire -> les morceaux suivants les plus probables (avec
+   leur log-probabilité) + mémoire mise à jour.
+
+Recherche en faisceau (« beam search »), comme model.generate : au lieu de
+garder à chaque pas LE morceau le plus probable, on garde les K meilleures
+phrases en cours (K = 4 pour manga-ocr). Le pas de décodeur traite donc K
+phrases à la fois (dimension B), et reçoit beam_idx : de quelle phrase de
+l'étape d'avant chacune descend (pour recopier la bonne mémoire).
 
 La « mémoire » (cache K/V) : sans elle, chaque pas recalculerait les clés et
 valeurs de tous les morceaux déjà écrits (coût en n², trop lent sur un
@@ -28,9 +35,10 @@ mais chaque opération est visible, et c'est la base pour l'alléger plus tard
 (distillation, moins de couches…). La vérification est dans
 scripts/export_mobile.py : sortie ONNX == sortie de model.generate.
 
-Formes des tenseurs (L couches, H têtes, dh = taille d'une tête) :
-- self_k, self_v  : [L, 1, H, max_len, dh]   mémoire du décodeur
+Formes des tenseurs (L couches, H têtes, dh = taille d'une tête, B phrases) :
+- self_k, self_v  : [L, B, H, max_len, dh]   mémoire du décodeur
 - cross_k, cross_v: [L, 1, H, S, dh]         S = longueur de l'entrée encodée
+- top_logp, top_ids : [B, TOP]               les TOP meilleurs morceaux suivants
 """
 
 from __future__ import annotations
@@ -39,6 +47,11 @@ import math
 
 import torch
 from torch import nn
+
+# Nombre de candidats renvoyés par phrase : assez pour un faisceau de 4
+# (HF garde 2 x 4 candidats) même si quelques-uns sont interdits par la règle
+# « pas de répétition de n-grammes ».
+TOP = 16
 
 
 def _heads(x: torch.Tensor, h: int) -> torch.Tensor:
@@ -66,6 +79,13 @@ def _write(memory, new, onehot):
     """Écrit `new` ([1, H, 1, dh]) à la position marquée par `onehot` dans la
     mémoire ([1, H, max_len, dh]) ; les autres positions ne bougent pas."""
     return memory * (1 - onehot) + new * onehot
+
+
+def _top(logp):
+    """Les TOP meilleurs morceaux de chaque phrase : l'appli n'a pas besoin
+    des ~6 000 (OCR) ou ~60 000 (traduction) scores, seulement des meilleurs."""
+    values, ids = torch.topk(logp, k=min(TOP, logp.shape[-1]), dim=-1)
+    return values, ids
 
 
 def _step_masks(pos: torch.Tensor, max_len: int):
@@ -111,10 +131,11 @@ class OcrEncoder(nn.Module):
 class OcrDecoderStep(nn.Module):
     """Un pas du décodeur BERT de manga-ocr : écrit UN caractère.
 
-    Entrées : token [1, 1] (dernier caractère écrit), pos [1] (sa position),
-    self_k / self_v (mémoire), cross_k / cross_v (sortie de OcrEncoder).
-    Sorties : next_token [1] (caractère le plus probable : choix « glouton »),
-    self_k / self_v mis à jour.
+    Entrées : token [B, 1] (dernier caractère de chaque phrase), pos [1] (sa
+    position), beam_idx [B] (phrase d'origine), self_k / self_v (mémoire),
+    cross_k / cross_v (sortie de OcrEncoder).
+    Sorties : top_logp / top_ids [B, TOP] (meilleurs caractères suivants et
+    leur log-probabilité), self_k / self_v mis à jour.
     """
 
     def __init__(self, model, max_len: int):
@@ -126,8 +147,9 @@ class OcrDecoderStep(nn.Module):
         self.heads = dec.config.num_attention_heads
         self.max_len = max_len
 
-    def forward(self, token, pos, self_k, self_v, cross_k, cross_v):
+    def forward(self, token, pos, beam_idx, self_k, self_v, cross_k, cross_v):
         onehot, mask = _step_masks(pos, self.max_len)
+        self_k, self_v = self_k[:, beam_idx], self_v[:, beam_idx]
         e = self.emb
         # Plongement BERT = caractère + position + « type de segment » (toujours 0).
         x = e.word_embeddings(token) + e.position_embeddings(pos).unsqueeze(0)
@@ -148,8 +170,8 @@ class OcrDecoderStep(nn.Module):
             x = layer.output(layer.intermediate(x), x)
             new_k.append(k)
             new_v.append(v)
-        logits = self.head(x)[:, -1]  # [1, taille du vocabulaire]
-        return torch.argmax(logits, dim=-1), torch.stack(new_k), torch.stack(new_v)
+        logits = self.head(x)[:, -1]  # [B, taille du vocabulaire]
+        return (*_top(torch.log_softmax(logits, dim=-1)), torch.stack(new_k), torch.stack(new_v))
 
 
 # ---------------------------------------------------------------- opus-mt (Marian)
@@ -193,8 +215,9 @@ class MarianDecoderStep(nn.Module):
         self.pad = model.config.pad_token_id
         self.max_len = max_len
 
-    def forward(self, token, pos, self_k, self_v, cross_k, cross_v):
+    def forward(self, token, pos, beam_idx, self_k, self_v, cross_k, cross_v):
         onehot, mask = _step_masks(pos, self.max_len)
+        self_k, self_v = self_k[:, beam_idx], self_v[:, beam_idx]
         x = self.embed_tokens(token) * self.embed_scale + self.positions[pos].unsqueeze(0)
         new_k, new_v = [], []
         for i, layer in enumerate(self.layers):
@@ -210,35 +233,34 @@ class MarianDecoderStep(nn.Module):
             x = layer.final_layer_norm(x + y)
             new_k.append(k)
             new_v.append(v)
-        logits = self.lm_head(x)[:, -1] + self.bias
-        logits[:, self.pad] = float("-inf")
-        return torch.argmax(logits, dim=-1), torch.stack(new_k), torch.stack(new_v)
+        logp = torch.log_softmax(self.lm_head(x)[:, -1] + self.bias, dim=-1)
+        # Comme model.generate (bad_words_ids) : <pad> interdit en sortie.
+        is_pad = torch.arange(logp.shape[-1]) == self.pad
+        logp = torch.where(is_pad, torch.tensor(float("-inf")), logp)
+        return (*_top(logp), torch.stack(new_k), torch.stack(new_v))
 
 
 # ---------------------------------------------------------------- boucle de génération
 
 
 def empty_memory(layers: int, heads: int, max_len: int, head_dim: int):
-    """Mémoire vide (des zéros) pour le premier pas."""
+    """Mémoire vide (des zéros) pour le premier pas (une seule phrase)."""
     shape = (layers, 1, heads, max_len, head_dim)
     return torch.zeros(shape), torch.zeros(shape)
 
 
 @torch.inference_mode()
-def greedy_generate(step: nn.Module, cross_k, cross_v, start: int, eos: int,
-                    head_dim: int) -> list[int]:
-    """La boucle que l'appli fait en Dart, ici en Python pour vérifier.
+def torch_generate(step: nn.Module, cross_k, cross_v, start: int, eos: int, head_dim: int,
+                   search) -> list[int]:
+    """La boucle de l'appli (reference.beam_search) avec le pas PyTorch."""
+    from server.mobile.reference import beam_search
 
-    On part du morceau de départ, on demande le suivant, on le donne au pas
-    d'après… jusqu'au morceau de fin (eos) ou à max_len morceaux.
-    """
-    self_k, self_v = empty_memory(len(step.layers), step.heads, step.max_len, head_dim)
-    token, out = start, []
-    for pos in range(step.max_len):
-        nxt, self_k, self_v = step(torch.tensor([[token]]), torch.tensor([pos]),
-                                   self_k, self_v, cross_k, cross_v)
-        token = int(nxt[0])
-        if token == eos:
-            break
-        out.append(token)
-    return out
+    memory = list(empty_memory(len(step.layers), step.heads, step.max_len, head_dim))
+
+    def run(tokens, pos, beam_idx):
+        logp, ids, memory[0], memory[1] = step(
+            torch.tensor([[t] for t in tokens]), torch.tensor([pos]), torch.tensor(beam_idx),
+            memory[0], memory[1], cross_k, cross_v)
+        return logp.tolist(), ids.tolist()
+
+    return beam_search(run, start, eos, step.max_len, search)
