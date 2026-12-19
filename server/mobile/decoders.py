@@ -233,11 +233,16 @@ class MarianDecoderStep(nn.Module):
             x = layer.final_layer_norm(x + y)
             new_k.append(k)
             new_v.append(v)
-        logp = torch.log_softmax(self.lm_head(x)[:, -1] + self.bias, dim=-1)
-        # Comme model.generate (bad_words_ids) : <pad> interdit en sortie.
-        is_pad = torch.arange(logp.shape[-1]) == self.pad
-        logp = torch.where(is_pad, torch.tensor(float("-inf")), logp)
-        return (*_top(logp), torch.stack(new_k), torch.stack(new_v))
+        logits = self.lm_head(x)[:, -1] + self.bias
+        # <pad> interdit en sortie, AVANT le softmax : opus-mt-ja-fr donne
+        # souvent la plus forte probabilité à <pad> ; l'enlever après le
+        # softmax laisserait des probabilités qui ne somment plus à 1, et la
+        # recherche en faisceau comparerait des phrases sur des bases
+        # différentes (traductions qui se répètent). Vérifié sur le vrai
+        # modèle : mêmes traductions que le serveur v1.
+        is_pad = torch.arange(logits.shape[-1]) == self.pad
+        logits = torch.where(is_pad, torch.tensor(float("-inf")), logits)
+        return (*_top(torch.log_softmax(logits, dim=-1)), torch.stack(new_k), torch.stack(new_v))
 
 
 # ---------------------------------------------------------------- boucle de génération

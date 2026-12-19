@@ -12,16 +12,35 @@
 # passent ni par Git ni par l'APK. Durée : 1 à 2 min pour ~550 Mo.
 
 $ErrorActionPreference = "Stop"
-$src = "data\mobile"
+# Chemins pris par rapport au dépôt : le script marche aussi lancé depuis app\.
+$repo = Split-Path -Parent $PSScriptRoot
+$src = Join-Path $repo "data\mobile"
 $app = "io.github.romainlng.kana_app"
 $tmp = "/data/local/tmp/yomu"
 
-# adb est livré avec le SDK Android (installé avec Android Studio).
-$adb = Join-Path $env:LOCALAPPDATA "Android\Sdk\platform-tools\adb.exe"
-if (-not (Test-Path $adb)) { $adb = "adb" }
+# adb est livré avec le SDK Android (installé avec Android Studio) : on le
+# cherche dans le PATH, puis aux emplacements habituels du SDK.
+$adb = $null
+$candidates = @()
+foreach ($root in @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, (Join-Path $env:LOCALAPPDATA "Android\Sdk"))) {
+    if ($root) { $candidates += (Join-Path $root "platform-tools\adb.exe") }
+}
+foreach ($c in $candidates) {
+    if (Test-Path $c) { $adb = $c; break }
+}
+if (-not $adb -and (Get-Command adb -ErrorAction SilentlyContinue)) { $adb = "adb" }
+if (-not $adb) {
+    Write-Error "adb introuvable. Cherché dans le PATH et dans : $($candidates -join ', '). Dans Android Studio : SDK Manager > SDK Tools > Android SDK Platform-Tools."
+}
+Write-Host "adb : $adb"
 
 if (-not (Test-Path $src)) {
     Write-Error "Dossier $src absent : lance d'abord python scripts/export_mobile.py"
+}
+
+$devices = & $adb devices | Select-String "\tdevice$"
+if (-not $devices) {
+    Write-Error "Aucun téléphone vu par adb : branche le câble, accepte « Autoriser le débogage USB » sur le téléphone, puis relance."
 }
 
 # Vérifie que l'appli de débogage est installée (sinon run-as échoue).
@@ -37,6 +56,7 @@ $files = @(
     "dict.sqlite"
 )
 
+$copied = 0
 & $adb shell mkdir -p $tmp
 & $adb shell run-as $app mkdir -p files/models
 foreach ($f in $files) {
@@ -52,9 +72,17 @@ foreach ($f in $files) {
     & $adb shell run-as $app cp "$tmp/$f" "files/models/$f"
     if ($LASTEXITCODE -ne 0) { Write-Error "Échec de run-as pour $f" }
     & $adb shell rm "$tmp/$f"
+    # Vérifie la taille arrivée dans le dossier de l'appli.
+    $want = (Get-Item $path).Length
+    $got = (& $adb shell run-as $app stat -c %s "files/models/$f" 2>&1 | Out-String).Trim()
+    if ("$got" -ne "$want") {
+        Write-Error "$f mal copié : $got octets sur le téléphone au lieu de $want."
+    }
+    $copied += 1
 }
+if ($copied -eq 0) { Write-Error "Aucun fichier copié : lance d'abord python scripts/export_mobile.py" }
 
 Write-Host ""
 Write-Host "Contenu du dossier des modèles sur le téléphone :"
 & $adb shell run-as $app ls -l files/models
-Write-Host "Terminé. Dans l'appli : Réglages > Calcul sur le téléphone."
+Write-Host "Terminé : $copied fichiers copiés et vérifiés. Dans l'appli : Réglages > Calcul sur le téléphone."
