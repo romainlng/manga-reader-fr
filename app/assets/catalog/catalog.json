@@ -1,6 +1,17 @@
 {
  "stories": [
   {
+   "id": "palier1",
+   "level": "debutant",
+   "titleFr": "Le nouvel ami (cours, palier 1)",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 1 du cours de grammaire. Écrite pour Yomu par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 8. Licence CC BY 4.0.",
+   "title": "新しい友達",
+   "chars": 275
+  },
+  {
    "id": "mike",
    "level": "debutant",
    "titleFr": "La journée de Mike",

@@ -1,6 +1,16 @@
 {
  "stories": [
   {
+   "id": "palier1",
+   "file": "histoires/palier1.txt",
+   "level": "debutant",
+   "titleFr": "Le nouvel ami (cours, palier 1)",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 1 du cours de grammaire. Écrite pour Yomu par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 8. Licence CC BY 4.0."
+  },
+  {
    "id": "mike",
    "file": "histoires/mike.txt",
    "level": "debutant",

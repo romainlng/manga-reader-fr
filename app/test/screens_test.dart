@@ -39,7 +39,7 @@ void main() {
     await tester.tap(find.byTooltip('Cours'));
     await tester.pumpAndSettle();
     expect(find.text('Hiragana'), findsOneWidget);
-    expect(find.text('Premiers kanji'), findsOneWidget);
+    expect(find.text('Palier 1 · Se présenter'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
@@ -233,7 +233,7 @@ void swipeTests() {
     expect(find.text('Cartes du jour'), findsOneWidget);
     await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('Premiers kanji'), findsOneWidget);
+    expect(find.text('Palier 1 · Se présenter'), findsOneWidget);
     await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
     expect(find.text('Cartes du jour'), findsOneWidget);

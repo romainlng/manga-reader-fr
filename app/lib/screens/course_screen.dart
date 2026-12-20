@@ -1,14 +1,19 @@
 // Onglet Cours : les premiers pas (les trois écritures), les leçons de
-// hiragana et de katakana (rangée par rangée), et les 80 premiers kanji
-// (ceux de 1re année d'école) en 10 leçons.
+// hiragana et de katakana (rangée par rangée), la grammaire (unités courtes
+// en 6 paliers, chacun fini par une histoire) et les 80 premiers kanji (ceux
+// de 1re année d'école) en 10 leçons.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
+import '../course/grammar_units.dart';
 import '../course/kanji_lessons.dart';
 import '../ui/cartoon.dart';
+import 'catalog_screen.dart' show loadCatalog;
+import 'grammar_unit_screen.dart';
 import 'kana_course_screen.dart';
 import 'kanji_lesson_screen.dart';
+import 'story_screen.dart';
 
 class CourseScreen extends StatefulWidget {
   const CourseScreen({super.key, required this.data});
@@ -23,6 +28,59 @@ class _CourseScreenState extends State<CourseScreen> {
   Future<void> _open(Widget screen) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     if (mounted) setState(() {}); // avancée mise à jour
+  }
+
+  Future<void> _openStory(String id) async {
+    final catalog = await loadCatalog();
+    final entry = catalog.stories.where((s) => s.id == id).firstOrNull;
+    if (entry == null || !mounted) return;
+    await _open(StoryScreen(data: widget.data, entry: entry));
+  }
+
+  List<Widget> _grammar() {
+    final grammar = widget.data.grammar;
+    final mute = TextStyle(color: Cartoon.of(context).mute, fontWeight: FontWeight.w800);
+    final ready = paliers.where((p) => p.available).toList();
+    final later = paliers.where((p) => !p.available).toList();
+    return [
+      for (final p in ready) ...[
+        SectionTitle(
+          'Palier ${p.number} · ${p.title}',
+          trailing: Text('${p.units.where((u) => grammar.done.contains(u.number)).length} / ${p.units.length} · ${p.level}', style: mute),
+        ),
+        for (final u in p.units) ...[
+          _Lesson(
+            glyph: '${u.number}',
+            title: u.title,
+            subtitle: '${u.point} · ${u.canDo}',
+            color: Pastel.lavender,
+            done: grammar.done.contains(u.number),
+            locked: !grammar.isUnlocked(u.number),
+            onTap: grammar.isUnlocked(u.number) ? () => _open(GrammarUnitScreen(data: widget.data, unit: u)) : null,
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (p.storyId != null)
+          _Lesson(
+            glyph: '読',
+            title: 'Histoire du palier ${p.number}',
+            subtitle: grammar.isPalierDone(p) ? 'Tout ce qu’il faut pour la lire, tu l’as appris.' : 'Après les ${p.units.length} unités.',
+            color: Pastel.yellow,
+            locked: !grammar.isPalierDone(p),
+            onTap: grammar.isPalierDone(p) ? () => _openStory(p.storyId!) : null,
+          ),
+      ],
+      if (later.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        _Lesson(
+          glyph: '…',
+          title: 'Paliers ${later.first.number} à ${later.last.number} : bientôt',
+          subtitle: later.map((p) => p.title).join(' · '),
+          color: Pastel.lavender,
+          locked: true,
+        ),
+      ],
+    ];
   }
 
   void _firstSteps() {
@@ -90,6 +148,7 @@ class _CourseScreenState extends State<CourseScreen> {
           progress: kata / AppData.katakanaTotal,
           onTap: () => _open(KanaCourseScreen(data: data, katakana: true)),
         ),
+        ..._grammar(),
         SectionTitle(
           'Premiers kanji',
           trailing: Text(

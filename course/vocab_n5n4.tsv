@@ -1,0 +1,1387 @@
+rang	niveau	mot	lecture	zipf	sens_anglais
+1	N5	ない	ない	7.04	there isn't, doesn't have
+2	N5	する	する	6.76	to do, to try; to wear small items (e.g., necktie, watch, etc.)
+3	N5	人	ひと	6.56	man, person
+4	N4	日	ひ	6.38	sun, sunshine, day
+5	N5	この	この	6.35	this
+6	N4	そう	そう	6.35	really, (is that) so; yes, right
+7	N5	これ	これ	6.31	this one
+8	N5	年	とし	6.27	year, age
+9	N5	その	その	6.25	that
+10	N5	なる	なる	6.21	to become
+11	N4	月	つき	6.19	moon
+12	N5	中	なか	6.16	inside, middle, among
+13	N5	それ	それ	6.15	that one
+14	N5	でも	でも	6.15	but, however
+15	N5	何	なん; なに	6.15	what
+16	N5	私	わたし	6.12	I, myself
+17	N5	私	わたくし	6.12	I (formal), myself, private affairs
+18	N5	一	いち	6.08	one
+19	N5	今	いま	6.07	now
+20	N5	方	かた	6.07	-- honorific form for 人 (ひと) --; way of doing
+21	N5	自分	じぶん	6.01	myself, oneself
+22	N5	そう; そうです	そう; そうです	5.98	yes; appears, to be the case
+23	N5	前	まえ	5.97	before, in front
+24	N5	一人	ひとり	5.96	one person
+25	N4	気	き	5.96	spirit, mood
+26	N5	時間	じかん	5.95	time
+27	N5	どう	どう	5.94	how, in what way
+28	N5	また	また	5.92	and; furthermore
+29	N5	もう	もう	5.92	already; again; more
+30	N5	目	め	5.91	eye(s)
+31	N5	一日	いちにち	5.90	one day (duration)
+32	N5	一日	ついたち	5.90	one day; first day of the month
+33	N5	できる	できる	5.90	to be able to (to accomplish)
+34	N5	話	はなし	5.89	talk (chat), story
+35	N4	事	こと	5.88	thing(s), matter(s), fact
+36	N4	思う	おもう	5.86	to think, to feel
+37	N5	家	いえ	5.82	house, home
+38	N5	後	あと	5.79	afterwards (later); in the future; the rest; since then
+39	N5	好き	すき	5.77	liking, fondness, love
+40	N5	二	に	5.77	two
+41	N5	ここ	ここ	5.76	here, this place
+42	N5	上	うえ	5.75	above (up, top, etc.), over, on top of
+43	N4	必要	ひつよう	5.73	necessary
+44	N5	万	まん	5.72	ten thousand
+45	N4	そんな	そんな	5.72	such, like that, that sort of
+46	N5	誰	だれ	5.71	who
+47	N5	ちょっと	ちょっと	5.71	a little, somewhat; just a little, somewhat
+48	N5	二人	ふたり	5.71	two people
+49	N5	本	ほん	5.71	book
+50	N4	世界	せかい	5.71	world
+51	N5	あれ	あれ	5.70	that one (over there)
+52	N5	よく	よく	5.69	frequently, often (much); well, skillfully
+53	N5	ああ	ああ	5.68	Ah!, Oh!
+54	N5	言う	いう	5.68	to say
+55	N5	仕事	しごと	5.68	work, job, occupation, employment
+56	N5	誰か	だれか	5.68	someone
+57	N5	二日	ふつか	5.67	two days; second day of the month
+58	N4	市	し	5.67	city
+59	N5	あなた	あなた	5.66	you
+60	N5	同じ	おなじ	5.66	same, identical
+61	N5	こんな	こんな	5.66	such, like this
+62	N5	問題	もんだい	5.66	a problem
+63	N5	まだ	まだ	5.65	yet, still, besides
+64	N5	手	て	5.63	hand
+65	N5	みんな	みんな	5.62	all, everyone, everybody
+66	N5	三	さん	5.60	three
+67	N4	関係	かんけい	5.60	relation(ship), connection
+68	N4	僕	ぼく	5.59	I (used by men towards those of equal or lower status)
+69	N4	力	ちから	5.59	strength, power
+70	N4	くれる	くれる	5.59	to give, to do for
+71	N5	国	くに	5.58	country; place of origin
+72	N5	今日	きょう	5.57	today, this day
+73	N5	しかし	しかし	5.57	however; but
+74	N5	多い	おおい	5.56	many; there are a lot
+75	N5	車	くるま	5.56	car, vehicle
+76	N4	場合	ばあい	5.56	case, situation
+77	N4	子	こ	5.56	child
+78	N4	以上	いじょう	5.56	more than; this is all
+79	N5	あの	あの	5.55	that over there; like that, that way; um...
+80	N5	男	おとこ	5.55	man, male
+81	N5	どこ	どこ	5.55	where, what place
+82	N4	間	あいだ	5.55	space, interval
+83	N4	あ	あ	5.55	Ah
+84	N5	所	ところ	5.54	place
+85	N5	女	おんな	5.53	woman, female
+86	N5	三日	みっか	5.53	three days, third day of the month
+87	N5	行く	いく; ゆく	5.52	to go
+88	N5	次	つぎ	5.52	next
+89	N5	やる	やる	5.52	to do; to give (to pets, parents, siblings, etc.)
+90	N4	様	よう	5.52	way, manner, kind
+91	N5	欲しい	ほしい	5.51	to want, in need of
+92	N4	一度	いちど	5.51	once, one time
+93	N5	すぐに	すぐに	5.50	immediately, soon
+94	N5	見る	みる	5.50	to see, to look
+95	N4	女性	じょせい	5.50	woman
+96	N5	意味	いみ	5.49	meaning, significance
+97	N5	一緒	いっしょ	5.48	together
+98	N5	そこ	そこ	5.48	that place, there; bottom, sole
+99	N5	うち	うち	5.47	home; house; my place
+100	N4	君	きみ	5.47	you (informal for men)
+101	N5	店	みせ	5.46	store, shop
+102	N5	もっと	もっと	5.46	more
+103	N5	悪い	わるい	5.46	bad, sinful; inferior
+104	N5	顔	かお	5.45	face (body part)
+105	N5	先	さき	5.45	future; recent, previous
+106	N5	写真	しゃしん	5.45	a picture; a photograph
+107	N5	物	もの	5.45	thing (concrete object)
+108	N4	内	うち	5.45	within, inside
+109	N5	会社	かいしゃ	5.44	company, corporation
+110	N5	声	こえ	5.44	voice
+111	N5	違う	ちがう	5.44	to be different; to differ; wrong
+112	N4	用	よう	5.44	errand, task, business (to take care of)
+113	N4	最近	さいきん	5.44	recently, nowadays, in recent years, most recent, latest
+114	N5	頭	あたま	5.43	head
+115	N5	十	じゅう	5.43	ten
+116	N5	少し	すこし	5.43	little, few
+117	N5	十	(〜を) とお	5.43	ten (~)
+118	N4	時代	じだい	5.43	age, period, epoch, era
+119	N5	いつも	いつも	5.42	always, usually, every time, never (with neg. verb)
+120	N5	子供	こども	5.42	child(ren)
+121	N4	彼	かれ	5.42	he, boyfriend
+122	N4	心	こころ	5.42	heart, mind
+123	N4	アメリカ	アメリカ	5.42	America, U.S.A.
+124	N5	こちら	こちら	5.41	this person (polite); this way (polite)
+125	N5	名前	なまえ	5.41	name
+126	N5	下	した	5.40	under, below, beneath
+127	N5	高い	たかい	5.40	tall, high; expensive
+128	N4	別	べつ	5.40	distinction, different
+129	N4	場所	ばしょ	5.40	place, location
+130	N4	最後	さいご	5.40	last, end
+131	N5	一番	いちばん	5.39	best (most), first, number one
+132	N5	言葉	ことば	5.39	language; word(s); expression(s)
+133	N5	大丈夫	だいじょうぶ	5.39	It's ok (all right); No need to worry; Everything is under control
+134	N5	町	まち	5.39	town; city
+135	N5	映画	えいが	5.38	movie, film
+136	N5	十日	とおか	5.38	ten days; tenth day of the month
+137	N4	点	てん	5.38	mark, score, grade; point, dot
+138	N4	社会	しゃかい	5.37	society
+139	N4	理由	りゆう	5.36	reason
+140	N4	最初	さいしょ	5.36	beginning, first
+141	N5	駅	えき	5.35	station
+142	N5	体	からだ	5.35	body; health
+143	N5	とても	とても	5.35	very (much), greatly, exceedingly
+144	N4	彼女	かのじょ	5.35	girlfriend; she
+145	N5	下さい	ください	5.34	(with te-form verb) please do for me
+146	N4	漫画	まんが	5.34	comic (book), cartoon
+147	N4	無理	むり	5.34	unreasonable, impossible
+148	N4	利用	りよう	5.34	use, utilization
+149	N4	はず	はず	5.34	it should be so
+150	N5	水	みず	5.33	water
+151	N4	以外	いがい	5.33	other than, with the exception of, excepting
+152	N4	通り	とおり	5.32	~ Street, ~ Avenue
+153	N4	普通	ふつう	5.32	common; usual
+154	N5	学校	がっこう	5.31	a school
+155	N4	簡単	かんたん	5.31	simple
+156	N4	この頃	このごろ	5.31	these days, nowadays
+157	N5	先生	せんせい	5.30	teacher, professor; master; doctor
+158	N4	気持ち	きもち	5.30	feeling, sensation, mood
+159	N5	全部	ぜんぶ	5.29	all, entire, whole
+160	N5	夜	よる	5.29	evening, night
+161	N5	結婚	けっこん (する)	5.28	marriage (get married)
+162	N5	外	そと	5.28	outside, exterior
+163	N5	テレビ	テレビ	5.28	television, TV
+164	N5	外	ほか	5.28	other, the rest
+165	N4	十分	じゅうぶん	5.28	enough
+166	N5	色	いろ	5.27	color
+167	N5	友達	ともだち	5.27	friend
+168	N5	初めて	はじめて	5.27	for the first time
+169	N5	一つ	ひとつ	5.27	one thing
+170	N4	生活	せいかつする	5.27	living, life; to live
+171	N5	新しい	あたらしい	5.25	new
+172	N5	どんな	どんな	5.25	what, what kind of
+173	N5	女の子	おんなのこ	5.24	girl
+174	N5	なぜ	なぜ	5.24	why (same as どうして)
+175	N5	二十日	はつか	5.24	twenty days, twentieth (day of the month)
+176	N4	こう	こう	5.24	like this, this way
+177	N4	音	おと	5.24	sound, note
+178	N4	放送	ほうそうする	5.24	broadcasting
+179	N4	娘	むすめ	5.24	daughter (humble)
+180	N5	大変	たいへん	5.23	very; difficult, hard
+181	N5	出る	でる	5.23	to appear, to leave
+182	N4	技術	ぎじゅつ	5.23	technique, technology, skill
+183	N4	夢	ゆめ	5.23	a dream
+184	N4	特に	とくに	5.23	particularly
+185	N4	説明	せつめい	5.23	explanation
+186	N4	研究	けんきゅう	5.23	study, research, investigation
+187	N5	風	かぜ	5.22	wind, breeze
+188	N5	道	みち	5.22	road, street; way, directions
+189	N5	お金	おかね	5.21	money
+190	N5	電話	でんわ	5.21	a telephone
+191	N5	どの	どの	5.21	which
+192	N4	もちろん	もちろん	5.21	certainly, of course
+193	N5	明日	あした	5.20	tomorrow
+194	N5	口	くち	5.20	job opening; mouth
+195	N5	ニュース	ニュース	5.20	news
+196	N5	花	はな	5.20	flower
+197	N4	戦争	せんそう	5.20	war
+198	N4	確か	たしか	5.20	if I remember correctly; certain, definite
+199	N4	予定	よてい	5.20	plans, arrangement, schedule
+200	N4	明日	あす	5.20	tomorrow
+201	N4	紹介	しょうかい	5.20	an introduction
+202	N5	いつ	いつ	5.19	when
+203	N4	計画	けいかくする	5.19	plan, project, schedule
+204	N5	朝	あさ	5.18	morning
+205	N5	来る	くる	5.18	to come
+206	N5	使う	つかう	5.18	to use
+207	N4	昔	むかし	5.18	old days; past
+208	N4	形	かたち	5.18	shape
+209	N4	自由	じゆう	5.18	freedom
+210	N4	これから	これから	5.18	from now on, after this
+211	N5	家族	かぞく	5.17	family, members of a family
+212	N5	部屋	へや	5.17	a room
+213	N4	うん	うん	5.17	yes (informal), all right (ok)
+214	N4	男性	だんせい	5.17	man; male
+215	N5	英語	えいご	5.16	English (language)
+216	N5	夏	なつ	5.16	summer
+217	N4	注意	ちゅうい	5.16	caution, attention
+218	N5	質問	しつもん	5.15	question, inquiry
+219	N5	大学	だいがく	5.15	college; university
+220	N5	強い	つよい	5.15	strong, powerful
+221	N4	だから	だから	5.15	so; therefore
+222	N4	連絡	れんらく	5.14	communication, contact, connection
+223	N4	為	ため	5.14	good, advantage, in order to
+224	N4	見える	みえる	5.14	to be visible; -- polite verb meaning 来る (くる) --
+225	N4	安全	あんぜん	5.14	safety, security
+226	N5	大きな	おおきな	5.13	big
+227	N5	音楽	おんがく	5.13	Music
+228	N5	はい	はい	5.13	yes
+229	N5	毎日	まいにち	5.13	every day
+230	N4	大事	だいじ	5.13	important, valuable, serious matter
+231	N4	以下	いか	5.13	less than, below
+232	N5	結構	けっこう	5.12	splendid; enough, tolerably
+233	N5	病院	びょういん	5.12	hospital
+234	N4	ほとんど	ほとんど	5.12	mostly, almost
+235	N4	政治	せいじ	5.12	politics
+236	N5	こっち	こっち	5.11	this person; this direction; this side
+237	N5	どれ	どれ	5.11	which one
+238	N4	線	せん	5.11	line, wire
+239	N4	米	こめ	5.11	uncooked rice
+240	N4	歴史	れきし	5.11	history
+241	N5	犬	いぬ	5.10	dog
+242	N4	考える	かんがえる	5.10	to think (about); to consider
+243	N4	警察	けいさつ	5.10	police; police station
+244	N4	楽しみ	たのしみ	5.10	pleasure, joy
+245	N5	海	うみ	5.09	sea, beach
+246	N5	面白い	おもしろい	5.09	interesting, amusing
+247	N5	作る	つくる	5.09	to make, to create
+248	N5	母	はは	5.09	(my) mother
+249	N4	怖い	こわい	5.09	scary, frightening
+250	N4	教育	きょういく	5.09	education
+251	N4	光	ひかり	5.09	light
+252	N4	特別	とくべつ	5.09	special
+253	N4	番組	ばんぐみ	5.09	broadcast program
+254	N5	千	せん	5.08	thousand
+255	N5	近く	ちかく	5.08	nearby; in the neighborhood
+256	N4	事故	じこ	5.08	accident
+257	N4	経済	けいざい	5.08	economics, finance, economy
+258	N4	全然	ぜんぜん	5.08	not at all; wholly, entirely
+259	N5	嫌	いや	5.07	disagreeable, detestable, unpleasant
+260	N5	ええ	ええ	5.07	yes
+261	N5	死ぬ	しぬ	5.07	to die
+262	N5	父	ちち	5.07	(my) father
+263	N5	二十歳	はたち	5.07	20 years old
+264	N5	持つ	もつ	5.07	to hold, to carry; to possess
+265	N4	専門	せんもん	5.07	major; speciality
+266	N4	文化	ぶんか	5.07	culture
+267	N5	色々	いろいろ	5.06	various
+268	N5	本当	ほんとう	5.06	real, true
+269	N4	まず	まず	5.06	first (of all), to start with
+270	N5	絵	え	5.05	a painting; a picture; a drawing
+271	N5	昨日	きのう	5.05	yesterday
+272	N5	今年	ことし	5.05	this year
+273	N5	じゃ; じゃあ	じゃ; じゃあ	5.05	well, well then
+274	N5	多分	たぶん	5.05	perhaps, probably, maybe
+275	N5	猫	ねこ	5.05	cat
+276	N5	難しい	むずかしい	5.05	difficult
+277	N4	心配	しんぱいする	5.05	worry, concern
+278	N4	興味	きょうみ	5.05	interest (in something)
+279	N4	経験	けいけんする	5.05	experience
+280	N5	可愛い	かわいい	5.04	cute, adorable
+281	N5	元気	げんき	5.04	health(y), energetic
+282	N5	白	しろ	5.04	white
+283	N5	入る	はいる	5.04	to enter, to contain, to hold
+284	N5	バス	バス	5.04	bus; bath; bass
+285	N5	百	ひゃく	5.04	hundred
+286	N4	非常に	ひじょうに	5.04	extremely; very
+287	N4	残念	ざんねん	5.04	regret; regrettable
+288	N4	終わり	おわり	5.04	end
+289	N4	運転	うんてんする	5.04	driving
+290	N5	お酒	おさけ	5.03	sake; alcohol
+291	N5	服	ふく	5.03	clothes
+292	N5	勉強	べんきょう (する)	5.03	study
+293	N4	星	ほし	5.03	star
+294	N4	行う	おこなう	5.03	to carry out; to conduct (typically used in written language)
+295	N4	彼ら	かれら	5.03	they (usually male)
+296	N4	億	おく	5.03	hundred million
+297	N4	タイプ	タイプ	5.03	type, style
+298	N5	嫌い	きらい	5.02	dislike
+299	N5	スポーツ	スポーツ	5.02	sport(s)
+300	N5	楽しい	たのしい	5.02	enjoyable, fun
+301	N4	運動	うんどうする	5.02	exercise
+302	N4	変	へん	5.02	strange, odd
+303	N4	妻	つま	5.02	wife (humble)
+304	N4	訳	わけ	5.02	reason; explanation
+305	N4	最も	もっとも	5.02	most
+306	N5	木	き	5.01	tree, wood, timber
+307	N5	黒	くろ	5.01	black
+308	N4	もし	もし	5.01	if
+309	N4	つもり	つもり	5.01	intention, plan
+310	N4	倍	ばい	5.01	double
+311	N4	チェックする	チェックする	5.01	check
+312	N5	買う	かう	5.00	to buy
+313	N5	誕生日	たんじょうび	5.00	birthday
+314	N5	山	やま	5.00	mountain
+315	N4	気分	きぶん	5.00	feeling, mood
+316	N4	味	あじ	5.00	flavor, taste
+317	N4	中々	なかなか	5.00	very, considerably, quite
+318	N4	失敗	しっぱい	5.00	failure, mistake
+319	N5	歌	うた	4.99	a song
+320	N5	大人	おとな	4.99	adult
+321	N5	学生	がくせい	4.99	student
+322	N5	薬	くすり	4.99	medicine
+323	N4	しっかり	しっかり	4.99	firmly, steady
+324	N4	原因	げんいん	4.99	cause, origin, source
+325	N4	安心	あんしん	4.99	peace of mind, relief
+326	N5	右	みぎ	4.98	right hand side
+327	N5	料理	りょうり	4.98	cooking; cuisine
+328	N4	危険	きけん	4.98	danger, risk, hazard
+329	N4	そんなに	そんなに	4.98	so much, like that
+330	N5	カメラ	カメラ	4.97	camera
+331	N5	大好き	だいすき	4.97	very like-able, like very much
+332	N5	出す	だす	4.97	to take (something) out; to hand in (something)
+333	N5	動物	どうぶつ	4.97	animal
+334	N5	春	はる	4.97	spring
+335	N4	準備	じゅんびする	4.97	prepare
+336	N4	試合	しあい	4.97	match, game, competition
+337	N4	きっと	きっと	4.97	surely, definitely, undoubtedly, certainly
+338	N5	大切	たいせつ	4.96	important
+339	N5	どっち	どっち	4.96	which one, which way
+340	N5	ページ	ページ	4.96	a page
+341	N5	分かる	わかる	4.96	to understand
+342	N4	今度	こんど	4.96	now, this time, near future, one of these days, next time
+343	N4	親	おや	4.96	a parent
+344	N4	用意	ようい	4.96	preparation
+345	N4	科学	かがく	4.96	science
+346	N5	綺麗	きれい	4.95	pretty, clean, tidy
+347	N5	銀行	ぎんこう	4.95	bank
+348	N5	少ない	すくない	4.95	a little; a few
+349	N5	空	そら	4.95	sky
+350	N5	近い	ちかい	4.95	near, close by, short
+351	N5	長い	ながい	4.95	long, lengthy
+352	N5	番号	ばんごう	4.95	number, series of digits
+353	N4	予約	よやく	4.95	reservation
+354	N4	裏	うら	4.95	reverse side, back
+355	N4	島	しま	4.95	island
+356	N4	必ず	かならず	4.94	surely, certainly
+357	N4	運転手	うんてんしゅ	4.94	driver (by occupation)
+358	N4	もらう	もらう	4.94	to receive
+359	N4	皆	みな	4.94	everyone
+360	N4	いっぱい	一杯	4.94	full, to the utmost
+361	N5	四	し	4.93	four
+362	N5	どうぞ	どうぞ	4.93	please, kindly, by all means
+363	N5	肉	にく	4.93	meat
+364	N5	皆さん	みなさん	4.93	all of you, everyone
+365	N5	村	むら	4.93	village
+366	N4	周り	まわり	4.93	surroundings
+367	N4	卒業	そつぎょう	4.93	graduation
+368	N5	かかる	かかる	4.92	it takes (amount of time, money) (v.i.)
+369	N5	食べる	たべる	4.92	to eat
+370	N5	電車	でんしゃ	4.92	electric train
+371	N5	どちら	どちら	4.92	which (one) (way); where (polite)
+372	N4	素晴らしい	すばらしい	4.92	wonderful; terrific
+373	N4	火	ひ	4.92	fire
+374	N4	息子	むすこ	4.92	(humble) son
+375	N5	聞く	きく	4.91	to hear, to listen, to ask
+376	N5	ホテル	ホテル	4.91	hotel
+377	N5	四日	よっか	4.91	four days; fourth day of the month
+378	N4	または	または	4.91	or, otherwise
+379	N4	続ける	つづける	4.91	to continue, to keep up
+380	N4	途中	とちゅう	4.91	on the way, midway
+381	N5	入れる	いれる	4.90	to put in
+382	N5	有名	ゆうめい	4.90	famous
+383	N4	森	もり	4.90	forest
+384	N4	石	いし	4.90	stone
+385	N4	生産	せいさんする	4.90	production; to produce
+386	N4	国際	こくさい	4.90	international
+387	N4	仕方	しかた	4.90	way (of doing something)
+388	N5	雨	あめ	4.89	rain
+389	N5	外国	がいこく	4.89	foreign country; abroad
+390	N5	北	きた	4.89	north
+391	N5	半	はん	4.89	half (e.g., にじはん | half-past two)
+392	N5	左	ひだり	4.89	left hand side
+393	N4	研究室	けんきゅうしつ	4.89	the professor's office; laboratory
+394	N4	食事	しょくじする	4.89	meal
+395	N4	会議	かいぎ	4.89	business meeting; conference
+396	N5	赤	あか	4.88	red
+397	N5	外国人	がいこくじん	4.88	foreigner
+398	N5	箱	はこ	4.88	box
+399	N5	若い	わかい	4.88	young
+400	N4	意見	いけん	4.88	opinion, view, idea
+401	N4	客	きゃく	4.88	guest, customer
+402	N4	反対	はんたい	4.88	oppose, opposition, resistance
+403	N4	髪	かみ	4.88	hair
+404	N4	ソフト	ソフト	4.88	soft; soft hat; software
+405	N5	新聞	しんぶん	4.87	newspaper
+406	N5	パン	パン	4.87	bread
+407	N5	南	みなみ	4.87	South
+408	N5	読む	よむ	4.87	to read
+409	N4	夫	おっと	4.87	husband
+410	N4	都	と	4.87	metropolitan
+411	N5	妹	いもうと	4.86	younger sister (humble)
+412	N5	大きい	おおきい	4.86	big, large
+413	N5	カップ	カップ	4.86	cup
+414	N5	五	ご	4.86	five
+415	N5	テスト	テスト	4.86	test
+416	N5	耳	みみ	4.86	ear
+417	N4	壁	かべ	4.86	wall
+418	N4	席	せき	4.86	a seat
+419	N5	いい; よい	いい; よい	4.85	good
+420	N5	五日	いつか	4.85	five days; fifth day of the month
+421	N5	クラス	クラス	4.85	a class
+422	N4	法律	ほうりつ	4.85	law
+423	N4	凄い	すごい	4.85	terrific, great
+424	N5	いくつ	いくつ	4.84	how many, how old
+425	N5	飲む	のむ	4.84	to drink
+426	N5	旅行	りょこう	4.84	travel, trip
+427	N4	機会	きかい	4.84	chance, opportunity
+428	N4	小説	しょうせつ	4.84	novel
+429	N4	事務所	じむしょ	4.84	office
+430	N4	美しい	うつくしい	4.84	beautiful, lovely
+431	N4	趣味	しゅみ	4.84	hobby; pastime
+432	N5	秋	あき	4.83	fall (season)
+433	N5	コーヒー	コーヒー	4.83	coffee
+434	N5	トイレ	トイレ	4.83	bathroom; toilet
+435	N5	早い	はやい	4.83	early
+436	N4	失礼	しつれい	4.83	discourtesy, impoliteness; Excuse me
+437	N4	地震	じしん	4.83	earthquake
+438	N4	社長	しゃちょう	4.83	president of a company
+439	N4	おかしい	おかしい	4.83	strange; odd; funny
+440	N4	プレゼント	プレゼント	4.83	present, gift
+441	N4	代わり	かわり	4.83	substitute, replacement
+442	N5	紙	かみ	4.82	paper
+443	N5	生徒	せいと	4.82	student; pupil
+444	N5	練習	れんしゅう (する)	4.82	(to) practice
+445	N4	だめ	だめ	4.82	useless, no good, hopeless
+446	N4	受ける	うける	4.82	to take (an examination, interview, etc.); to receive
+447	N4	例えば	たとえば	4.82	for example, e.g.
+448	N4	正しい	ただしい	4.82	correct
+449	N4	おかげ	お陰	4.82	thanks or owing to
+450	N5	弟	おとうと	4.81	younger brother
+451	N5	電気	でんき	4.81	electricity, (electric) light
+452	N5	ゆっくりと	ゆっくりと	4.81	slowly, at ease
+453	N5	横	よこ	4.81	beside; side; width
+454	N4	会話	かいわ	4.81	conversation
+455	N4	あげる	あげる	4.81	to give
+456	N4	会場	かいじょう	4.81	venue, meeting place
+457	N5	いくら	いくら	4.80	how much, how many
+458	N5	小さい	ちいさい	4.80	small, little
+459	N5	小さな	ちいさな	4.80	small, little
+460	N4	ビル	ビル	4.80	(abbr.) building
+461	N4	変わる	かわる	4.80	to change (v.i.), to be transformed, to vary
+462	N4	遊び	あそび	4.80	play
+463	N4	帰り	かえり	4.80	return, coming back
+464	N4	市民	しみん	4.80	citizen
+465	N4	首	くび	4.80	neck
+466	N5	兄	あに	4.79	(my) older brother (humble)
+467	N5	八	はち	4.79	eight
+468	N5	冬	ふゆ	4.79	winter
+469	N5	安い	やすい	4.79	inexpensive; cheap (things)
+470	N5	青	あお	4.78	blue
+471	N5	雑誌	ざっし	4.78	magazine, journal
+472	N5	西	にし	4.78	west
+473	N5	半分	はんぶん	4.78	half
+474	N5	八日	ようか	4.78	eight days; eighth day of the month
+475	N4	表	おもて	4.78	surface; front; outside
+476	N4	試験	しけん	4.78	an exam
+477	N4	そろそろ	そろそろ	4.78	gradually, soon
+478	N4	なるほど	なるほど	4.78	I see; I now understand
+479	N4	相談	そうだんする	4.78	consultation
+480	N5	公園	こうえん	4.77	a park
+481	N5	沢山	たくさん	4.77	many, much
+482	N5	東	ひがし	4.77	east
+483	N4	始める	はじめる	4.77	to start, to begin
+484	N5	後ろ	うしろ	4.76	back, behind, rear
+485	N5	家庭	かてい	4.76	home; family
+486	N5	古い	ふるい	4.76	old (in reference to objects, not people), aged, ancient
+487	N5	雪	ゆき	4.76	snow
+488	N4	ガス	ガス	4.76	gas
+489	N4	どんどん	どんどん	4.76	quickly and steadily; at a rapid pace
+490	N4	続く	つづく	4.76	to be continued
+491	N4	指	ゆび	4.76	finger
+492	N5	建物	たてもの	4.75	building
+493	N5	ラジオ	ラジオ	4.75	radio
+494	N4	さっき	さっき	4.75	a little while ago
+495	N4	字	じ	4.75	letter; character
+496	N4	急	きゅう	4.75	urgent, sudden; steep
+497	N5	痛い	いたい	4.74	hurt; painful; sore
+498	N5	低い	ひくい	4.74	short, low
+499	N5	病気	びょうき	4.74	illness; sickness
+500	N4	交通	こうつう	4.74	traffic, transportation
+501	N4	しばらく	しばらく	4.74	little while
+502	N5	美味しい	おいしい	4.73	delicious, tasty
+503	N5	どうして	どうして	4.73	why, for what reason
+504	N5	取る	とる	4.73	to take (a class); to get (a grade)
+505	N5	休み	やすみ	4.73	holiday; day off; absence
+506	N5	呼ぶ	よぶ	4.73	to call (one's name); to invite
+507	N4	葉	は	4.73	leaf
+508	N4	やっと	やっと	4.73	at last, finally
+509	N4	血	ち	4.73	blood
+510	N4	値段	ねだん	4.73	price
+511	N4	工場	こうじょう	4.73	factory
+512	N5	姉	あね	4.72	(my) older sister (humble)
+513	N5	午後	ごご	4.72	afternoon, P.M.
+514	N5	シャツ	シャツ	4.72	shirt
+515	N5	知る	しる	4.72	to know, to understand
+516	N5	ゼロ	ゼロ	4.72	zero
+517	N5	つける	つける	4.72	to turn on (e.g., a light); to take
+518	N5	ベッド	ベッド	4.72	bed
+519	N5	兄弟	きょうだい	4.71	siblings (humble), brothers and sisters
+520	N5	魚	さかな	4.71	fish
+521	N4	案内	あんないする	4.71	information, guidance
+522	N4	空気	くうき	4.71	air, atmosphere
+523	N4	ひどい	ひどい	4.71	terrible, awful, unfair, cruel
+524	N4	是非	ぜひ	4.71	certainly, by all means; without fail
+525	N4	腕	うで	4.71	arm (in reference to body)
+526	N5	授業	じゅぎょう	4.70	a class (of school)
+527	N5	隣	となり	4.70	next to, next door to
+528	N5	鳥	とり	4.70	chicken (lit., bird)
+529	N5	始まる	はじまる	4.70	(something) begins
+530	N4	会議室	かいぎしつ	4.70	conference room
+531	N4	毛	け	4.70	hair, fur
+532	N4	将来	しょうらい	4.70	(in the) future; prospects
+533	N5	便利	べんり	4.69	convenient, handy
+534	N4	それで	それで	4.69	and (conj.), thereupon, because of that
+535	N5	居る	いる	4.68	(humble) to be (animate), to exist
+536	N5	お風呂	おふろ	4.68	a bath
+537	N5	自動車	じどうしゃ	4.68	automobile
+538	N5	ボタン	ボタン	4.68	button
+539	N5	緑	みどり	4.68	green
+540	N4	熱	ねつ	4.68	fever, temperature
+541	N4	探す	さがす	4.68	to search, to seek, to look for
+542	N4	あんな	あんな	4.68	such, like that
+543	N5	書く	かく	4.67	to write
+544	N5	自転車	じてんしゃ	4.67	bicycle
+545	N5	窓	まど	4.67	window
+546	N4	約束	やくそく	4.67	arrangement, appointment, promise
+547	N4	草	くさ	4.67	grass
+548	N5	かける	かける	4.66	to dial/call (e.g., phone); to sit down
+549	N5	辛い	からい	4.66	hot and spicy; salty
+550	N5	七	しち	4.66	seven
+551	N5	掃除	そうじ (する)	4.66	cleaning, sweeping
+552	N5	そっち	そっち	4.66	over there
+553	N5	六	ろく	4.66	six
+554	N4	やはり; やっぱり	やはり; やっぱり	4.66	as I thought, absolutely
+555	N4	以内	いない	4.66	within, less (no more) than
+556	N4	はっきり	はっきり	4.66	clearly, distinctly
+557	N4	変える	かえる	4.66	to change, to alter, to vary
+558	N4	合う	あう	4.66	to fit, to match
+559	N4	久しぶり	ひさしぶり	4.66	it has been a long time; for the first time in a long time
+560	N4	新聞社	しんぶんしゃ	4.66	newspaper company
+561	N5	映画館	えいがかん	4.65	movie theater, cinema
+562	N5	七日	なのか	4.65	seven days; seventh day (of the month)
+563	N5	六日	むいか	4.65	six days; sixth day of month
+564	N4	小学校	しょうがっこう	4.65	elementary school
+565	N4	パソコン	パソコン	4.65	(personal) computer
+566	N4	産業	さんぎょう	4.65	industry
+567	N4	近所	きんじょ	4.65	neighborhood
+568	N5	靴	くつ	4.64	shoes, footwear
+569	N5	寝る	ねる	4.64	to sleep; to go to sleep; to go to bed
+570	N4	お祭り	おまつり	4.64	festival
+571	N4	先輩	せんぱい	4.64	senior members of a group
+572	N5	帰る	かえる	4.63	to go back, to go home, to return
+573	N5	どうも	どうも	4.63	Thank you; somehow; no matter how hard one may try
+574	N4	過ぎる	すぎる	4.63	to exceed, to go beyond
+575	N4	人口	じんこう	4.63	population
+576	N4	うまい	うまい	4.63	delicious; skillful; fortunate
+577	N5	お腹	おなか	4.62	stomach
+578	N5	角	かど	4.62	corner (e.g., desk, pavement)
+579	N5	パーティー	パーティー	4.62	a party
+580	N4	生きる	いきる	4.62	to live
+581	N4	深い	ふかい	4.62	deep, profound
+582	N4	邪魔	じゃま	4.62	hindrance, intrusion
+583	N4	びっくりする	びっくりする	4.62	to be surprised
+584	N4	優しい	やさしい	4.62	kind (person), gentle (person), easy (problem)
+585	N5	そば	そば	4.61	near, close, beside; Japanese traditional buckwheat noodle
+586	N5	卵	たまご	4.61	egg
+587	N5	話す	はなす	4.61	to speak
+588	N5	弱い	よわい	4.61	weak
+589	N4	厳しい	きびしい	4.61	hard; rigorous; strict
+590	N4	残る	のこる	4.61	to remain (v.i.), to be left
+591	N4	両方	りょうほう	4.61	both sides, both parties
+592	N4	翻訳	ほんやく	4.61	translation
+593	N5	カレー	カレー	4.60	curry (abbr. for curry and rice)
+594	N5	午前	ごぜん	4.60	morning, A.M.
+595	N5	では	では	4.60	then, well, so
+596	N5	働く	はたらく	4.60	to work
+597	N5	鼻	はな	4.60	nose
+598	N5	二つ	ふたつ	4.60	two things
+599	N5	毎年	まいねん; まいとし	4.60	every year, yearly, annually
+600	N4	選ぶ	えらぶ	4.60	to choose; to select
+601	N4	アジア	アジア	4.60	Asia
+602	N4	程	ほど	4.60	degree, extent
+603	N5	野菜	やさい	4.59	vegetable
+604	N4	悲しい	かなしい	4.59	sad, sorrowful
+605	N5	お母さん	おかあさん	4.58	mother (formal)
+606	N5	塩	しお	4.58	salt
+607	N5	上手	じょうず	4.58	be good at, skillful
+608	N5	ドア	ドア	4.58	door (Western style)
+609	N5	歯	は	4.58	tooth
+610	N5	橋	はし	4.58	bridge
+611	N4	台風	たいふう	4.58	typhoon
+612	N4	教会	きょうかい	4.58	church
+613	N4	スーツ	スーツ	4.58	suit
+614	N4	動く	うごく	4.58	to move
+615	N4	ケーキ	ケーキ	4.58	cake
+616	N5	足; 脚	あし	4.57	foot; leg
+617	N5	甘い	あまい	4.57	generous, sweet
+618	N5	鍵	かぎ	4.57	a lock; a key
+619	N5	去年	きょねん	4.57	last year
+620	N4	今夜	こんや	4.57	this evening, tonight
+621	N4	空港	くうこう	4.57	airport
+622	N4	都合	つごう	4.57	circumstances, convenience
+623	N4	うれしい	嬉しい	4.57	to be happy; to be glad
+624	N5	会う	あう	4.56	to meet, to see
+625	N4	赤ちゃん	あかちゃん	4.56	baby, infant
+626	N4	適当	てきとう	4.56	fitness, suitability
+627	N4	匂い	におい	4.56	odor, smell
+628	N4	鏡	かがみ	4.56	mirror
+629	N4	虫	むし	4.56	insect
+630	N5	九	きゅう	4.55	nine
+631	N5	九	く	4.55	nine
+632	N5	困る	こまる	4.55	to be bothered, to have difficulty
+633	N4	決して	けっして	4.55	never
+634	N4	真面目	まじめ	4.55	diligent, serious
+635	N5	九日	ここのか	4.54	nine days; ninth day of the month
+636	N5	コピーする	コピーする	4.54	to copy
+637	N5	寒い	さむい	4.54	cold (in reference to weather)
+638	N5	白い	しろい	4.54	white
+639	N5	頼む	たのむ	4.54	to request, to ask (a favor)
+640	N5	天気	てんき	4.54	weather
+641	N5	暇	ひま	4.54	free time, leisure
+642	N5	向こう	むこう	4.54	beyond, over there
+643	N4	決める	きめる	4.54	to decide (v.t.)
+644	N4	高校生	こうこうせい	4.54	high school student
+645	N5	赤い	あかい	4.53	red
+646	N5	起きる	おきる	4.53	to get up (e.g., from sleeping); to happen
+647	N5	教室	きょうしつ	4.53	classroom
+648	N5	今週	こんしゅう	4.53	this week
+649	N5	食べ物	たべもの	4.53	food
+650	N5	初め; 始め	はじめ	4.53	beginning, start
+651	N5	ポスト	ポスト	4.53	mailbox; post, position
+652	N5	両親	りょうしん	4.53	parents (lit., both parents)
+653	N4	複雑	ふくざつ	4.53	complexity, complication
+654	N4	建て	～だて	4.53	~ storied, separate housing
+655	N4	招待	しょうたいする	4.53	invitation
+656	N5	忙しい	いそがしい	4.52	busy (people, days)
+657	N5	売る	うる	4.52	to sell (v.t.)
+658	N5	遅い	おそい	4.52	slow; (to be) late
+659	N5	買い物	かいもの	4.52	shopping
+660	N5	時計	とけい	4.52	a watch; a clock
+661	N5	荷物	にもつ	4.52	luggage; baggage
+662	N4	動物園	どうぶつえん	4.52	zoo
+663	N4	増える	ふえる	4.52	to increase, to multiply
+664	N4	進む	すすむ	4.52	to advance, to proceed
+665	N4	向かう	むかう	4.52	to face, to go towards
+666	N5	手紙	てがみ	4.51	letter
+667	N5	昼	ひる	4.51	noon, daytime
+668	N5	文章	ぶんしょう	4.51	sentence, text
+669	N5	辺	へん	4.51	area, vicinity
+670	N4	パパ	パパ	4.51	papa, daddy
+671	N4	送る	おくる	4.51	to send, to dispatch
+672	N4	神社	じんじゃ	4.51	Shinto shrine
+673	N5	財布	さいふ	4.50	wallet
+674	N4	人形	にんぎょう	4.50	doll, figure
+675	N4	坂	さか	4.50	slope, hill
+676	N4	背中	せなか	4.50	back (of body)
+677	N5	置く	おく	4.49	to put; to lay; to place
+678	N5	男の子	おとこのこ	4.49	boy
+679	N5	地図	ちず	4.49	a map
+680	N5	乗る	のる	4.49	to get on, to ride in, to board
+681	N5	プール	プール	4.49	swimming pool
+682	N4	規則	きそく	4.49	rule, regulation
+683	N4	季節	きせつ	4.49	season (in reference to weather)
+684	N4	おる	おる	4.49	-- extra-modest expression for いる --
+685	N5	お茶	おちゃ	4.48	(green) tea
+686	N5	さ来年	さらいねん	4.48	year after next
+687	N5	来年	らいねん	4.48	next year
+688	N4	笑う	わらう	4.48	to laugh, to smile
+689	N4	戻る	もどる	4.48	to return (v.i.); to come back
+690	N4	上がる	あがる	4.48	to rise, to go up
+691	N5	ギター	ギター	4.47	guitar
+692	N5	さあ	さあ	4.47	come now, well
+693	N5	静か	しずか	4.47	quiet, calm
+694	N5	短い	みじかい	4.47	short (length)
+695	N5	メートル	メートル	4.47	meter
+696	N4	伝える	つたえる	4.47	to convey (a message); to tell, to report
+697	N4	ピアノ	ピアノ	4.47	piano
+698	N5	上げる	あげる	4.46	to raise, to lift
+699	N5	医者	いしゃ	4.46	doctor; physician
+700	N5	走る	はしる	4.46	to run
+701	N4	恥ずかしい	はずかしい	4.46	ashamed, embarrassed
+702	N4	具合	ぐあい	4.46	condition, state, health
+703	N4	日記	にっき	4.46	diary, journal
+704	N5	お姉さん	おねえさん	4.45	older sister (formal)
+705	N5	時々	ときどき	4.45	sometimes
+706	N5	ノート	ノート	4.45	notebook
+707	N5	下手	へた	4.45	unskillful, poor
+708	N5	ペット	ペット	4.45	pet
+709	N5	ポケット	ポケット	4.45	pocket
+710	N5	見せる	みせる	4.45	to show, to display
+711	N4	駐車場	ちゅうしゃじょう	4.45	parking lot
+712	N4	大分	だいぶ	4.45	fairly well, to a large extent, considerably, pretty much
+713	N5	あそこ	あそこ	4.44	there, over there, that place
+714	N5	危ない	あぶない	4.44	dangerous, critical
+715	N5	重い	おもい	4.44	heavy; serious
+716	N5	黒い	くろい	4.44	black; dark
+717	N5	住む	すむ	4.44	to reside, to live in
+718	N5	図書館	としょかん	4.44	library
+719	N4	受付	うけつけ	4.44	reception(ist) desk
+720	N4	入学	にゅうがくする	4.44	entry to school or university
+721	N4	出発	しゅっぱつする	4.44	departure
+722	N5	レストラン	レストラン	4.43	restaurant
+723	N4	ガラス	ガラス	4.43	glass, pane
+724	N4	住所	じゅうしょ	4.43	address; place of residence
+725	N4	思い出す	おもいだす	4.43	to recall, to remember
+726	N4	店員	てんいん	4.43	clerk; shop-employee
+727	N4	遠く	とおく	4.43	far away, distant
+728	N4	輸入	ゆにゅう	4.43	import
+729	N4	返事	へんじ	4.43	reply, answer
+730	N5	開く	あく	4.42	to open, to become open
+731	N5	熱い	あつい	4.42	hot (objects)
+732	N5	散歩	さんぽ (する)	4.42	walk, stroll
+733	N5	遠い	とおい	4.42	far (away), distant
+734	N5	飛行機	ひこうき	4.42	airplane
+735	N5	門	もん	4.42	gate
+736	N4	開く	ひらく	4.42	to open; to hold (an event)
+737	N4	道具	どうぐ	4.42	tool
+738	N4	数学	すうがく	4.42	mathematics
+739	N4	競争	きょうそう	4.42	competition, contest
+740	N5	立つ	たつ	4.41	to stand up
+741	N5	毎週	まいしゅう	4.41	every week
+742	N4	珍しい	めずらしい	4.41	unusual, rare
+743	N4	大体	だいたい	4.41	approximately; in most cases; in general; to begin with (same as もともと)
+744	N4	ひげ	ひげ	4.41	beard
+745	N4	コンサート	コンサート	4.41	concert
+746	N5	暑い	あつい	4.40	hot (in reference to weather), warm
+747	N5	歩く	あるく	4.40	to walk
+748	N5	うるさい	うるさい	4.40	noisy; annoying
+749	N5	漢字	かんじ	4.40	kanji; Chinese character
+750	N5	洗濯	せんたく	4.40	washing, laundry
+751	N5	テーブル	テーブル	4.40	table
+752	N5	晩	ばん	4.40	evening
+753	N5	待つ	まつ	4.40	to wait
+754	N4	田舎	いなか	4.40	rural, countryside
+755	N4	もうすぐ	もうすぐ	4.40	very soon; in a few moments; days
+756	N5	池	いけ	4.39	pond
+757	N5	お弁当	おべんとう	4.39	a boxed lunch
+758	N5	タクシー	タクシー	4.39	taxi
+759	N4	済む	すむ	4.39	to finish, to end
+760	N5	生まれる	うまれる	4.38	to be born
+761	N5	コート	コート	4.38	coat; court (e.g., tennis)
+762	N5	先週	せんしゅう	4.38	last week
+763	N4	港	みなと	4.38	harbor, port
+764	N5	お菓子	おかし	4.37	confections, sweets, snack
+765	N5	軽い	かるい	4.37	light, non-serious, minor
+766	N4	ベル	ベル	4.37	bell
+767	N4	部長	ぶちょう	4.37	department (division) manager
+768	N4	お金持ち	かねもち; おかねもち	4.37	rich person
+769	N4	テニス	テニス	4.37	tennis
+770	N5	椅子	いす	4.36	chair
+771	N5	階段	かいだん	4.36	stairs
+772	N5	汚い	きたない	4.36	dirty, unclean, filthy
+773	N5	切る	きる	4.36	to cut; to hang up (a phone)
+774	N5	背	せい	4.36	(one's) height, stature
+775	N5	広い	ひろい	4.36	spacious; wide; broad
+776	N5	ペン	ペン	4.36	pen
+777	N5	マッチ	マッチ	4.36	match
+778	N4	勝つ	かつ	4.36	to win
+779	N5	有る	ある	4.35	to be, to have
+780	N5	いかが	いかが	4.35	how, in what way
+781	N5	お父さん	おとうさん	4.35	father (formal)
+782	N5	今月	こんげつ	4.35	this month
+783	N5	テープ	テープ	4.35	tape
+784	N5	日曜日	にちようび	4.35	Sunday
+785	N5	庭	にわ	4.35	garden
+786	N5	引く	ひく	4.35	to pull, to draw; subtract
+787	N5	来週	らいしゅう	4.35	next week
+788	N4	起こす	おこす	4.35	to wake (someone) up
+789	N4	驚く	おどろく	4.35	to be surprised, to be astonished
+790	N4	ご主人	ごしゅじん	4.35	(your, her) husband
+791	N4	それほど	それほど	4.35	to that degree; extent
+792	N5	青い	あおい	4.34	blue
+793	N5	歌う	うたう	4.34	to sing
+794	N4	大学生	だいがくせい	4.34	college student, university student
+795	N4	通る	とおる	4.34	to pass (by), to go through
+796	N4	逃げる	にげる	4.34	to escape, to run away
+797	N4	丁寧	ていねい	4.34	polite, courteous, careful
+798	N4	雲	くも	4.34	cloud
+799	N4	寂しい	さびしい	4.34	lonely, lonesome
+800	N4	下着	したぎ	4.34	underwear
+801	N4	見つける	みつける	4.34	to discover, to find (v.t.)
+802	N5	奥さん	おくさん	4.33	(someone else's) wife (hon.)
+803	N5	消す	けす	4.33	to erase, to delete, to turn off power
+804	N5	シャワー	シャワー	4.33	shower
+805	N5	土曜日	どようび	4.33	Saturday
+806	N5	毎月	まいげつ; まいつき	4.33	every month, monthly
+807	N5	夕方	ゆうがた	4.33	late afternoon (typically just before dinner time), evening
+808	N5	あっち	あっち	4.32	over there
+809	N5	アパート	アパート	4.32	apartment (abbr.)
+810	N5	お兄さん	おにいさん	4.32	(someone else's) older brother (formal)
+811	N5	風邪	かぜ	4.32	cold, flu
+812	N4	アフリカ	アフリカ	4.32	Africa
+813	N4	布団	ふとん	4.32	futon
+814	N4	お祝い	おいわい	4.32	congratulation, celebration
+815	N4	入院	にゅういんする	4.32	hospitalization
+816	N4	集まる	あつまる	4.32	to gather (v.i.), to collect
+817	N5	遊ぶ	あそぶ	4.31	to play; to spend time pleasantly; to hang out
+818	N5	薄い	うすい	4.31	thin, weak
+819	N5	教える	おしえる	4.31	to teach, to inform, to instruct
+820	N5	消える	きえる	4.31	to vanish, to disappear
+821	N5	帽子	ぼうし	4.31	hat; cap
+822	N4	医学	いがく	4.31	medical science
+823	N4	林	はやし	4.31	woods, forest
+824	N4	払う	はらう	4.31	to pay
+825	N4	たまに	たまに	4.31	occasionally
+826	N5	スカート	スカート	4.30	skirt
+827	N4	故障	こしょうする	4.30	breakdown
+828	N4	オーバー	オーバー	4.30	overcoat; over, exceeding, exaggeration
+829	N4	喉	のど	4.30	throat
+830	N4	割合	わりあい	4.30	rate, ratio, percentage
+831	N4	湯	ゆ	4.30	hot water
+832	N5	今朝	けさ	4.29	this morning
+833	N5	たて	たて	4.29	length, height
+834	N5	まずい	まずい	4.29	terrible (in reference to food), unappetizing, unpleasant (taste)
+835	N5	忘れる	わすれる	4.29	to forget
+836	N4	すっかり	すっかり	4.29	all, completely
+837	N4	湖	みずうみ	4.29	lake
+838	N5	返す	かえす	4.28	to return something
+839	N5	机	つくえ	4.28	desk
+840	N4	出席	しゅっせきする	4.28	attendance
+841	N4	寺	てら	4.28	Buddhist temple
+842	N5	金曜日	きんようび	4.27	Friday
+843	N5	狭い	せまい	4.27	narrow; not spacious
+844	N5	飛ぶ	とぶ	4.27	to fly, to hop
+845	N4	うそ	嘘	4.27	lie
+846	N4	よろしい	よろしい	4.27	(hon.) good, OK, all right
+847	N4	アルコール	アルコール	4.27	alcohol
+848	N4	止める	やめる	4.26	to end, to stop
+849	N4	止める	とめる	4.26	to stop (something)
+850	N4	踊り	おどり	4.26	dance
+851	N4	おもちゃ	おもちゃ	4.26	a toy
+852	N4	習慣	しゅうかん	4.26	custom (in reference to culture)
+853	N5	お皿	おさら	4.25	plate, dish
+854	N5	地下鉄	ちかてつ	4.25	underground train, subway
+855	N4	パート (タイム)	パート (タイム)	4.25	part time (esp. female part time employees)
+856	N4	細かい	こまかい	4.25	small; fine, minute
+857	N4	指輪	ゆびわ	4.25	(finger) ring
+858	N4	糸	いと	4.25	thread
+859	N5	明るい	あかるい	4.24	bright (in reference to personality or weather); cheerful
+860	N5	黄色	きいろ	4.24	yellow
+861	N5	暗い	くらい	4.24	dark, gloomy
+862	N5	月曜日	げつようび	4.24	Monday
+863	N5	冷たい	つめたい	4.24	cold (things, people)
+864	N5	夏休み	なつやすみ	4.24	summer vacation
+865	N5	晴れ	はれ	4.24	clear (sunny) weather
+866	N5	フィルム	フィルム	4.24	film (roll of)
+867	N4	聞こえる	きこえる	4.24	to be heard, to be audible
+868	N4	アルバイト	アルバイト	4.24	part-time job
+869	N4	調べる	しらべる	4.24	to check; to look up; to inquire; to search
+870	N4	捨てる	すてる	4.24	throw away (trash), dump, discard
+871	N4	この間	このあいだ	4.24	the other day, recently
+872	N4	工業	こうぎょう	4.24	(manufacturing) industry
+873	N5	答える	こたえる	4.23	to answer, to reply
+874	N5	砂糖	さとう	4.23	sugar
+875	N5	それでは	それでは	4.23	in that situation, well then...
+876	N5	戸	と	4.23	door (Japanese style)
+877	N4	中学校	ちゅうがっこう	4.23	junior high school pupil
+878	N4	美術館	びじゅつかん	4.23	art gallery, art museum
+879	N4	おいでになる	おいでになる	4.23	(hon.) to be
+880	N4	集める	あつめる	4.23	to collect, to gather (v.t.), to assemble
+881	N5	着る	きる	4.22	to put on (clothes above your waist); to wear
+882	N5	醤油	しょうゆ	4.22	soy sauce
+883	N5	そちら	そちら	4.22	over there
+884	N5	それから	それから	4.22	and then, after that
+885	N4	海岸	かいがん	4.22	coast, seashore
+886	N4	負ける	まける	4.22	to lose (a game) (v.i.), to be defeated
+887	N4	見つかる	みつかる	4.22	to be found (v.i.), to be discovered
+888	N4	輸出	ゆしゅつする	4.22	export
+889	N5	警官	けいかん	4.21	police officer
+890	N5	冷蔵庫	れいぞうこ	4.21	refrigerator
+891	N4	テキスト	テキスト	4.21	text; text book
+892	N4	喜ぶ	よろこぶ	4.21	to rejoice, to be delighted, to be glad
+893	N4	昼間	ひるま	4.21	daytime, during the day
+894	N4	文学	ぶんがく	4.21	literature
+895	N5	大勢	おおぜい	4.20	great number of people
+896	N5	飲み物	のみもの	4.20	drink, beverage
+897	N5	レコード	レコード	4.20	record
+898	N4	水道	すいどう	4.20	water service, water line
+899	N5	郵便局	ゆうびんきょく	4.19	post office
+900	N4	いただく	頂く	4.19	-- extra-modest expression for たべる and のむ; humble expression for もらう --
+901	N4	サラダ	サラダ	4.19	salad
+902	N4	校長	こうちょう	4.19	principal, headmaster
+903	N4	遠慮	えんりょする	4.19	restraint, reserve, hesitate
+904	N5	撮る	とる	4.18	to take (a photo), to make (a film)
+905	N5	眼鏡	めがね	4.18	eye glasses
+906	N4	お宅	おたく	4.18	(someone else's) house; home -- polite word for 家 (いえ) --
+907	N4	比べる	くらべる	4.18	to compare
+908	N4	発音	はつおん	4.18	pronunciation
+909	N4	なるべく	なるべく	4.18	if possible, as much as possible
+910	N4	通う	かよう	4.18	to go back and forth; to commute
+911	N5	いいえ	いいえ	4.17	no, not at all
+912	N5	押す	おす	4.17	to push, to press, to stamp (e.g., a passport)
+913	N5	傘	かさ	4.17	umbrella, parasol
+914	N5	出口	でぐち	4.17	an exit
+915	N5	並ぶ	ならぶ	4.17	to line up, to stand in a line (v.i.)
+916	N4	泣く	なく	4.17	to cry
+917	N4	お土産	おみやげ	4.17	souvenir
+918	N4	砂	すな	4.17	sand
+919	N5	牛乳	ぎゅうにゅう	4.16	milk
+920	N5	速い	はやい	4.16	fast, quick
+921	N4	一生懸命	いっしょうけんめい	4.16	very hard (as in "to work hard"), with utmost effort
+922	N4	迎える	むかえる	4.16	to welcome; to meet; to greet
+923	N4	頑張る	がんばる	4.16	to try one's best, to try hard, to persist
+924	N4	お礼	おれい	4.16	expression of gratitude; thanking; gift of appreciation; bow
+925	N4	随分	ずいぶん	4.16	extremely
+926	N4	けれど; けれども	けれど; けれども	4.16	but, although
+927	N4	看護婦	かんごふ	4.16	(female) nurse
+928	N5	玄関	げんかん	4.15	entrance (to a house or a building)
+929	N4	怒る	おこる	4.15	to get angry; to scold angrily
+930	N5	エレベーター	エレベーター	4.14	elevator
+931	N5	ズボン	ズボン	4.14	trousers
+932	N4	公務員	こうむいん	4.14	government worker, public servant
+933	N4	貿易	ぼうえき	4.14	trade
+934	N4	打つ	うつ	4.14	to hit, to strike
+935	N5	食堂	しょくどう	4.13	cafeteria, dining hall
+936	N5	丁度	ちょうど	4.13	just, right, exactly
+937	N5	ナイフ	ナイフ	4.13	knife
+938	N5	バター	バター	4.13	butter
+939	N5	零	れい	4.13	zero, nought
+940	N4	西洋	せいよう	4.13	the West, Western countries
+941	N4	食料品	しょくりょうひん	4.13	foodstuff, groceries
+942	N4	育てる	そだてる	4.13	to raise (v.t.); to bring up
+943	N4	祖父	そふ	4.13	grandfather
+944	N4	棚	たな	4.13	shelves, rack
+945	N4	できるだけ	できるだけ	4.12	if at all possible, as much as possible
+946	N4	枝	えだ	4.12	branch, twig
+947	N4	講義	こうぎ	4.12	a lecture
+948	N4	熱心	ねっしん	4.11	enthusiasm
+949	N4	世話	せわする	4.11	looking after; to look after
+950	N4	ガソリン	ガソリン	4.10	gasoline, petrol
+951	N4	立てる	たてる	4.10	to stand (something) up, to erect (something)
+952	N4	レジ	レジ	4.10	register
+953	N5	開ける	あける	4.09	to open (v.t.)
+954	N5	覚える	おぼえる	4.09	to learn, to commit to memory, to remember, to memorize
+955	N4	景色	けしき	4.09	scenery, landscape
+956	N4	踊る	おどる	4.09	to dance
+957	N5	余り	あまり	4.08	not very; surplus
+958	N5	カレンダー	カレンダー	4.08	calendar
+959	N5	先月	せんげつ	4.08	last month
+960	N5	つまらない	つまらない	4.08	boring, dull; insignificant
+961	N5	三つ	みっつ	4.08	three things
+962	N5	洋服	ようふく	4.08	Western-style clothes
+963	N4	味噌	みそ	4.08	miso, bean paste
+964	N5	どなた	どなた	4.07	who
+965	N4	贈り物	おくりもの	4.07	a gift; a present
+966	N4	親切	しんせつ	4.07	kindness
+967	N4	祖母	そぼ	4.07	grandmother
+968	N4	特急	とっきゅう	4.07	limited express (train faster than an express)
+969	N4	運ぶ	はこぶ	4.07	to transport, to carry
+970	N4	直す	なおす	4.07	to correct (v.t.); to fix
+971	N5	暖かい	あたたかい	4.06	warm
+972	N5	紅茶	こうちゃ	4.06	black tea
+973	N5	大使館	たいしかん	4.06	embassy
+974	N4	大抵	たいてい	4.06	generally, usually
+975	N4	泥棒	どろぼう	4.06	thief; burglar
+976	N4	楽む	たのしむ	4.06	to enjoy
+977	N4	承知	しょうちする	4.06	consent, acceptance
+978	N4	高校; 高等学校	こうこう; こうとうがっこう	4.06	high school; senior high school
+979	N5	渡す	わたす	4.05	to hand (something) over (v.t.); to get across
+980	N5	渡る	わたる	4.05	to cross over, to go across
+981	N4	注射	ちゅうしゃ	4.05	injection
+982	N5	火曜日	かようび	4.04	Tuesday
+983	N5	水曜日	すいようび	4.04	Wednesday
+984	N4	決まる	きまる	4.04	to be set; fixed (v.i.)
+985	N4	スクリーン	スクリーン	4.04	screen
+986	N5	止まる	とまる	4.03	to come to a halt
+987	N4	ステーキ	ステーキ	4.03	steak
+988	N4	役に立つ	やくにたつ	4.03	to be helpful, to be useful
+989	N5	入口	いりぐち	4.02	entrance
+990	N5	宿題	しゅくだい	4.02	homework
+991	N4	とうとう	とうとう	4.02	finally, at last
+992	N4	治る	なおる	4.02	to get better; to recover from illness (v.i.)
+993	N4	正月	しょうがつ	4.01	New Year, New Year's Day
+994	N5	細い	ほそい	4.00	thin, slender, fine
+995	N5	休む	やすむ	4.00	to rest, to have a break, to get time off
+996	N5	昨夜	ゆうべ	4.00	last night
+997	N4	それに	それに	4.00	moreover; besides
+998	N4	投げる	なげる	4.00	to pitch, to cast away
+999	N4	アナウンサー	アナウンサー	4.00	announcer
+1000	N4	引き出し	ひきだし	4.00	drawer
+1001	N4	天気予報	てんきよほう	4.00	weather forecast
+1002	N5	着く	つく	3.99	to arrive at, to reach
+1003	N4	光る	ひかる	3.99	to shine, to glitter
+1004	N4	旅館	りょかん	3.99	a Japanese inn
+1005	N5	辞書	じしょ	3.98	dictionary
+1006	N5	降る	ふる	3.98	to precipitate, to fall (e.g., rain, snow, etc.)
+1007	N4	壊す	こわす	3.98	to break, to break down
+1008	N4	用事	ようじ	3.98	business to take care of; tasks; errands
+1009	N5	靴下	くつした	3.97	socks
+1010	N5	交差点	こうさてん	3.97	intersection
+1011	N4	隅	すみ	3.97	corner
+1012	N4	不便	ふべん	3.97	inconvenience
+1013	N5	吸う	すう	3.96	to breathe in, to suck
+1014	N5	木曜日	もくようび	3.96	Thursday
+1015	N5	来月	らいげつ	3.96	next month
+1016	N4	祈る	いのる	3.96	to pray; to wish
+1017	N4	くださる	くださる	3.96	(hon.) to give, to confer
+1018	N4	水泳	すいえい	3.96	swimming
+1019	N5	出かける	でかける	3.95	to go out; to depart
+1020	N4	すると	すると	3.95	and, then
+1021	N4	触る	さわる	3.95	to touch, to feel
+1022	N4	火事	かじ	3.95	fire
+1023	N5	洗う	あらう	3.94	to wash
+1024	N4	焼く	やく	3.94	to bake, to grill
+1025	N4	屋上	おくじょう	3.94	rooftop
+1026	N4	柔道	じゅうどう	3.94	judo
+1027	N4	塗る	ぬる	3.94	to paint, to plaster
+1028	N4	スーパー (マーケット)	スーパー (マーケット)	3.94	supermarket
+1029	N5	疲れる	つかれる	3.93	to get (become) tired; to become fatigued
+1030	N4	郊外	こうがい	3.93	suburb, outskirts
+1031	N4	眠る	ねむる	3.93	to sleep
+1032	N4	いらっしゃる	いらっしゃる	3.92	-- honorific expression for いく, くる, and いる --
+1033	N4	無くなる	なくなる	3.92	to disappear, to get lost
+1034	N4	歯医者	はいしゃ	3.92	dentist
+1035	N4	コンピュータ; コンピューター	コンピュータ; コンピューター	3.92	computer
+1036	N4	すり	すり	3.92	pickpocket
+1037	N5	毎朝	まいあさ	3.91	every morning
+1038	N4	おつり	おつり	3.91	change; balance of money returned to the purchaser
+1039	N4	間に合う	まにあう	3.91	to be in time for
+1040	N5	黄色い	きいろい	3.90	yellow
+1041	N5	座る	すわる	3.90	to sit
+1042	N5	茶色	ちゃいろ	3.90	brown
+1043	N5	貼る	はる	3.90	to post; to paste; to attach
+1044	N5	毎晩	まいばん	3.90	every night
+1045	N4	課長	かちょう	3.90	section manager
+1046	N4	手袋	てぶくろ	3.90	glove(s)
+1047	N4	慣れる	なれる	3.89	to grow accustomed to
+1048	N5	ネクタイ	ネクタイ	3.88	tie, necktie
+1049	N5	フォーク	フォーク	3.88	fork
+1050	N5	太い	ふとい	3.88	fat, thick
+1051	N4	ごみ	ごみ	3.88	trash, garbage
+1052	N4	盛ん	さかん	3.88	prosperous, active, thriving
+1053	N4	下げる	さげる	3.88	to lower (v.t.); to hang
+1054	N5	グラム	グラム	3.87	gram
+1055	N5	留学生	りゅうがくせい	3.87	international student
+1056	N4	文法	ぶんぽう	3.87	grammar
+1057	N4	遅れる	おくれる	3.87	to (be) become late
+1058	N5	借りる	かりる	3.86	to borrow, to owe
+1059	N5	喫茶店	きっさてん	3.86	café
+1060	N5	咲く	さく	3.86	to bloom
+1061	N5	まっすぐ	まっすぐ	3.86	straight (ahead), direct
+1062	N4	拝見	はいけんする	3.86	(humble) (polite) seeing, look at
+1063	N5	川; 河	かわ	3.85	river
+1064	N4	浅い	あさい	3.85	shallow, superficial
+1065	N4	着物	きもの	3.85	kimono; Japanese traditional dress
+1066	N5	果物	くだもの	3.84	fruit
+1067	N4	柔らかい	やわらかい	3.84	soft (in reference to texture), tender
+1068	N4	揺れる	ゆれる	3.84	to shake, to sway
+1069	N4	カーテン	カーテン	3.84	curtain
+1070	N5	コップ	コップ	3.83	a tumbler; a glass
+1071	N4	壊れる	こわれる	3.83	to be broken, to break
+1072	N4	畳	たたみ	3.83	tatami mat (Japanese straw mat)
+1073	N4	ハンバーグ	ハンバーグ	3.83	hamburger steak
+1074	N4	騒ぐ	さわぐ	3.83	to make noise, to clamor
+1075	N4	お見舞い	おみまい	3.83	calling on someone who is ill, visit
+1076	N4	アクセサリー	アクセサリー	3.83	accessory
+1077	N4	別れる	わかれる	3.83	to part from, to separate
+1078	N4	飾る	かざる	3.82	to decorate, to adorn
+1079	N4	冷房	れいぼう	3.82	cooling, air conditioning
+1080	N4	ジャム	ジャム	3.81	jam
+1081	N4	急行	きゅうこう	3.81	express train or bus
+1082	N5	箸	はし	3.80	chopsticks
+1083	N5	降りる	おりる	3.79	to get off
+1084	N5	曇り	くもり	3.79	cloudiness, cloudy weather
+1085	N5	台所	だいどころ	3.79	kitchen
+1086	N5	廊下	ろうか	3.79	corridor
+1087	N4	痩せる	やせる	3.79	to lose weight
+1088	N4	謝る	あやまる	3.79	to apologize
+1089	N4	眠い	ねむい	3.79	sleepy, drowsy
+1090	N4	花見	はなみ	3.79	cherry-blossom viewing
+1091	N4	サンドイッチ	サンドイッチ	3.78	sandwich
+1092	N4	舟	ふね	3.78	ship, boat
+1093	N5	あちら	あちら	3.77	this way (polite)
+1094	N5	飴	あめ	3.77	(hard) candy
+1095	N5	掛ける	かける	3.77	to put on (e.g., glasses); to hang (e.g., on a wall)
+1096	N5	涼しい	すずしい	3.77	cool, refreshing (in reference to weather)
+1097	N5	吹く	ふく	3.77	to blow (wind, etc.)
+1098	N4	辞典	じてん	3.77	encyclopedia, reference book
+1099	N4	倒れる	たおれる	3.77	to collapse, to break down
+1100	N5	登る	のぼる	3.76	to climb
+1101	N5	夕飯	ゆうはん	3.76	dinner, supper, evening meal
+1102	N4	支度	したくする	3.76	preparation
+1103	N4	回る、回す	まわる、まわす	3.76	to go around, to revolve
+1104	N5	切手	きって	3.75	postal (postage) stamps
+1105	N5	スプーン	スプーン	3.75	spoon
+1106	N5	たばこ	たばこ	3.75	tobacco, cigarettes
+1107	N4	お嬢さん	おじょうさん	3.75	(someone's) daughter (polite)
+1108	N4	乗り物	のりもの	3.75	vehicle
+1109	N5	今晩	こんばん	3.74	tonight, this evening
+1110	N4	地理	ちり	3.74	geography
+1111	N4	小鳥	ことり	3.74	small bird
+1112	N4	退院	たいいんする	3.74	leaving hospital
+1113	N4	移る	うつる	3.74	to move (from a house); to transfer (from a department); to shift
+1114	N5	牛肉	ぎゅうにく	3.73	beef
+1115	N5	封筒	ふうとう	3.73	envelope
+1116	N4	鳴る	なる	3.73	to sound, to ring (v.i.)
+1117	N5	かばん	かばん	3.72	bag, basket
+1118	N5	はく	はく	3.72	to put on (items below your waist)
+1119	N4	間違える	まちがえる	3.72	to make a mistake
+1120	N4	届ける	とどける	3.72	to deliver (v.t.)
+1121	N4	おっしゃる	おっしゃる	3.72	-- honorific expression for いう --
+1122	N5	浴びる	あびる	3.71	to bathe, to shower
+1123	N5	要る	いる	3.71	to need
+1124	N5	上着	うわぎ	3.71	coat, jacket
+1125	N5	鉛筆	えんぴつ	3.71	pencil
+1126	N5	切符	きっぷ	3.71	a ticket
+1127	N5	厚い	あつい	3.70	kind, warm(hearted), thick, deep
+1128	N5	デパート	デパート	3.70	(abbr.) department store
+1129	N5	豚肉	ぶたにく	3.70	pork
+1130	N4	赤ん坊	あかんぼう	3.70	baby
+1131	N4	展覧会	てんらんかい	3.70	exhibition
+1132	N5	弾く	ひく	3.69	to play (a string instrument or piano)
+1133	N4	建てる	たてる	3.69	to build
+1134	N4	暖房	だんぼう	3.69	heating
+1135	N5	石鹸	せっけん	3.68	soap
+1136	N4	ステレオ	ステレオ	3.68	stereo
+1137	N4	ごらんになる		3.68	-- honorific expression for みる --
+1138	N4	お子さん	おこさん	3.68	(someone else's) child (polite)
+1139	N4	込む	こむ	3.68	to be crowded
+1140	N4	売り場	うりば	3.67	place where things are sold
+1141	N5	段々	だんだん	3.66	gradually, by degrees
+1142	N5	鶏肉	とりにく	3.66	chicken meat
+1143	N4	あいさつする	挨拶	3.66	greet(ing)
+1144	N5	明後日	あさって	3.65	day after tomorrow
+1145	N5	作文	さくぶん	3.65	essay; composition
+1146	N5	セーター	セーター	3.65	sweater
+1147	N5	そうして; そして	そうして; そして	3.65	and, like that
+1148	N5	並べる	ならべる	3.65	to put (things) side by side; to line up
+1149	N5	脱ぐ	ぬぐ	3.65	to take off (clothes)
+1150	N4	噛む	かむ	3.65	to bite, to chew
+1151	N4	サンダル	サンダル	3.65	sandal
+1152	N4	留守	るす	3.65	absence; not at home
+1153	N4	ご存じ	ごぞんじ	3.65	knowing, acquaintance
+1154	N5	一昨日	おととい	3.64	the day before yesterday
+1155	N5	貸す	かす	3.64	to lend
+1156	N4	ぶどう	ぶどう	3.64	grapes
+1157	N5	丈夫	じょうぶ	3.63	strong, solid, durable
+1158	N4	拾う	ひろう	3.63	to pick up (something), to find
+1159	N4	踏む	ふむ	3.62	to step on, to tread on
+1160	N4	片付ける	かたづける	3.62	to (clean) tidy up (v.t.), to put away
+1161	N5	キロ; キロメートル	キロ; キロメートル	3.61	(abbr.) kilo (kilometer)
+1162	N4	答	こたえ	3.61	answer, response
+1163	N5	本棚	ほんだな	3.60	bookshelf
+1164	N5	七つ	ななつ	3.59	seven things
+1165	N4	スーツケース	スーツケース	3.59	suitcase
+1166	N5	四つ	よっつ	3.58	four things
+1167	N4	エスカレーター	エスカレーター	3.58	escalator
+1168	N4	けがする	けがする	3.58	injury (to animate object), hurt
+1169	N4	電灯	でんとう	3.58	electric light
+1170	N4	昼休み	ひるやすみ	3.58	lunch break, noon recess
+1171	N5	磨く	みがく	3.57	to brush (teeth); to polish
+1172	N4	知らせる	しらせる	3.57	to notify
+1173	N4	亡くなる	なくなる	3.57	to pass away
+1174	N4	太る	ふとる	3.56	to gain weight
+1175	N5	泳ぐ	およぐ	3.55	to swim
+1176	N5	ハンカチ	ハンカチ	3.55	handkerchief
+1177	N4	折れる	おれる	3.55	to break, to be folded, to give in; to turn (a corner)
+1178	N5	おじいさん	おじいさん	3.54	grandfather, male senior citizen
+1179	N4	泊まる	とまる	3.54	to stay (over night) (v.i.)
+1180	N4	忘れ物	わすれもの	3.54	lost article, something forgotten
+1181	N4	苦い	にがい	3.53	bitter
+1182	N4	復習	ふくしゅう	3.53	review (of lessons), revision
+1183	N4	見物	けんぶつ	3.53	sightseeing
+1184	N5	ボールペン	ボールペン	3.52	ball-point pen
+1185	N5	もしもし	もしもし	3.51	Hello? (used on the phone)
+1186	N4	盗む	ぬすむ	3.50	to steal; to rob
+1187	N4	尋ねる	たずねる	3.50	to inquire (same as 質問する)
+1188	N5	かぶる	かぶる	3.49	to wear, to put on (e.g., a hat on the head)
+1189	N4	ちっとも	ちっとも	3.49	not at all (neg. verb)
+1190	N4	寄る	よる	3.49	to stop by
+1191	N5	交番	こうばん	3.48	police box
+1192	N5	ストーブ	ストーブ	3.48	heater (lit: stove)
+1193	N4	捕まえる	つかまえる	3.48	to catch, to arrest
+1194	N4	絹	きぬ	3.47	silk
+1195	N4	飛行場	ひこうじょう	3.47	airport
+1196	N4	下る	さがる	3.47	to descend, to drop, to fall
+1197	N4	急ぐ	いそぐ	3.47	to hurry, to be in a hurry, to rush
+1198	N4	足りる	たりる	3.46	to be sufficient; to be enough
+1199	N4	手伝う	てつだう	3.46	to help
+1200	N4	折る	おる	3.45	to snap, to break; to bend
+1201	N4	ガソリンスタンド	ガソリンスタンド	3.45	gas station, service station
+1202	N5	鳴く	なく	3.44	to make sound (animal)
+1203	N4	褒める	ほめる	3.44	to praise; to say nice things
+1204	N5	お手洗い	おてあらい	3.43	toilet, restroom, bathroom (lit., a place to wash one's hands)
+1205	N5	おばあさん	おばあさん	3.43	grandmother, female senior-citizen
+1206	N4	オートバイ	オートバイ	3.43	motorcycle (lit: auto-bi(ke))
+1207	N5	八つ	やっつ	3.42	eight things
+1208	N4	引っ越す	ひっこす	3.42	to move to a new place of residence
+1209	N4	割れる	われる	3.42	to break
+1210	N5	茶碗	ちゃわん	3.41	rice bowl
+1211	N4	乾く	かわく	3.41	to get dry
+1212	N4	滑る	すべる	3.41	to slide, to slip
+1213	N4	ファックス	ファックス	3.41	fax
+1214	N5	晴れる	はれる	3.40	to be sunny
+1215	N4	ごちそう	ごちそう	3.40	feast, treating (someone)
+1216	N5	一月	ひとつき	3.39	one month
+1217	N4	寝坊	ねぼう	3.39	sleeping in late
+1218	N4	汽車	きしゃ	3.39	train (steam)
+1219	N5	在る	ある	3.38	to be, to have
+1220	N5	無くす	なくす	3.38	to lose something
+1221	N4	品物	しなもの	3.38	goods
+1222	N4	下宿	げしゅく	3.38	lodging, boarding house
+1223	N4	電報	でんぽう	3.38	telegram
+1224	N5	灰皿	はいざら	3.37	ashtray
+1225	N4	レポート; リポート	レポート; リポート	3.37	report
+1226	N4	乗り換える	のりかえる	3.37	to transfer (trains), to change (bus, train, etc.)
+1227	N5	御飯	ごはん	3.35	rice (cooked); meal
+1228	N5	勤める	つとめる	3.35	to work (for)
+1229	N5	習う	ならう	3.35	to learn
+1230	N4	消しゴム	けしゴム	3.35	eraser
+1231	N5	朝御飯	あさごはん	3.34	breakfast
+1232	N4	足す	たす	3.33	to add (numbers)
+1233	N4	濡れる	ぬれる	3.33	to get wet
+1234	N5	昼御飯	ひるごはん	3.32	lunch, midday meal
+1235	N4	いじめる	いじめる	3.32	to bully, to torment
+1236	N5	晩御飯	ばんごはん	3.31	dinner, evening meal
+1237	N4	冷える	ひえる	3.31	to grow cold, to cool down
+1238	N4	焼ける	やける	3.30	to burn, to be roasted
+1239	N4	訪ねる	たずねる	3.30	to visit
+1240	N4	止む	やむ	3.29	to cease, to stop
+1241	N4	包む	つつむ	3.29	to wrap, to cover
+1242	N4	汚れる	よごれる	3.29	to become dirty
+1243	N5	五つ	いつつ	3.28	five things
+1244	N4	予習	よしゅう	3.28	preparation of lessons (for class)
+1245	N4	けんかする	けんかする	3.28	quarrel
+1246	N4	床屋	とこや	3.27	barber's (shop)
+1247	N4	落る	おちる	3.25	to fall, to drop
+1248	N4	家内	かない	3.25	(one's own) wife
+1249	N4	すっと	すっと	3.23	straight, quickly
+1250	N5	おまわりさん	おまわりさん	3.22	policeman (friendly term)
+1251	N5	閉める	しめる	3.22	to close, to shut
+1252	N5	締める	しめる	3.22	to tie, to fasten, to tighten
+1253	N4	なさる	なさる	3.22	-- honorific expression for する --
+1254	N4	空く	あく	3.22	to open, to become empty (vacant)
+1255	N4	空く	すく	3.22	to be empty (in reference to people), to be less crowded
+1256	N5	ワイシャツ	ワイシャツ	3.21	shirt (lit: white shirt), business shirt
+1257	N4	直る	なおる	3.21	to be fixed
+1258	N4	釣る	つる	3.19	to fish
+1259	N4	木綿	もめん	3.19	cotton
+1260	N5	平仮名	ひらがな	3.18	hiragana
+1261	N5	差す	さす	3.17	to raise (stretch out) hands, to raise (e.g., umbrella)
+1262	N4	申し上げる	もうしあげる	3.17	(humble)to say, to tell
+1263	N4	植える	うえる	3.15	to plant
+1264	N5	花瓶	かびん	3.14	(flower) vase
+1265	N5	万年筆	まんねんひつ	3.14	fountain pen
+1266	N5	六つ	むっつ	3.13	six things
+1267	N4	沸く	わく	3.12	to boil, to grow hot
+1268	N4	堅; 硬; 固い	かたい	3.12	solid, hard, firm
+1269	N5	にぎやか	にぎやか	3.09	bustling, busy
+1270	N4	申す	もうす	3.07	-- extra-modest (humble) expression for 言う (いう) --
+1271	N4	下りる	おりる	3.07	to get down, to go; come down
+1272	N4	真中	まんなか	3.07	middle, center
+1273	N4	叱る	しかる	3.06	to scold
+1274	N4	講堂	こうどう	3.06	auditorium
+1275	N5	閉まる	しまる	3.05	to close, to be closed
+1276	N4	暮れる	くれる	3.05	to get dark, to come to an end
+1277	N4	似る	にる	3.04	to resemble, to be similar
+1278	N5	葉書	はがき	3.03	postcard
+1279	N4	伺う	うかがう	3.02	humble form of 行く (いく), 聞く (きく) and 来る (くる)
+1280	N5	伯父; 叔父さん	おじさん	3.01	uncle, middle-aged man
+1281	N5	八百屋	やおや	2.99	greengrocer
+1282	N4	ワープロ	ワープロ	2.96	word processor
+1283	N4	写す	うつす	2.96	to copy (v.t.); to photograph
+1284	N5	りっぱ	りっぱ	2.91	splendid, fine
+1285	N5	背広	せびろ	2.90	men's suit
+1286	N4	押し入れ	おしいれ	2.90	closet
+1287	N4	参る	まいる	2.86	humble expression for 行く and 来る
+1288	N5	キロ; キログラム	キロ; キログラム	2.84	(abbr.) kilo (kilogram)
+1289	N4	取り替える	とりかえる	2.80	to exchange, to replace
+1290	N4	沸かす	わかす	2.78	to boil
+1291	N4	再来週	さらいしゅう	2.75	the week after next
+1292	N5	終る	おわる	2.73	to finish, to close
+1293	N4	うかがう	うかがう	2.71	to ask
+1294	N4	差し上げる	さしあげる	2.70	-- humble expression for あげる --
+1295	N4	致す	いたす	2.68	-- extra-modest expression for する --
+1296	N5	九つ	ここのつ	2.64	nine things
+1297	N5	テープレコーダー	テープレコーダー	2.64	tape recorder
+1298	N5	伯母さん; 叔母さん	おばさん	2.63	aunt
+1299	N5	易しい	やさしい	2.62	easy, plain, simple
+1300	N4	漬ける	つける	2.60	to soak, to moisten, to pickle
+1301	N5	曇る	くもる	2.50	to become cloudy, to become dim
+1302	N4	落す	おとす	2.47	to drop, to lose
+1303	N5	おととし	おととし	2.46	year before last
+1304	N4	かっこう	格好	2.46	appearance, manner, shape, form, posture
+1305	N5	片仮名	かたかな	2.45	katakana
+1306	N4	点く	つく	2.43	to be started, to be switched on
+1307	N4	かまう		2.31	to mind, to care about, to be concerned about
+1308	N5	温い	ぬるい	2.27	lukewarm
+1309	N4	召し上がる	めしあがる	2.15	-- honorific form of 食べる (たべる) and 飲む (のむ) --
+1310	N4	再来月	さらいげつ	2.05	the month after next
+1311	N5	丸い; 円い	まるい	1.87	round, circular
+1312	N4	連れる	つれる	1.47	to lead, to take (a person)
+1313	N5	字引	じびき	1.24	dictionary
+1314	N5	曲る	まがる	1.09	to turn, to bend
+1315	N5	～円	～えん	0.00	Yen
+1316	N5	お～	お～	0.00	honorable ~ (honorific)
+1317	N5	～回	～かい	0.00	counter for occurrences (~ times)
+1318	N5	～階	～かい	0.00	counter for stories (floors) of a building
+1319	N5	～か月	～かげつ	0.00	(number of) months
+1320	N5	～月	～がつ	0.00	month of year
+1321	N5	～がる	～がる	0.00	feel
+1322	N5	～側	～がわ	0.00	~ side
+1323	N5	～くらい; ぐらい	～くらい; ぐらい	0.00	approximate (quantity)
+1324	N5	～個	～こ	0.00	counter for small items (e.g., fruits, cups)
+1325	N5	～語	～ご	0.00	word, language
+1326	N5	～ころ; ～ごろ	～ころ; ～ごろ	0.00	about, toward, approximately (time)
+1327	N5	～歳	～さい	0.00	~ years old
+1328	N5	～冊	～さつ	0.00	counter for books
+1329	N5	～さん	～さん	0.00	Mr. ~, Ms. ~
+1330	N5	～時	～じ	0.00	~ o'clock (time)
+1331	N5	～時間	～じかん	0.00	~ hours
+1332	N5	～中	～じゅう	0.00	during, while
+1333	N5	～週間	～しゅうかん	0.00	~ weeks
+1334	N5	～人	～じん	0.00	counter for people
+1335	N5	～すぎ	～すぎ	0.00	past; to exceed, ~ too much
+1336	N5	～ずつ	～ずつ	0.00	at a time
+1337	N5	～台	～だい	0.00	counter for vehicles; machines
+1338	N5	～だけ	～だけ	0.00	only ~, just ~, as ~
+1339	N5	～たち	～たち	0.00	plural suffix
+1340	N5	～中	～ちゅう	0.00	during, while ~ing
+1341	N5	～度	～ど	0.00	counter for occurrences; ~ degree; ~ point
+1342	N5	～時	～とき	0.00	at the time of ~
+1343	N5	～など	～など	0.00	et cetera
+1344	N5	何～	なん～	0.00	what sort of ~
+1345	N5	～日	～にち	0.00	~ day of the month, for ~ days
+1346	N5	～人	～にん	0.00	counter for people
+1347	N5	～年	～ねん	0.00	~ years
+1348	N5	～杯	～はい	0.00	counter for cupfuls
+1349	N5	～番	～ばん	0.00	~st; ~th best
+1350	N5	～匹	～ひき	0.00	counter for small animals
+1351	N5	～分	～ふん	0.00	~ minutes
+1352	N5	～本	～ほん	0.00	counter for long cylindrical things
+1353	N5	～枚	～まい	0.00	counter for flat things
+1354	N5	～前	～まえ	0.00	in front of ~
+1355	N5	～屋	～や	0.00	~ shop
+1356	N5	ラジオカセ	ラジオカセ	0.00	radio cassette player
+1357	N4	～区	～く	0.00	~ district, ~ ward, ~ borough
+1358	N4	～月	～つき	0.00	month
+1359	N4	～会	～かい	0.00	~ meeting
+1360	N4	～ございます	～ございます	0.00	to be (polite), to exist
+1361	N4	～製	～せい	0.00	made in ~
+1362	N4	～軒	～けん	0.00	counter for houses
+1363	N4	～学部	～がくぶ	0.00	department of a university
+1364	N4	～式	～しき	0.00	~ ceremony; ~ style
+1365	N4	～家	～か	0.00	person who is specialized in ~
+1366	N4	いくら～ても	いくら～ても	0.00	however much one may ~
+1367	N4	～(て) しまう	～(て) しまう	0.00	to end up ~
+1368	N4	～員	～いん	0.00	member of ~
+1369	N4	～ばかり	～ばかり	0.00	just did ~, only
+1370	N4	～だす	～だす	0.00	to start doing ~
+1371	N4	～ちゃん	～ちゃん	0.00	suffix for familiar (female) person
+1372	N4	～続ける	～つづける	0.00	to continue doing ~
+1373	N4	～やすい	～やすい	0.00	easy to do ~
+1374	N4	～始める	～はじめる	0.00	to start doing ~
+1375	N4	～まま	～まま	0.00	as it is
+1376	N4	～(に) よると	～(に) よると	0.00	according to ~
+1377	N4	～おわる	～おわる	0.00	to finish doing ~
+1378	N4	～様	～さま	0.00	Mr., Mrs., Ms.
+1379	N4	～代	～だい	0.00	~ age; period
+1380	N4	～おき	～おき	0.00	after every ~
+1381	N4	御～	ご～	0.00	honorable ~
+1382	N4	～君	～くん	0.00	Mr. (junior) ~, master ~
+1383	N4	～(に) ついて	～(に) ついて	0.00	about, concerning
+1384	N4	～町	～ちょう	0.00	the town of ~
+1385	N4	～にくい	～にくい	0.00	difficult to do ~
+1386	N4	～目	～め	0.00	number ~ sequence, ~nd; ~th

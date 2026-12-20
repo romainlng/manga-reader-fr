@@ -14,3 +14,4 @@ dépôt, `.venv` activé. Les résultats vont dans `data/eval/` (non versionné)
 | `compare_segment.py` | Compare le découpage en mots du téléphone (sans Sudachi) à Sudachi, sur le vrai dictionnaire (`data/mobile/segment.md`) |
 | `push_models.ps1` | Copie `data/mobile/` sur le téléphone par câble USB (adb) |
 | `vit_inspect.py` | Explore l'encodeur ViT de manga-ocr : taille, couches, carte d'attention |
+| `build_vocab.py` | Liste de vocabulaire du cours de grammaire : JLPT N5/N4 triés par fréquence (`course/vocab_n5n4.tsv`, à relancer seulement pour changer de source) |
