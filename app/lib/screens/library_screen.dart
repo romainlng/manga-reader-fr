@@ -11,6 +11,7 @@ import '../library.dart';
 import '../page_files.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
+import '../ui/cover_doodle.dart';
 import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
 import 'catalog_screen.dart';
@@ -25,17 +26,30 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
+/// Filtres de la bibliothèque : tous, en cours (pas encore à la dernière
+/// page), finis (dernière page atteinte).
+enum _Filter { all, reading, done }
+
 class _LibraryScreenState extends State<LibraryScreen> {
   Library get _library => widget.data.library;
+  _Filter _filter = _Filter.all;
+
+  bool _keep(Manga m) => switch (_filter) {
+    _Filter.all => true,
+    _Filter.reading => m.progress < 1,
+    _Filter.done => m.pages.isNotEmpty && m.progress >= 1,
+  };
 
   Future<void> _open(Manga manga, {int? page}) async {
     if (manga.pages.isEmpty) {
       await _addPages(manga);
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => ReaderScreen(data: widget.data, manga: manga, initialPage: page ?? manga.lastPage),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReaderScreen(data: widget.data, manga: manga, initialPage: page ?? manga.lastPage),
+      ),
+    );
     if (mounted) setState(() {}); // la page lue a pu changer
   }
 
@@ -51,7 +65,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
           children: [
-            Text('Ajouter des pages', style: TextStyle(fontFamily: titleFont, fontSize: 20, color: c.ink)),
+            Text(
+              'Ajouter des pages',
+              style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 20, color: c.ink),
+            ),
             const SizedBox(height: 14),
             CartoonButton(
               label: 'Nouveau manga',
@@ -117,7 +134,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(manga.title, style: TextStyle(fontFamily: titleFont, fontSize: 20, color: Cartoon.of(context).ink)),
+              Text(
+                manga.title,
+                style: TextStyle(fontFamily: titleFont, fontSize: 20, color: Cartoon.of(context).ink),
+              ),
               const SizedBox(height: 14),
               CartoonButton(
                 label: 'Photographier une page',
@@ -201,8 +221,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
           context: context,
           builder: (context) => AlertDialog(
             title: Text('Supprimer « ${manga.title} » ?'),
-            content: Text('Les ${manga.pages.length} pages enregistrées sur le téléphone seront effacées. '
-                'Les mots ajoutés à ta collection restent.'),
+            content: Text(
+              'Les ${manga.pages.length} pages enregistrées sur le téléphone seront effacées. '
+              'Les mots ajoutés à ta collection restent.',
+            ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
               FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer')),
@@ -218,25 +240,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _openCatalog() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => CatalogScreen(data: widget.data)));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CatalogScreen(data: widget.data)));
     if (mounted) setState(() {}); // une BD téléchargée apparaît dans la bibliothèque
   }
 
-  void _openSettings() => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => AppSettingsScreen(data: widget.data)));
+  void _openSettings() =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AppSettingsScreen(data: widget.data)));
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     final current = _library.current;
-    final mangas = _library.recent;
+    final all = _library.recent;
+    final mangas = all.where(_keep).toList();
     return ListView(
       padding: const EdgeInsets.only(bottom: FloatingTabBar.reservedHeight),
       children: [
         ScreenHeader(
           title: 'Bibliothèque',
-          actions: [
+          color: Pastel.yellow,
+          leading: [
             SquareIconButton(
               icon: Icons.add,
               tooltip: 'Importer ou scanner une page',
@@ -249,30 +272,50 @@ class _LibraryScreenState extends State<LibraryScreen> {
               color: Pastel.mint,
               onPressed: _openCatalog,
             ),
-            SquareIconButton(icon: Icons.settings_outlined, tooltip: 'Réglages', onPressed: _openSettings),
           ],
+          actions: [SquareIconButton(icon: Icons.settings_outlined, tooltip: 'Réglages', onPressed: _openSettings)],
         ),
         if (current != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 0),
             child: _ResumeCard(manga: current, onOpen: () => _open(current)),
           ),
-        if (mangas.isEmpty)
+        if (all.isEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 0),
             child: CartoonBox(
-              color: Pastel.yellow,
               child: Text(
                 'Ta bibliothèque est vide.\nTouche « + » pour photographier une page de ton manga '
                 'ou importer des captures. Les pages restent sur ton téléphone.\n'
                 'Pour commencer sans ton manga : touche le livre vert, le catalogue gratuit.',
-                style: const TextStyle(color: Pastel.ink, fontSize: 15, height: 1.4),
+                style: TextStyle(color: c.ink, fontSize: 15, height: 1.4),
               ),
             ),
           ),
-        if (mangas.isNotEmpty)
-          SectionTitle('Mes mangas',
-              trailing: Text('${mangas.length} manga${mangas.length > 1 ? 's' : ''} · ${_library.pageCount} page${_library.pageCount > 1 ? 's' : ''}', style: TextStyle(color: c.mute, fontSize: 13))),
+        if (all.isNotEmpty) ...[
+          SectionTitle(
+            'Mes mangas',
+            trailing: Text(
+              '${all.length} manga${all.length > 1 ? 's' : ''} · ${_library.pageCount} page${_library.pageCount > 1 ? 's' : ''}',
+              style: TextStyle(color: c.mute, fontSize: 13),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (f, label) in const [
+                  (_Filter.all, 'Tous'),
+                  (_Filter.reading, 'En cours'),
+                  (_Filter.done, 'Finis'),
+                ])
+                  FilterPill(label: label, selected: _filter == f, onTap: () => setState(() => _filter = f)),
+              ],
+            ),
+          ),
+        ],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: GridView.count(
@@ -283,8 +326,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             crossAxisSpacing: 14,
             childAspectRatio: 0.56,
             children: [
-              for (final m in mangas)
-                _CoverTile(manga: m, onTap: () => _open(m), onLongPress: () => _options(m)),
+              for (final m in mangas) _CoverTile(manga: m, onTap: () => _open(m), onLongPress: () => _options(m)),
               _AddTile(onTap: _add),
             ],
           ),
@@ -311,7 +353,10 @@ class _VerticalTitle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final ch in chars)
-            Text(ch, style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, color: Pastel.ink, height: 1.05)),
+            Text(
+              ch,
+              style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, color: Pastel.ink, height: 1.05),
+            ),
         ],
       ),
     );
@@ -328,9 +373,7 @@ class _CoverTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    final status = manga.pages.isEmpty
-        ? 'Aucune page'
-        : 'p. ${manga.lastPage + 1} / ${manga.pages.length}';
+    final status = manga.pages.isEmpty ? 'Aucune page' : 'p. ${manga.lastPage + 1} / ${manga.pages.length}';
     return Semantics(
       button: true,
       label: '${manga.title}, tome ${manga.volume}, $status',
@@ -349,19 +392,27 @@ class _CoverTile extends StatelessWidget {
                 onLongPress: onLongPress,
                 child: Stack(
                   children: [
-                    Center(child: _VerticalTitle(manga.title)),
+                    Positioned.fill(child: CustomPaint(painter: CoverDoodlePainter(doodleFor(manga.id)))),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      bottom: 30,
+                      child: Align(alignment: Alignment.topCenter, child: _VerticalTitle(manga.title, size: 16)),
+                    ),
                     Positioned(
                       left: 6,
-                      bottom: 6,
+                      top: 6,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Pastel.ink, width: 2),
+                          border: Border.all(color: Pastel.ink, width: 1.3),
                         ),
-                        child: Text('T${manga.volume}',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Pastel.ink)),
+                        child: Text(
+                          'T${manga.volume}',
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Pastel.ink),
+                        ),
                       ),
                     ),
                   ],
@@ -370,8 +421,12 @@ class _CoverTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(manga.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c.ink)),
+          Text(
+            manga.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c.ink),
+          ),
           Text(status, style: TextStyle(fontSize: 12, color: c.mute)),
         ],
       ),
@@ -397,14 +452,19 @@ class _AddTile extends StatelessWidget {
             color: Colors.transparent,
             onTap: onTap,
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.add, size: 28, color: c.ink),
-                  Text('Scanner\nune page',
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add, size: 28, color: c.ink),
+                    Text(
+                      'Scanner\nune page',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c.ink)),
-                ],
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c.ink),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -429,10 +489,12 @@ class _MiniCover extends StatelessWidget {
       decoration: BoxDecoration(
         color: Pastel.covers[manga.colorIndex],
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Pastel.ink, width: 2),
+        border: Border.all(color: Pastel.ink, width: 1.3),
       ),
-      child: Text(manga.title.characters.firstOrNull ?? '?',
-          style: const TextStyle(fontWeight: FontWeight.w800, color: Pastel.ink)),
+      child: Text(
+        manga.title.characters.firstOrNull ?? '?',
+        style: const TextStyle(fontWeight: FontWeight.w800, color: Pastel.ink),
+      ),
     );
   }
 }
@@ -446,9 +508,8 @@ class _ResumeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
     return CartoonBox(
-      color: Pastel.sky,
-      shadow: 5,
       onTap: onOpen,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,11 +519,21 @@ class _ResumeCard extends StatelessWidget {
             height: 118,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Pastel.covers[manga.colorIndex] == Pastel.sky ? Pastel.yellow : Pastel.covers[manga.colorIndex],
+              color: Pastel.covers[manga.colorIndex],
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Pastel.ink, width: 2.5),
+              border: Border.all(color: Pastel.ink, width: 1.5),
             ),
-            child: _VerticalTitle(manga.title, size: 17),
+            child: Stack(
+              children: [
+                Positioned.fill(child: CustomPaint(painter: CoverDoodlePainter(doodleFor(manga.id)))),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  bottom: 6,
+                  child: Align(alignment: Alignment.topCenter, child: _VerticalTitle(manga.title, size: 15)),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -471,12 +542,22 @@ class _ResumeCard extends StatelessWidget {
               children: [
                 const InkTag('ON REPREND !'),
                 const SizedBox(height: 6),
-                Text(manga.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: titleFont, fontSize: 18, color: Pastel.ink, height: 1.2)),
-                Text('Tome ${manga.volume} · page ${manga.lastPage + 1} / ${manga.pages.length}',
-                    style: const TextStyle(fontSize: 13, color: Pastel.ink)),
+                Text(
+                  manga.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: titleFont,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    color: c.ink,
+                    height: 1.2,
+                  ),
+                ),
+                Text(
+                  'Tome ${manga.volume} · page ${manga.lastPage + 1} / ${manga.pages.length}',
+                  style: TextStyle(fontSize: 13, color: c.mute),
+                ),
                 const SizedBox(height: 8),
                 CartoonProgress(value: manga.progress),
                 const SizedBox(height: 12),

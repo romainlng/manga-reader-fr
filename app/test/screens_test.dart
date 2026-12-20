@@ -29,17 +29,17 @@ void main() {
     expect(find.text('Bibliothèque'), findsWidgets);
     expect(find.textContaining('Ta bibliothèque est vide'), findsOneWidget);
 
-    await tester.tap(find.text('Révision').last);
+    await tester.tap(find.byTooltip('Révision'));
     await tester.pumpAndSettle();
     expect(find.text('Cartes du jour'), findsOneWidget);
     expect(find.text('0 jour'), findsOneWidget);
 
-    await tester.tap(find.text('Cours').last);
+    await tester.tap(find.byTooltip('Cours'));
     await tester.pumpAndSettle();
     expect(find.text('Hiragana'), findsOneWidget);
     expect(find.text('Premiers kanji'), findsOneWidget);
 
-    await tester.tap(find.text('Profil').last);
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Badges'), findsOneWidget);
     expect(find.text('0 / 6'), findsOneWidget);
@@ -143,7 +143,7 @@ void swipeTests() {
     await tester.pumpAndSettle();
     expect(find.text('Cartes du jour'), findsOneWidget);
     // La barre suit : toucher Profil saute directement au dernier onglet.
-    await tester.tap(find.text('Profil').last);
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Badges'), findsOneWidget);
   });

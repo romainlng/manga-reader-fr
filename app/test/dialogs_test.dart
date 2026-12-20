@@ -22,7 +22,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final data = emptyData();
     await tester.pumpWidget(MangaApp(data: data));
-    await tester.tap(find.text('Profil').last);
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lecteur'));
     await tester.pumpAndSettle();

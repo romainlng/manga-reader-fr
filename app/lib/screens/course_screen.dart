@@ -69,7 +69,7 @@ class _CourseScreenState extends State<CourseScreen> {
       children: [
         ScreenHeader(
           title: 'Cours',
-          color: Pastel.lavender,
+          color: Pastel.mint,
           actions: [
             SquareIconButton(
               icon: Icons.settings_outlined,
@@ -152,7 +152,6 @@ class _Lesson extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: CartoonBox(
         dashed: locked,
-        shadow: locked ? 0 : 4,
         onTap: onTap,
         child: Row(
           children: [
@@ -163,7 +162,7 @@ class _Lesson extends StatelessWidget {
               decoration: BoxDecoration(
                 color: locked ? c.soft : color,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: c.line, width: 2.5),
+                border: Border.all(color: c.line, width: 1.5),
               ),
               child: FittedBox(
                 child: Padding(
@@ -180,7 +179,7 @@ class _Lesson extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontFamily: titleFont, fontSize: 17, color: locked ? c.mute : c.ink)),
+                  Text(title, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 17, color: locked ? c.mute : c.ink)),
                   const SizedBox(height: 2),
                   Text(subtitle, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
                   if (progress != null) ...[

@@ -399,13 +399,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(_manga.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: titleFont, fontSize: 15, color: c.ink)),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 16, color: c.ink)),
                 Text('Tome ${_manga.volume} · page ${_pageIndex + 1} / $n',
+                    textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: c.mute)),
               ],
             ),

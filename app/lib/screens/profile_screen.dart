@@ -52,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         ScreenHeader(
           title: 'Profil',
-          color: Pastel.sky,
+          color: Pastel.lavender,
           actions: [
             SquareIconButton(
               icon: Icons.settings_outlined,
@@ -80,11 +80,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   decoration: BoxDecoration(
                     color: Pastel.pink,
                     shape: BoxShape.circle,
-                    border: Border.all(color: c.line, width: 2.5),
+                    border: Border.all(color: c.line, width: 1.5),
                   ),
                   child: Text(
                     pseudo.characters.first.toUpperCase(),
-                    style: const TextStyle(fontFamily: titleFont, fontSize: 28, color: Pastel.ink),
+                    style: const TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 28, color: Pastel.ink),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -92,7 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(pseudo, style: TextStyle(fontFamily: titleFont, fontSize: 22, color: c.ink)),
+                      Text(pseudo, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 22, color: c.ink)),
                       Text('${data.reviewCount} révisions en tout', style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
                     ],
                   ),
@@ -113,10 +113,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             crossAxisSpacing: 12,
             childAspectRatio: 1.7 / textScale,
             children: [
-              _Stat('${data.cardCount}', 'cartes', Pastel.yellow),
-              _Stat('${data.streak(DateTime.now())} 🔥', 'jours de série', Pastel.flame),
-              _Stat('${data.knownKanjiSet.length}', 'kanji connus', Pastel.mint),
-              _Stat('${data.library.pageCount}', 'pages importées', Pastel.lavender),
+              _Stat('${data.cardCount}', 'cartes', Icons.style_outlined, Pastel.yellow),
+              _Stat('${data.streak(DateTime.now())}', 'jours de série', Icons.local_fire_department_outlined, Pastel.flame),
+              _Stat('${data.knownKanjiSet.length}', 'kanji connus', Icons.translate, Pastel.mint),
+              _Stat('${data.library.pageCount}', 'pages importées', Icons.photo_library_outlined, Pastel.lavender),
             ],
           ),
         ),
@@ -144,24 +144,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
+/// Un chiffre du profil : carte blanche, la couleur seulement dans le
+/// petit rond de l'icône (règle de la maquette v9).
 class _Stat extends StatelessWidget {
-  const _Stat(this.value, this.label, this.color);
+  const _Stat(this.value, this.label, this.icon, this.color);
 
   final String value, label;
+  final IconData icon;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
     return CartoonBox(
-      color: color,
       padding: const EdgeInsets.all(10),
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(value, style: const TextStyle(fontFamily: titleFont, fontSize: 26, color: Pastel.ink)),
-            Text(label, style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w700)),
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: c.line, width: 1.3),
+              ),
+              child: Icon(icon, size: 22, color: Pastel.ink),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(value, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 26, color: c.ink)),
+                Text(label, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+              ],
+            ),
           ],
         ),
       ),
@@ -183,7 +203,6 @@ class _BadgeTile extends StatelessWidget {
       excludeSemantics: true,
       child: CartoonBox(
         dashed: !on,
-        shadow: on ? 4 : 0,
         color: on ? Pastel.yellow : null,
         padding: const EdgeInsets.all(8),
         child: Column(

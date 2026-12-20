@@ -36,25 +36,16 @@ class AppSettingsScreen extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                    child: Row(
-                      children: [
-                        SquareIconButton(
-                          icon: Icons.arrow_back,
-                          tooltip: 'Retour',
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        const SizedBox(width: 14),
-                        const Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: StickerTitle('Réglages', color: Pastel.sky),
-                          ),
-                        ),
-                      ],
-                    ),
+                  ScreenHeader(
+                    title: 'Réglages',
+                    color: Pastel.sky,
+                    leading: [
+                      SquareIconButton(
+                        icon: Icons.arrow_back,
+                        tooltip: 'Retour',
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
                   ),
                   const SectionTitle('Apparence'),
                   Padding(
@@ -72,7 +63,6 @@ class AppSettingsScreen extends StatelessWidget {
                               selected: prefs.themeMode == mode,
                               child: CartoonBox(
                                 color: prefs.themeMode == mode ? Pastel.yellow : null,
-                                shadow: prefs.themeMode == mode ? 4 : 0,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 onTap: () => prefs.setThemeMode(mode),
                                 child: Column(

@@ -76,6 +76,15 @@ flutter:
     - family: Dela
       fonts:
         - asset: assets/fonts/DelaGothicOne-Regular.ttf
+    # Bricolage Grotesque (OFL), instances fixes 500/700/800 de la police variable.
+    - family: Bricolage
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BricolageGrotesque-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/BricolageGrotesque-ExtraBold.ttf
+          weight: 800
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

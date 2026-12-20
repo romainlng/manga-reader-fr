@@ -338,7 +338,7 @@ class _EpisodePickerState extends State<_EpisodePicker> {
               children: [
                 Text(
                   'Pepper&Carrot',
-                  style: TextStyle(fontFamily: titleFont, fontSize: 20, color: c.ink),
+                  style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 20, color: c.ink),
                 ),
                 const SizedBox(height: 4),
                 Text(

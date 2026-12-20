@@ -1,10 +1,16 @@
-// La direction artistique « cartoon pastel » : couleurs, thème clair/sombre et
-// petits widgets réutilisés par tous les écrans.
+// La direction artistique « v9 » : sobre, avec quelques touches dessinées.
 //
-// Le style tient en trois règles :
-//   1. des contours foncés épais (2,5 px) ;
-//   2. une ombre décalée sans flou (comme un autocollant posé sur la page) ;
-//   3. un fond tramé de petits points, comme les trames d'impression des mangas.
+// Le style tient en quatre règles (maquettes v9 du 20 déc.) :
+//   1. des cadres à un seul trait fin, légèrement irrégulier, qui se referme
+//      toujours (pas d'ombre, pas de hachures) ;
+//   2. une typo claire avec du caractère : Bricolage Grotesque pour le
+//      français, M PLUS Rounded 1c pour le japonais ;
+//   3. la couleur seulement sur les petits éléments (couvertures, pastilles,
+//      boutons, badges) ; les grandes cartes restent blanches ;
+//   4. un fond papier à petits carreaux.
+//
+// Les noms des widgets (CartoonBox, CartoonButton…) sont gardés pour que les
+// écrans n'aient presque rien à changer.
 
 import 'dart:math' as math;
 
@@ -18,7 +24,13 @@ abstract final class Pastel {
   static const mint = Color(0xFFA8E6C1);
   static const lavender = Color(0xFFD4C4FF);
   static const flame = Color(0xFFFFA27A);
-  static const ink = Color(0xFF111111);
+  static const ink = Color(0xFF2A2A35);
+
+  /// Fond de la fiche d'explication d'une bulle.
+  static const panel = Color(0xFFDCEFFA);
+
+  /// Couleur des petites mentions vives (« on reprend ! »).
+  static const accentText = Color(0xFFC2185B);
 
   /// Couleurs des couvertures, choisies par Manga.colorIndex.
   static const covers = [sky, pink, mint, lavender, yellow];
@@ -46,31 +58,34 @@ class Cartoon extends ThemeExtension<Cartoon> {
     required this.dot,
   });
 
+  /// dot : couleur des carreaux du fond ; shadow n'est plus dessinée (gardée
+  /// pour les écrans qui la lisent encore).
   final Color bg, card, soft, ink, mute, line, shadow, dot;
 
   static const light = Cartoon(
-    bg: Color(0xFFFFFFFF),
+    bg: Color(0xFFFFFDF6),
     card: Color(0xFFFFFFFF),
-    soft: Color(0xFFFFF1BF),
-    ink: Color(0xFF111111),
-    mute: Color(0xFF45454F),
-    line: Color(0xFF111111),
-    shadow: Color(0xFF111111),
-    dot: Color(0x1A111111),
+    soft: Color(0xFFF1F0EC),
+    ink: Color(0xFF2A2A35),
+    mute: Color(0xFF55555F),
+    line: Color(0xFF2A2A35),
+    shadow: Color(0x00000000),
+    dot: Color(0x122E3A59),
   );
 
   static const dark = Cartoon(
-    bg: Color(0xFF16141F),
-    card: Color(0xFF262236),
-    soft: Color(0xFF322C47),
-    ink: Color(0xFFFFFFFF),
-    mute: Color(0xFFC9C3DD),
-    line: Color(0xFF0A0910),
-    shadow: Color(0xFFB9A6FF),
-    dot: Color(0x14FFFFFF),
+    bg: Color(0xFF17161E),
+    card: Color(0xFF23212D),
+    soft: Color(0xFF2E2B3B),
+    ink: Color(0xFFF2F0F7),
+    mute: Color(0xFFC3C0D0),
+    line: Color(0xFFE6E3EF),
+    shadow: Color(0x00000000),
+    dot: Color(0x10FFFFFF),
   );
 
-  static Cartoon of(BuildContext context) => Theme.of(context).extension<Cartoon>() ?? light;
+  static Cartoon of(BuildContext context) =>
+      Theme.of(context).extension<Cartoon>() ?? light;
 
   @override
   Cartoon copyWith() => this;
@@ -79,30 +94,43 @@ class Cartoon extends ThemeExtension<Cartoon> {
   Cartoon lerp(Cartoon? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
-/// Police du texte (arrondie, avec kana et kanji) et police des titres.
-const String bodyFont = 'Rounded';
-const String titleFont = 'Dela';
+/// Police du texte et des titres (Bricolage Grotesque), avec M PLUS Rounded 1c
+/// en secours pour les kana et les kanji, absents de Bricolage.
+const String bodyFont = 'Bricolage';
+const String titleFont = 'Bricolage';
+const String japaneseFont = 'Rounded';
+const List<String> fontFallback = [japaneseFont];
+
+/// Épaisseur des traits de tous les cadres.
+const double lineWidth = 1.8;
 
 ThemeData buildTheme(Brightness brightness) {
   final c = brightness == Brightness.dark ? Cartoon.dark : Cartoon.light;
-  final scheme = ColorScheme.fromSeed(
-    seedColor: Pastel.sky,
-    brightness: brightness,
-  ).copyWith(
-    primary: Pastel.ink,
-    onPrimary: Colors.white,
-    surface: c.bg,
-    onSurface: c.ink,
-    onSurfaceVariant: c.mute,
-    secondaryContainer: c.soft,
-    onSecondaryContainer: c.ink,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: Pastel.sky,
+        brightness: brightness,
+      ).copyWith(
+        primary: c.ink,
+        onPrimary: c.bg,
+        surface: c.bg,
+        onSurface: c.ink,
+        onSurfaceVariant: c.mute,
+        secondaryContainer: c.soft,
+        onSecondaryContainer: c.ink,
+      );
   final base = ThemeData(
     brightness: brightness,
     colorScheme: scheme,
     fontFamily: bodyFont,
+    fontFamilyFallback: fontFallback,
     scaffoldBackgroundColor: c.bg,
     extensions: [c],
+  );
+  const bold = TextStyle(
+    fontFamily: bodyFont,
+    fontFamilyFallback: fontFallback,
+    fontWeight: FontWeight.w800,
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink),
@@ -111,56 +139,227 @@ ThemeData buildTheme(Brightness brightness) {
       foregroundColor: c.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: titleFont, fontSize: 20, color: c.ink),
+      centerTitle: true,
+      titleTextStyle: bold.copyWith(fontSize: 20, color: c.ink),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: c.card,
       shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        side: BorderSide(color: c.line, width: 2.5),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: c.line, width: lineWidth),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.card,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: c.line, width: 2.5),
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: c.line, width: lineWidth),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: Pastel.yellow,
         foregroundColor: Pastel.ink,
-        textStyle: const TextStyle(fontFamily: bodyFont, fontWeight: FontWeight.w800),
-        side: BorderSide(color: c.line, width: 2.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: bold,
+        side: BorderSide(color: c.line, width: lineWidth),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: c.ink,
-        textStyle: const TextStyle(fontFamily: bodyFont, fontWeight: FontWeight.w800),
-      ),
+      style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: bold),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.ink,
-        textStyle: const TextStyle(fontFamily: bodyFont, fontWeight: FontWeight.w800),
-        side: BorderSide(color: c.line, width: 2.5),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: bold,
+        side: BorderSide(color: c.line, width: lineWidth),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     ),
     switchTheme: SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? Pastel.mint : c.soft),
+        (s) => s.contains(WidgetState.selected) ? Pastel.mint : c.card,
+      ),
       thumbColor: const WidgetStatePropertyAll(Colors.white),
       trackOutlineColor: WidgetStatePropertyAll(c.line),
-      trackOutlineWidth: const WidgetStatePropertyAll(2.5),
+      trackOutlineWidth: const WidgetStatePropertyAll(lineWidth),
     ),
   );
 }
 
-/// Fond tramé : une grille de petits points, comme une trame de manga.
+// ---------------------------------------------------------------------------
+// Le trait « dessiné » : un hasard reproductible, pour que le même cadre ait
+// toujours la même forme d'un affichage à l'autre.
+// ---------------------------------------------------------------------------
+
+/// Un cadre à peine irrégulier : coins légèrement décalés, côtés un peu
+/// bombés, un seul trait fermé.
+Path sketchRect(Size size, {int seed = 0, double wobble = 1.0}) {
+  final r = math.Random(
+    seed ^ (size.width.round() * 7919 + size.height.round() * 104729),
+  );
+  double j(double a) => (r.nextDouble() * 2 - 1) * a * wobble;
+  const inset = 1.5;
+  final w = size.width - inset, h = size.height - inset;
+  final corners = [
+    Offset(inset + j(1.6), inset + j(1.6)),
+    Offset(w + j(1.6), inset + j(1.6)),
+    Offset(w + j(1.6), h + j(1.6)),
+    Offset(inset + j(1.6), h + j(1.6)),
+  ];
+  final path = Path()..moveTo(corners[0].dx, corners[0].dy);
+  for (var i = 0; i < 4; i++) {
+    final a = corners[i], b = corners[(i + 1) % 4];
+    final len = (b - a).distance;
+    final n = Offset(-(b.dy - a.dy), b.dx - a.dx) / (len == 0 ? 1 : len);
+    final bow = j(math.min(len * 0.008 + 0.3, 1.6));
+    final mid = (a + b) / 2 + n * bow;
+    path.quadraticBezierTo(mid.dx, mid.dy, b.dx, b.dy);
+  }
+  return path..close();
+}
+
+/// Une ellipse à peine bosselée, fermée (onglet actif, boutons ronds, badges).
+Path sketchEllipse(Rect rect, {int seed = 0, double wobble = 0.035}) {
+  final r = math.Random(
+    seed ^ (rect.width.round() * 31 + rect.height.round() * 17),
+  );
+  final ph = r.nextDouble() * 2 * math.pi;
+  const n = 16;
+  final pts = <Offset>[
+    for (var i = 0; i < n; i++)
+      () {
+        final a = i * 2 * math.pi / n;
+        final s =
+            1 +
+            wobble * math.sin(2 * a + ph) +
+            wobble * 0.6 * math.sin(3 * a + ph * 1.7);
+        return rect.center +
+            Offset(
+              rect.width / 2 * s * math.cos(a),
+              rect.height / 2 * s * math.sin(a),
+            );
+      }(),
+  ];
+  return _smoothClosed(pts);
+}
+
+/// Courbe lisse fermée passant par tous les points (Catmull-Rom).
+Path _smoothClosed(List<Offset> pts) {
+  final path = Path()..moveTo(pts[0].dx, pts[0].dy);
+  final n = pts.length;
+  for (var i = 0; i < n; i++) {
+    final p0 = pts[(i - 1 + n) % n],
+        p1 = pts[i],
+        p2 = pts[(i + 1) % n],
+        p3 = pts[(i + 2) % n];
+    final c1 = p1 + (p2 - p0) / 6;
+    final c2 = p2 - (p3 - p1) / 6;
+    path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
+  }
+  return path..close();
+}
+
+/// Un contour de pilule dont l'épaisseur varie à peine sur la longueur
+/// (la barre d'onglets).
+Path sketchPill(Size size, {int seed = 0, double amp = 0.8}) {
+  final r = math.Random(seed);
+  final ph = r.nextDouble() * 2 * math.pi;
+  final w = size.width, cy = size.height / 2, base = size.height - 4;
+  double th(double x) => base + amp * math.sin(2 * math.pi * x / w * 1.15 + ph);
+  final rl = th(0) / 2, rr = th(w) / 2;
+  const n = 18;
+  final pts = <Offset>[
+    for (var i = 0; i <= n; i++)
+      () {
+        final x = rl + (w - rl - rr) * i / n;
+        return Offset(x, cy - th(x) / 2);
+      }(),
+    for (var i = 1; i < 8; i++)
+      () {
+        final a = -math.pi / 2 + math.pi * i / 8;
+        return Offset(w - rr + rr * math.cos(a), cy + rr * math.sin(a));
+      }(),
+    for (var i = 0; i <= n; i++)
+      () {
+        final x = w - rr - (w - rl - rr) * i / n;
+        return Offset(x, cy + th(x) / 2);
+      }(),
+    for (var i = 1; i < 8; i++)
+      () {
+        final a = math.pi / 2 + math.pi * i / 8;
+        return Offset(rl + rl * math.cos(a), cy + rl * math.sin(a));
+      }(),
+  ];
+  return _smoothClosed(pts);
+}
+
+enum SketchShape { rect, ellipse, pill }
+
+/// Peint une forme dessinée : remplissage puis contour (plein ou pointillé).
+class SketchPainter extends CustomPainter {
+  SketchPainter({
+    required this.line,
+    this.fill,
+    this.shape = SketchShape.rect,
+    this.seed = 0,
+    this.width = lineWidth,
+    this.dashed = false,
+  });
+
+  final Color line;
+  final Color? fill;
+  final SketchShape shape;
+  final int seed;
+  final double width;
+  final bool dashed;
+
+  Path _path(Size size) => switch (shape) {
+    SketchShape.rect => sketchRect(size, seed: seed),
+    SketchShape.ellipse => sketchEllipse(
+      (Offset.zero & size).deflate(width / 2 + 0.5),
+      seed: seed,
+    ),
+    SketchShape.pill => sketchPill(size, seed: seed),
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final path = _path(size);
+    if (fill != null && fill!.a > 0) {
+      canvas.drawPath(path, Paint()..color = fill!);
+    }
+    final stroke = Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    if (!dashed) {
+      canvas.drawPath(path, stroke);
+      return;
+    }
+    for (final metric in path.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 12) {
+        canvas.drawPath(
+          metric.extractPath(d, math.min(d + 7, metric.length)),
+          stroke,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(SketchPainter old) =>
+      old.line != line ||
+      old.fill != fill ||
+      old.shape != shape ||
+      old.seed != seed ||
+      old.dashed != dashed;
+}
+
+/// Fond papier à petits carreaux (le nom vient de l'ancien fond tramé).
 class Halftone extends StatelessWidget {
   const Halftone({super.key, required this.child});
 
@@ -169,30 +368,34 @@ class Halftone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    return CustomPaint(painter: _DotsPainter(c.dot), child: child);
+    return CustomPaint(painter: _GridPainter(c.dot), child: child);
   }
 }
 
-class _DotsPainter extends CustomPainter {
-  _DotsPainter(this.color);
+class _GridPainter extends CustomPainter {
+  _GridPainter(this.color);
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    const step = 14.0;
-    for (var y = step / 2; y < size.height; y += step) {
-      for (var x = step / 2; x < size.width; x += step) {
-        canvas.drawCircle(Offset(x, y), 1.4, paint);
-      }
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    const step = 18.0;
+    for (var y = 0.0; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+    for (var x = 0.0; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
     }
   }
 
   @override
-  bool shouldRepaint(_DotsPainter old) => old.color != color;
+  bool shouldRepaint(_GridPainter old) => old.color != color;
 }
 
-/// Une boîte « autocollant » : contour épais et ombre décalée.
+/// Une carte au trait dessiné. Blanche par défaut : la couleur est réservée
+/// aux petits éléments.
 class CartoonBox extends StatelessWidget {
   const CartoonBox({
     super.key,
@@ -200,88 +403,55 @@ class CartoonBox extends StatelessWidget {
     this.color,
     this.padding = const EdgeInsets.all(14),
     this.radius = 18,
-    this.shadow = 4,
+    this.shadow = 0,
     this.dashed = false,
     this.onTap,
     this.onLongPress,
+    this.seed = 0,
   });
 
   final Widget child;
   final Color? color;
   final EdgeInsetsGeometry padding;
-  final double radius;
-  final double shadow; // décalage de l'ombre, 0 = pas d'ombre
+  final double radius; // gardé pour la zone de l'effet au toucher
+  final double shadow; // ignoré depuis la v9 (plus d'ombre)
   final bool dashed; // contour pointillé = pas encore disponible
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final int seed;
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    final shape = BorderRadius.circular(radius);
-    Widget box = Container(
-      decoration: BoxDecoration(
-        color: color ?? c.card,
-        borderRadius: shape,
-        border: dashed ? null : Border.all(color: c.line, width: 2.5),
-        boxShadow: shadow > 0 && !dashed
-            ? [BoxShadow(color: c.shadow, offset: Offset(shadow, shadow))]
-            : null,
+    return CustomPaint(
+      painter: SketchPainter(
+        line: dashed ? c.mute : c.line,
+        fill: dashed ? null : (color ?? c.card),
+        seed: seed,
+        dashed: dashed,
       ),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: shape,
+          borderRadius: BorderRadius.circular(4),
           onTap: onTap,
           onLongPress: onLongPress,
           child: Padding(padding: padding, child: child),
         ),
       ),
     );
-    if (dashed) {
-      box = CustomPaint(
-        foregroundPainter: _DashedBorderPainter(c.mute, radius),
-        child: box,
-      );
-    }
-    return box;
   }
 }
 
-class _DashedBorderPainter extends CustomPainter {
-  _DashedBorderPainter(this.color, this.radius);
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(1.25), Radius.circular(radius)));
-    for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 12) {
-        canvas.drawPath(metric.extractPath(d, math.min(d + 7, metric.length)), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorderPainter old) => old.color != color;
-}
-
-/// Le gros bouton d'action : jaune par défaut, qui s'enfonce quand on appuie.
-class CartoonButton extends StatefulWidget {
+/// Le bouton d'action : jaune par défaut, au trait dessiné, sans ombre.
+class CartoonButton extends StatelessWidget {
   const CartoonButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.color = Pastel.yellow,
     this.icon,
-    this.height = 52,
+    this.height = 50,
   });
 
   final String label;
@@ -291,61 +461,55 @@ class CartoonButton extends StatefulWidget {
   final double height;
 
   @override
-  State<CartoonButton> createState() => _CartoonButtonState();
-}
-
-class _CartoonButtonState extends State<CartoonButton> {
-  bool _down = false;
-
-  @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    final enabled = widget.onPressed != null;
-    final offset = !enabled || _down ? 0.0 : 3.0;
+    final enabled = onPressed != null;
+    final fg = enabled ? Pastel.ink : c.mute;
     return Semantics(
       button: true,
       enabled: enabled,
-      label: widget.label,
+      label: label,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTapDown: enabled ? (_) => setState(() => _down = true) : null,
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: enabled
-            ? (_) {
-                setState(() => _down = false);
-                widget.onPressed!();
-              }
-            : null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
-          height: widget.height,
-          transform: Matrix4.translationValues(3 - offset, 3 - offset, 0),
-          decoration: BoxDecoration(
-            color: enabled ? widget.color : c.soft,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: c.line, width: 2.5),
-            boxShadow: offset > 0 ? [BoxShadow(color: c.shadow, offset: Offset(offset, offset))] : null,
+      child: SizedBox(
+        height: height,
+        child: CustomPaint(
+          painter: SketchPainter(
+            line: c.line,
+            fill: enabled ? color : c.soft,
+            seed: label.hashCode,
           ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.icon != null) ...[
-                Icon(widget.icon, color: enabled ? Pastel.ink : c.mute, size: 20),
-                const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Text(
-                  widget.label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: titleFont,
-                    fontSize: 16,
-                    color: enabled ? Pastel.ink : c.mute,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: BorderRadius.circular(4),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, color: fg, size: 20),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          label,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: titleFont,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            color: fg,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -353,7 +517,7 @@ class _CartoonButtonState extends State<CartoonButton> {
   }
 }
 
-/// Bouton carré à icône (le « + », la roue des réglages, le retour…).
+/// Bouton rond à icône (le « + », la roue des réglages, le retour…).
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({
     super.key,
@@ -361,12 +525,14 @@ class SquareIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.color,
+    this.size = 46,
   });
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
   final Color? color;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -376,17 +542,30 @@ class SquareIconButton extends StatelessWidget {
       child: Semantics(
         button: true,
         label: tooltip,
+        excludeSemantics: true,
         child: SizedBox(
-          width: 46,
-          height: 46,
-          child: CartoonBox(
-            color: color,
-            radius: 14,
-            shadow: 3,
-            padding: EdgeInsets.zero,
-            onTap: onPressed,
-            child: Center(
-              child: Icon(icon, size: 24, color: color == null ? c.ink : Pastel.ink),
+          width: size,
+          height: size,
+          child: CustomPaint(
+            painter: SketchPainter(
+              line: c.line,
+              fill: color,
+              shape: SketchShape.ellipse,
+              seed: tooltip.hashCode,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onPressed,
+                child: Center(
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: color == null ? c.ink : Pastel.ink,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -395,7 +574,8 @@ class SquareIconButton extends StatelessWidget {
   }
 }
 
-/// Le titre d'un écran, posé de travers comme un autocollant.
+/// Le titre d'un écran, centré, souligné d'un petit trait de la couleur de
+/// l'onglet.
 class StickerTitle extends StatelessWidget {
   const StickerTitle(this.text, {super.key, this.color = Pastel.yellow});
 
@@ -405,48 +585,88 @@ class StickerTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    return Transform.rotate(
-      angle: -2 * math.pi / 180,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: c.line, width: 2.5),
-          boxShadow: [BoxShadow(color: c.shadow, offset: const Offset(3, 3))],
-        ),
-        child: Text(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
           text,
-          style: const TextStyle(fontFamily: titleFont, fontSize: 28, color: Pastel.ink, height: 1.2),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: titleFont,
+            fontWeight: FontWeight.w800,
+            fontSize: 24,
+            color: c.ink,
+            height: 1.15,
+          ),
         ),
-      ),
+        const SizedBox(height: 4),
+        Container(
+          width: 32,
+          height: 5,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// En-tête d'écran : titre autocollant à gauche, boutons à droite.
+/// En-tête d'écran : boutons à gauche (leading), titre au centre, boutons à
+/// droite (actions).
 class ScreenHeader extends StatelessWidget {
-  const ScreenHeader({super.key, required this.title, this.color = Pastel.yellow, this.actions = const []});
+  const ScreenHeader({
+    super.key,
+    required this.title,
+    this.color = Pastel.yellow,
+    this.actions = const [],
+    this.leading = const [],
+  });
 
   final String title;
   final Color color;
   final List<Widget> actions;
+  final List<Widget> leading;
 
   @override
   Widget build(BuildContext context) {
+    Widget side(List<Widget> items, Alignment align) => Expanded(
+      child: Align(
+        alignment: align,
+        // Écran étroit : les boutons rapetissent un peu au lieu de déborder.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: align,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, w) in items.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                w,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
         children: [
-          // Expanded (et pas Flexible + Spacer, qui partagent la place en deux) :
-          // le titre prend toute la largeur libre et ne rapetisse que s'il le faut.
+          side(leading, Alignment.centerLeft),
+          // Le titre rapetisse s'il manque de place (texte agrandi du téléphone).
+          // Expanded (et non Flexible) : les deux côtés gardent la même
+          // largeur, donc le titre reste au centre de l'écran.
           Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(fit: BoxFit.scaleDown, child: StickerTitle(title, color: color)),
+            flex: 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: StickerTitle(title, color: color),
             ),
           ),
-          for (final a in actions) ...[const SizedBox(width: 10), a],
+          side(actions, Alignment.centerRight),
         ],
       ),
     );
@@ -467,16 +687,30 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 24, 18, 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
+        // spaceBetween : le titre à gauche, la mention à droite ; les deux
+        // peuvent rétrécir (Flexible) si le texte du téléphone est agrandi.
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(text, style: TextStyle(fontFamily: titleFont, fontSize: 19, color: c.ink))),
-          ?trailing,
+          Flexible(
+            flex: 3,
+            child: Text(
+              text,
+              style: TextStyle(
+                fontFamily: titleFont,
+                fontWeight: FontWeight.w800,
+                fontSize: 19,
+                color: c.ink,
+              ),
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 12), Flexible(flex: 2, child: trailing!)],
         ],
       ),
     );
   }
 }
 
-/// Étiquette noire en capitales (« ON REPREND ! »).
+/// Petite mention vive (« on reprend ! »).
 class InkTag extends StatelessWidget {
   const InkTag(this.text, {super.key});
 
@@ -484,20 +718,25 @@ class InkTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: Pastel.ink, borderRadius: BorderRadius.circular(8)),
-      child: Text(
-        text,
-        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+    return Text(
+      text,
+      style: const TextStyle(
+        color: Pastel.accentText,
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
       ),
     );
   }
 }
 
-/// Barre de progression épaisse avec contour.
+/// Barre de progression fine, au trait dessiné.
 class CartoonProgress extends StatelessWidget {
-  const CartoonProgress({super.key, required this.value, this.color = Pastel.pink, this.height = 12});
+  const CartoonProgress({
+    super.key,
+    required this.value,
+    this.color = Pastel.yellow,
+    this.height = 12,
+  });
 
   final double value; // 0 à 1
   final Color color;
@@ -505,26 +744,28 @@ class CartoonProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final c = Cartoon.of(context);
+    // Toute la largeur disponible, même dans une colonne alignée à gauche.
+    return SizedBox(
+      width: double.infinity,
       height: height,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(height / 2),
-        border: Border.all(color: Pastel.ink, width: 2),
-      ),
-      padding: const EdgeInsets.all(1.5),
-      child: FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: value.clamp(0.0, 1.0),
-        child: Container(
-          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(height / 2)),
+      child: CustomPaint(
+        painter: SketchPainter(line: c.line, fill: c.card, width: 1.4),
+        child: Padding(
+          padding: const EdgeInsets.all(2.5),
+          child: FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: value.clamp(0.0, 1.0),
+            child: ColoredBox(color: color),
+          ),
         ),
       ),
     );
   }
 }
 
-/// La barre d'onglets qui flotte au-dessus du contenu (comme sur Instagram).
+/// La barre d'onglets : une pilule fine au trait continu, icônes seules.
+/// L'onglet actif est entouré d'un rond de sa couleur.
 class FloatingTabBar extends StatelessWidget {
   const FloatingTabBar({super.key, required this.index, required this.onTap});
 
@@ -532,68 +773,80 @@ class FloatingTabBar extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const items = [
-    (Icons.auto_stories_outlined, 'Bibliothèque'),
-    (Icons.style_outlined, 'Révision'),
-    (Icons.edit_outlined, 'Cours'),
-    (Icons.person_outline, 'Profil'),
+    (Icons.auto_stories_outlined, 'Bibliothèque', Pastel.yellow),
+    (Icons.style_outlined, 'Révision', Pastel.pink),
+    (Icons.edit_outlined, 'Cours', Pastel.mint),
+    (Icons.person_outline, 'Profil', Pastel.lavender),
   ];
 
   /// Hauteur à laisser libre en bas des écrans pour ne pas passer sous la barre.
-  static const double reservedHeight = 104;
+  static const double reservedHeight = 88;
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-      child: Container(
-        height: 70,
-        decoration: BoxDecoration(
-          color: c.card,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: c.line, width: 2.5),
-          boxShadow: [BoxShadow(color: c.shadow, offset: const Offset(4, 4))],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Semantics(
-                selected: i == index,
-                button: true,
-                label: items[i].$2,
-                excludeSemantics: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => onTap(i),
-                  child: Container(
-                    width: 82,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: i == index ? Pastel.yellow : null,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: i == index ? Pastel.ink : Colors.transparent, width: 2.5),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(items[i].$1, size: 24, color: i == index ? Pastel.ink : c.mute),
-                        Text(
-                          items[i].$2,
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: i == index ? Pastel.ink : c.mute,
+      minimum: const EdgeInsets.only(bottom: 18),
+      child: SizedBox(
+        width: 280,
+        height: 52,
+        child: CustomPaint(
+          painter: SketchPainter(
+            line: c.line,
+            fill: c.card,
+            shape: SketchShape.pill,
+            seed: 7,
+            width: 1.4,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Semantics(
+                  selected: i == index,
+                  button: true,
+                  label: items[i].$2,
+                  excludeSemantics: true,
+                  // Pas de libellé visible : un appui long affiche le nom de l'onglet.
+                  child: Tooltip(
+                    message: items[i].$2,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => onTap(i),
+                      child: SizedBox(
+                        width: 52,
+                        height: 48,
+                        child: Center(
+                          child: SizedBox(
+                            width: 42,
+                            height: 36,
+                            child: CustomPaint(
+                              painter: i == index
+                                  ? SketchPainter(
+                                      line: c.line,
+                                      fill: items[i].$3,
+                                      shape: SketchShape.ellipse,
+                                      seed: i,
+                                      width: 1.4,
+                                    )
+                                  : null,
+                              child: Center(
+                                child: Icon(
+                                  items[i].$1,
+                                  size: 22,
+                                  color: i == index ? Pastel.ink : c.mute,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -602,7 +855,12 @@ class FloatingTabBar extends StatelessWidget {
 
 /// Un kanji coloré selon qu'il est déjà connu (vert, ✓) ou nouveau (rouge, +).
 class KanjiChip extends StatelessWidget {
-  const KanjiChip({super.key, required this.kanji, required this.known, this.onTap});
+  const KanjiChip({
+    super.key,
+    required this.kanji,
+    required this.known,
+    this.onTap,
+  });
 
   final String kanji;
   final bool known;
@@ -617,26 +875,92 @@ class KanjiChip extends StatelessWidget {
       button: onTap != null,
       label: '$kanji, ${known ? 'déjà appris' : 'nouveau'}',
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          // Taille minimale seulement : la case grandit avec le texte agrandi.
-          constraints: const BoxConstraints(minWidth: 62, minHeight: 70),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: line, width: 2.5),
+      child: CustomPaint(
+        painter: SketchPainter(line: line, fill: bg, seed: kanji.hashCode),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              // Taille minimale seulement : la case grandit avec le texte agrandi.
+              constraints: const BoxConstraints(minWidth: 62, minHeight: 70),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    kanji,
+                    style: TextStyle(
+                      fontFamily: japaneseFont,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: text,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    known ? '✓ appris' : '+ nouveau',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(kanji, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: text, height: 1.1)),
-              Text(known ? '✓ appris' : '+ nouveau',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: text)),
-            ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pastille de filtre (« Tous », « En cours »…) : nette, sans trait dessiné.
+class FilterPill extends StatelessWidget {
+  const FilterPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.color = Pastel.pink,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? color : c.card,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: selected ? c.line : c.mute.withValues(alpha: 0.4),
+            width: 1.5,
+          ),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: selected ? Pastel.ink : c.mute,
+              ),
+            ),
           ),
         ),
       ),
