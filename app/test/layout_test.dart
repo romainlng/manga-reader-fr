@@ -69,6 +69,9 @@ void main() {
           await t.tap(find.byTooltip(i), warnIfMissed: false);
           await t.pumpAndSettle();
         }
+        // Les réglages ne sont plus que sur le Profil.
+        await t.tap(find.byTooltip('Profil'), warnIfMissed: false);
+        await t.pumpAndSettle();
         await t.tap(find.byTooltip('Réglages').first);
         await t.pumpAndSettle();
         await t.pumpWidget(

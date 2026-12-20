@@ -10,7 +10,9 @@ import 'package:kana_app/main.dart';
 import 'package:kana_app/reading.dart';
 import 'package:kana_app/screens/bubble_panel.dart';
 import 'package:kana_app/screens/reader_screen.dart' show pageShift;
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:kana_app/ui/cartoon.dart';
+import 'package:kana_app/ui/snappy_physics.dart';
 import 'package:kana_app/vocab_deck.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,6 +53,8 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MangaApp(data: data));
+    await tester.tap(find.byTooltip('Profil')); // la roue n'est que sur le Profil
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Réglages'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sombre'));
@@ -67,6 +71,8 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MangaApp(data: data));
+    await tester.tap(find.byTooltip('Profil')); // la roue n'est que sur le Profil
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Réglages'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Traduction visible'));
@@ -80,6 +86,8 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MangaApp(data: data));
+    await tester.tap(find.byTooltip('Profil')); // la roue n'est que sur le Profil
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Réglages'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Entourer les bulles'));
@@ -161,6 +169,42 @@ void main() {
 }
 
 void swipeTests() {
+  // Glisser lentement puis s'arrêter avant de lâcher : aucun élan.
+  Future<void> slowDrag(WidgetTester tester, double dx) async {
+    final g = await tester.startGesture(tester.getCenter(find.byType(PageView)));
+    for (var i = 1; i <= 10; i++) {
+      await g.moveBy(Offset(dx / 10, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    await g.up();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('sans élan, 30 % de l’écran suffit pour changer d’onglet', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MangaApp(data: emptyData()));
+    await slowDrag(tester, -420 * 0.2); // 20 % : on reste
+    expect(find.text('Cartes du jour'), findsNothing);
+    await slowDrag(tester, -420 * 0.4); // 40 % (dont ~4 % de « zone morte » du doigt) : onglet suivant
+    expect(find.text('Cartes du jour'), findsOneWidget);
+    await slowDrag(tester, 420 * 0.4); // retour
+    expect(find.text('Cartes du jour'), findsNothing);
+  });
+
+  test('targetPage : seuil de 30 % dans le sens du glissement', () {
+    double t(double page, ScrollDirection d, [double v = 0]) =>
+        SnappyPageScrollPhysics.targetPage(page, d, v, 1);
+    expect(t(0.25, ScrollDirection.reverse), 0);
+    expect(t(0.31, ScrollDirection.reverse), 1);
+    expect(t(0.75, ScrollDirection.forward), 1);
+    expect(t(0.69, ScrollDirection.forward), 0);
+    expect(t(1.4, ScrollDirection.idle), 1);
+    expect(t(0.1, ScrollDirection.reverse, 500), 1); // lancer
+  });
+
   testWidgets('glisser vers la gauche passe à l’onglet suivant, vers la droite revient', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(420, 900));

@@ -13,6 +13,8 @@
 // écrans n'aient presque rien à changer.
 
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' show PointMode;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -58,7 +60,7 @@ class Cartoon extends ThemeExtension<Cartoon> {
     required this.dot,
   });
 
-  /// dot : couleur des carreaux du fond ; shadow n'est plus dessinée (gardée
+  /// dot : couleur du grain du fond ; shadow n'est plus dessinée (gardée
   /// pour les écrans qui la lisent encore).
   final Color bg, card, soft, ink, mute, line, shadow, dot;
 
@@ -359,7 +361,10 @@ class SketchPainter extends CustomPainter {
       old.dashed != dashed;
 }
 
-/// Fond papier à petits carreaux (le nom vient de l'ancien fond tramé).
+/// Fond « papier uni » (maquette v11, choix A du 20 déc) : la couleur du
+/// thème et un grain très léger, des points d'un pixel semés au hasard.
+/// Graine fixe : le grain ne bouge pas d'un affichage à l'autre.
+/// (Le nom vient de l'ancien fond tramé.)
 class Halftone extends StatelessWidget {
   const Halftone({super.key, required this.child});
 
@@ -368,30 +373,41 @@ class Halftone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    return CustomPaint(painter: _GridPainter(c.dot), child: child);
+    return CustomPaint(
+      // RepaintBoundary : le grain n'est redessiné que si la taille change.
+      painter: _GrainPainter(c.dot),
+      isComplex: true,
+      child: RepaintBoundary(child: child),
+    );
   }
 }
 
-class _GridPainter extends CustomPainter {
-  _GridPainter(this.color);
+class _GrainPainter extends CustomPainter {
+  _GrainPainter(this.color);
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1;
-    const step = 18.0;
-    for (var y = 0.0; y < size.height; y += step) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    final r = math.Random(7);
+    // Un point pour environ 90 px² : ~3 600 points sur un téléphone.
+    final n = (size.width * size.height / 90).round();
+    final points = Float32List(n * 2);
+    for (var i = 0; i < n; i++) {
+      points[2 * i] = r.nextDouble() * size.width;
+      points[2 * i + 1] = r.nextDouble() * size.height;
     }
-    for (var x = 0.0; x < size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
+    canvas.drawRawPoints(
+      PointMode.points,
+      points,
+      Paint()
+        ..color = color
+        ..strokeWidth = 1.1
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   @override
-  bool shouldRepaint(_GridPainter old) => old.color != color;
+  bool shouldRepaint(_GrainPainter old) => old.color != color;
 }
 
 /// Une carte au trait dessiné. Blanche par défaut : la couleur est réservée
@@ -653,21 +669,26 @@ class ScreenHeader extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Row(
-        children: [
-          side(leading, Alignment.centerLeft),
-          // Le titre rapetisse s'il manque de place (texte agrandi du téléphone).
-          // Expanded (et non Flexible) : les deux côtés gardent la même
-          // largeur, donc le titre reste au centre de l'écran.
-          Expanded(
-            flex: 2,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: StickerTitle(title, color: color),
+      // Hauteur d'un bouton même sans bouton : les titres restent alignés
+      // d'un onglet à l'autre.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 46),
+        child: Row(
+          children: [
+            side(leading, Alignment.centerLeft),
+            // Le titre rapetisse s'il manque de place (texte agrandi du téléphone).
+            // Expanded (et non Flexible) : les deux côtés gardent la même
+            // largeur, donc le titre reste au centre de l'écran.
+            Expanded(
+              flex: 2,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: StickerTitle(title, color: color),
+              ),
             ),
-          ),
-          side(actions, Alignment.centerRight),
-        ],
+            side(actions, Alignment.centerRight),
+          ],
+        ),
       ),
     );
   }
@@ -703,7 +724,10 @@ class SectionTitle extends StatelessWidget {
               ),
             ),
           ),
-          if (trailing != null) ...[const SizedBox(width: 12), Flexible(flex: 2, child: trailing!)],
+          if (trailing != null) ...[
+            const SizedBox(width: 12),
+            Flexible(flex: 2, child: trailing!),
+          ],
         ],
       ),
     );

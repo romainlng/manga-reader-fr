@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../app_data.dart';
 import '../course/kanji_lessons.dart';
 import '../ui/cartoon.dart';
-import 'app_settings_screen.dart';
 import 'kana_course_screen.dart';
 import 'kanji_lesson_screen.dart';
 
@@ -64,15 +63,6 @@ class _CourseScreenState extends State<CourseScreen> {
         ScreenHeader(
           title: 'Cours',
           color: Pastel.mint,
-          actions: [
-            SquareIconButton(
-              icon: Icons.settings_outlined,
-              tooltip: 'Réglages',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => AppSettingsScreen(data: data)),
-              ),
-            ),
-          ],
         ),
         const SizedBox(height: 18),
         _Lesson(
