@@ -4,8 +4,13 @@
 // Règle (demandée par Romain) :
 //   - geste LENT : il faut glisser au moins la moitié de l'écran (50 %) ;
 //   - geste RAPIDE (doigt lancé à plus de [fastVelocity] pixels par
-//     seconde) : 20 % de l'écran suffisent, dans le sens du lancer.
-// En dessous de 20 %, même un lancer rapide revient sur l'onglet de départ.
+//     seconde) : 8 % de l'écran suffisent (~30 dp), dans le sens du lancer.
+//     D'abord 20 % : trop pour un petit coup de pouce (un sur deux était
+//     refusé), ramené à 8 % le 20 déc.
+// En dessous, même un lancer rapide revient sur l'onglet de départ (évite
+// de changer d'onglet en voulant faire défiler la page de haut en bas).
+// main.dart compte aussi les premiers pixels du geste
+// (dragStartBehavior: down), sinon la « zone morte » du doigt est perdue.
 //
 // Autres réglages :
 //   - le ressort qui cale la page est 4 fois plus raide que celui de Flutter
@@ -27,7 +32,7 @@ class SnappyPageScrollPhysics extends PageScrollPhysics {
   static const double fastVelocity = 400;
 
   /// Part de l'écran à glisser pour un geste rapide.
-  static const double fastThreshold = 0.2;
+  static const double fastThreshold = 0.08;
 
   @override
   SnappyPageScrollPhysics applyTo(ScrollPhysics? ancestor) =>

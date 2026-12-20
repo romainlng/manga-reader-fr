@@ -186,41 +186,41 @@ void swipeTests() {
     await tester.pumpAndSettle();
   }
 
-  // Les distances comptent la « zone morte » du doigt (~18 px, soit ~4 %),
-  // que Flutter ne fait pas bouger.
+  // Distances en part de l'écran (420 px). La « zone morte » du doigt est
+  // comptée (dragStartBehavior: down dans main.dart).
   testWidgets('geste lent : il faut la moitié de l’écran', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MangaApp(data: emptyData()));
-    await slowDrag(tester, -420 * 0.4); // ~36 % : on reste
+    await slowDrag(tester, -420 * 0.4); // 40 % : on reste
     expect(find.text('Cartes du jour'), findsNothing);
-    await slowDrag(tester, -420 * 0.6); // ~56 % : onglet suivant
+    await slowDrag(tester, -420 * 0.6); // 60 % : onglet suivant
     expect(find.text('Cartes du jour'), findsOneWidget);
   });
 
-  testWidgets('geste rapide : 20 % de l’écran suffisent', (tester) async {
+  testWidgets('geste rapide : 8 % de l’écran suffisent', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MangaApp(data: emptyData()));
-    await fastDrag(tester, -420 * 0.1); // ~6 % : on reste
+    await fastDrag(tester, -420 * 0.06); // 6 % : on reste
     expect(find.text('Cartes du jour'), findsNothing);
-    await fastDrag(tester, -420 * 0.28); // ~24 % : onglet suivant
+    await fastDrag(tester, -420 * 0.12); // 12 % : onglet suivant
     expect(find.text('Cartes du jour'), findsOneWidget);
-    await fastDrag(tester, 420 * 0.28); // retour
+    await fastDrag(tester, 420 * 0.12); // retour
     expect(find.text('Cartes du jour'), findsNothing);
   });
 
-  test('targetPage : 50 % lent, 20 % rapide, dans le sens du lancer', () {
+  test('targetPage : 50 % lent, 8 % rapide, dans le sens du lancer', () {
     double t(double page, double v) => SnappyPageScrollPhysics.targetPage(page, v);
     expect(t(0.45, 0), 0);
     expect(t(0.55, 0), 1);
     expect(t(0.3, 200), 0); // pas assez rapide
-    expect(t(0.19, 800), 0);
-    expect(t(0.21, 800), 1);
-    expect(t(0.81, -800), 1);
-    expect(t(0.79, -800), 0);
+    expect(t(0.07, 800), 0);
+    expect(t(0.09, 800), 1);
+    expect(t(0.93, -800), 1);
+    expect(t(0.91, -800), 0);
   });
 
   testWidgets('glisser vers la gauche passe à l’onglet suivant, vers la droite revient', (tester) async {
