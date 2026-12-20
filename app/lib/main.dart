@@ -1,6 +1,7 @@
 // Point d'entrée : charge les données puis ouvre l'appli à 4 onglets
 // (Bibliothèque, Révision, Cours, Profil), dans le style « cartoon pastel ».
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_data.dart';
@@ -105,6 +106,9 @@ class _HomeShellState extends State<HomeShell> {
                   // ignore la nôtre. Le calage page par page est fait par
                   // SnappyPageScrollPhysics (50 % lent, 20 % rapide).
                   pageSnapping: false,
+                  // Le geste compte depuis le premier contact, « zone morte »
+                  // du doigt comprise : un petit coup de pouce va plus loin.
+                  dragStartBehavior: DragStartBehavior.down,
                   physics: const SnappyPageScrollPhysics(),
                   onPageChanged: (i) => setState(() => _tab = i),
                   children: [
