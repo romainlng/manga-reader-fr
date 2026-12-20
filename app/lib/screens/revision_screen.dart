@@ -9,7 +9,6 @@ import '../review_screen.dart';
 import '../ui/cartoon.dart';
 import '../ui/drawings.dart';
 import '../vocab_screen.dart';
-import 'app_settings_screen.dart';
 
 class RevisionScreen extends StatefulWidget {
   const RevisionScreen({super.key, required this.data});
@@ -53,13 +52,6 @@ class _RevisionScreenState extends State<RevisionScreen> {
         ScreenHeader(
           title: 'Révision',
           color: Pastel.pink,
-          actions: [
-            SquareIconButton(
-              icon: Icons.settings_outlined,
-              tooltip: 'Réglages',
-              onPressed: () => _push(AppSettingsScreen(data: data)),
-            ),
-          ],
         ),
         const SizedBox(height: 18),
         Padding(

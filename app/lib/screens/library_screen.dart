@@ -13,7 +13,6 @@ import '../storage.dart';
 import '../ui/cartoon.dart';
 import '../ui/cover_doodle.dart';
 import '../ui/text_prompt.dart';
-import 'app_settings_screen.dart';
 import 'catalog_screen.dart';
 import 'reader_screen.dart';
 
@@ -244,9 +243,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (mounted) setState(() {}); // une BD téléchargée apparaît dans la bibliothèque
   }
 
-  void _openSettings() =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AppSettingsScreen(data: widget.data)));
-
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
@@ -266,6 +262,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
               color: Pastel.pink,
               onPressed: _add,
             ),
+          ],
+          // Les réglages ne sont plus que sur le Profil (choix du 20 déc).
+          actions: [
             SquareIconButton(
               icon: Icons.auto_stories_outlined,
               tooltip: 'Catalogue gratuit',
@@ -273,7 +272,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
               onPressed: _openCatalog,
             ),
           ],
-          actions: [SquareIconButton(icon: Icons.settings_outlined, tooltip: 'Réglages', onPressed: _openSettings)],
         ),
         if (current != null)
           Padding(
