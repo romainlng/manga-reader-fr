@@ -34,6 +34,7 @@
 | `server/` | Serveur Python : modèles, pipeline OCR → mots → dictionnaire, API |
 | `app/` | Appli mobile Flutter (Dart) |
 | `catalog/` | Sources du catalogue gratuit : histoires écrites pour le projet, liste des contes du domaine public |
+| `course/` | Données du cours de grammaire : vocabulaire JLPT N5/N4 trié par fréquence (CC BY-SA 4.0) |
 | `tests/` | Tests `pytest` |
 
 ## Feuille de route
@@ -506,6 +507,22 @@ python scripts/build_catalog.py            # télécharge les contes Aozora (cac
 python scripts/build_catalog.py --offline  # sans réseau : histoires locales + contes déjà en cache
 ```
 
+### Cours de grammaire
+
+Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propose donc un parcours de **48 unités de 5 à 8 minutes en 6 paliers, de zéro à A2** (à peu près le JLPT N4). Le palier 1 (unités 1 à 8, « Se présenter ») est écrit ; les paliers 2 à 6 suivront.
+
+**Comment une unité marche.** Toujours 5 étapes : les mots (8 au plus, avec la voix) ; une petite scène à écouter, traduction cachée ; la règle en 3 lignes de français simple et le piège courant ; 8 à 9 exercices dont l'effort monte (écouter et choisir, choisir la particule, remettre les mots dans l'ordre, écrire la phrase) ; le bilan. Une réponse fausse montre pourquoi et la question revient à la fin. Les mots de l'unité rejoignent la collection et sont révisés avec FSRS.
+
+**Pourquoi cet ordre.** Le plan s'appuie sur la recherche : se tester et espacer les révisions sont les techniques les plus efficaces (Dunlosky et al., 2013) ; une règle dite explicitement aide plus qu'une règle à deviner ; les apprenants du japonais acquièrent les formes dans un ordre fixe (forme en ます, puis forme en て, puis donner/recevoir et passif ; théorie de la processabilité, Iwasaki 2013), que les paliers suivent. La forme neutre, celle des mangas, arrive au palier 4, plus tôt que dans les manuels.
+
+**Écrire sans clavier japonais.** On tape en romaji sur le clavier habituel et l'appli écrit en hiragana pendant la frappe (`app/lib/course/romaji.dart`) : « tabemasu » → たべます, « kitte » → きって, « konnichiha » → こんにちは. Les particules se tapent comme au clavier japonais (は = « ha ») ; « wa » est accepté, avec une remarque.
+
+**La voix.** La synthèse vocale d'Android (paquet `flutter_tts`) lit les mots, la scène et les phrases d'écoute. Il suffit d'avoir téléchargé la voix japonaise dans les réglages du téléphone (Samsung : Paramètres > Gestion globale > Synthèse vocale).
+
+**Le vocabulaire.** `scripts/build_vocab.py` prend les listes JLPT N5 et N4 de Jonathan Waller (1 386 mots) et les trie par fréquence réelle (wordfreq : sous-titres, Wikipédia, web) dans `course/vocab_n5n4.tsv`. Les mots des unités en viennent ; un test vérifie qu'aucun mot ne sort de la liste sans raison écrite (formules comme はじめまして, nationalités en 〜じん).
+
+**Mesures.** Histoire du palier 1 (« 新しい友達 ») : 102 mots sur 103 déjà vus dans les unités (99 %, cible 98 %), mesuré par `app/test/grammar_test.dart`. À mesurer sur le téléphone : réussite au premier essai par unité (cible 75 à 90 %), durée d'une unité (cible 8 min ou moins).
+
 ## Données, modèles et licences
 
 Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les données et modèles tiers gardent leur propre licence ; ils sont téléchargés par script et ne sont pas versionnés ici.
@@ -525,6 +542,9 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [Aozora Bunko](https://www.aozora.gr.jp) | Contes du domaine public (catalogue) | Domaine public | On garde la notice de fin (édition source, bénévoles), visible dans « Crédits » |
 | [Pepper&Carrot](https://www.peppercarrot.com) (David Revoy) | BD du catalogue, téléchargée à la demande | CC BY 4.0 | Créditer l'auteur et les traducteurs (écran du catalogue) |
 | Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yomu » |
+| Listes JLPT N5/N4 de [Jonathan Waller](https://www.tanos.co.uk/jlpt/) (version CSV [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list)) | Mots du cours de grammaire | CC BY | Créditer l'auteur (`course/LICENCE.md`) |
+| [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer) | Ordre des mots par fréquence | Données CC BY-SA 4.0 (code Apache-2.0) | `course/vocab_n5n4.tsv` est donc sous CC BY-SA 4.0 |
+| [flutter_tts](https://pub.dev/packages/flutter_tts) | Voix japonaise (synthèse du téléphone) | MIT | Garder l'avis de licence |
 
 Le dictionnaire fusionné `data/dict.sqlite` dérive de JMdict : s'il était un
 jour publié, ce serait sous CC BY-SA 4.0, avec attribution à l'EDRDG.

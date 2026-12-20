@@ -27,6 +27,7 @@ Future<void> main() async {
     library: await loadLibrary(),
     prefs: await AppPrefs.load(),
     course: await loadCourse(),
+    grammar: await loadGrammar(),
   );
   runApp(MangaApp(data: data));
 }

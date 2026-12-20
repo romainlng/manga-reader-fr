@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'course/course_progress.dart';
+import 'course/grammar.dart';
 import 'deck.dart';
 import 'library.dart';
 import 'vocab_deck.dart';
@@ -90,4 +91,23 @@ Future<CourseProgress> loadCourse() async {
 Future<void> saveCourse(CourseProgress course) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(_courseKey, jsonEncode(course.toJson()));
+}
+
+const String _grammarKey = 'grammar_v1';
+
+Future<GrammarProgress> loadGrammar() async {
+  final prefs = await SharedPreferences.getInstance();
+  final text = prefs.getString(_grammarKey);
+  if (text == null) return GrammarProgress();
+  try {
+    return GrammarProgress.fromJson(jsonDecode(text) as List<dynamic>);
+  } catch (e) {
+    debugPrint('Avancée en grammaire illisible, on repart de zéro : $e');
+    return GrammarProgress();
+  }
+}
+
+Future<void> saveGrammar(GrammarProgress grammar) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_grammarKey, jsonEncode(grammar.toJson()));
 }
