@@ -9,6 +9,7 @@ import 'package:kana_app/library.dart';
 import 'package:kana_app/main.dart';
 import 'package:kana_app/reading.dart';
 import 'package:kana_app/screens/bubble_panel.dart';
+import 'package:kana_app/screens/reader_screen.dart' show pageShift;
 import 'package:kana_app/ui/cartoon.dart';
 import 'package:kana_app/vocab_deck.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +74,37 @@ void main() {
     expect(data.prefs.showTranslation, isTrue);
   });
 
+  testWidgets('Réglages : bulles entourées par défaut, enlevables', (tester) async {
+    final data = emptyData();
+    expect(data.prefs.showBubbles, isTrue);
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MangaApp(data: data));
+    await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Entourer les bulles'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Entourer les bulles'));
+    await tester.pumpAndSettle();
+    expect(data.prefs.showBubbles, isFalse);
+  });
+
+  group('pageShift (la bulle lue reste au-dessus de la fiche)', () {
+    // Photo dessinée sur 400 x 800 px à partir du haut de l'écran.
+    const dest = Rect.fromLTWH(0, 0, 400, 800);
+    test('bulle déjà visible : la page ne bouge pas', () {
+      expect(pageShift(const Rect.fromLTRB(0.1, 0.1, 0.3, 0.2), dest, visibleHeight: 360), 0);
+    });
+    test('bulle cachée par la fiche : la page remonte juste assez', () {
+      // Bas de la bulle à 640 px, 360 px visibles, marge 12 : 640 + 12 - 360.
+      expect(pageShift(const Rect.fromLTRB(0.1, 0.7, 0.3, 0.8), dest, visibleHeight: 360), 292);
+    });
+    test('bulle plus haute que la zone visible : son haut reste à l’écran', () {
+      // Haut à 160 px : on remonte au plus de 160 - 12.
+      expect(pageShift(const Rect.fromLTRB(0.1, 0.2, 0.3, 0.9), dest, visibleHeight: 300), 148);
+    });
+  });
+
   testWidgets('panneau de bulle : kanji nouveau en rouge, ajout, grammaire', (tester) async {
     final reading = Reading.fromJson(sample);
     List<Word>? added;
@@ -97,12 +129,13 @@ void main() {
             onAddWords: (w) => added = w,
             onEdit: () {},
             onClose: () {},
-            bottom: const SizedBox.shrink(),
           ),
         ),
       ),
     ));
     expect(find.text('BULLE 2 / 5'), findsOneWidget);
+    // Flèches de bulle : sans voisine fournie, désactivées (pas d'erreur).
+    expect(find.byTooltip('Bulle suivante'), findsOneWidget);
     // Traduction cachée par défaut ; un toucher la révèle, un autre la recache.
     expect(find.textContaining('Tu as mangé'), findsNothing);
     await tester.tap(find.text('Voir la traduction'));

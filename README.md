@@ -249,8 +249,11 @@ manga-ocr préfère.
 4. **Ordre de lecture japonais** : on prend la bulle la plus haute ; toutes
    celles qui commencent au-dessus de son milieu forment une « rangée », lue de
    **droite à gauche** ; puis on passe à la rangée suivante.
-5. L'appli dessine les cadres numérotés. Toucher une bulle envoie son cadre à
-   `POST /read` (OCR + mots) ; « Bulle suivante » lit la suivante dans l'ordre.
+5. La page s'affiche en grand ; l'appli entoure et numérote les bulles (réglage
+   « Entourer les bulles », désactivable). Toucher une bulle envoie son cadre à
+   `POST /read` (OCR + mots) et ouvre sa fiche, qui glisse du bas par-dessus la
+   page (la page remonte pour garder la bulle visible) ; ses flèches passent à
+   la bulle voisine dans l'ordre.
    Une bulle oubliée s'entoure encore du doigt (« Lire le cadre »).
 6. **Page voisine visible** (livre ouvert) : le bouton de recadrage ✂ permet
    d'entourer la page à lire. L'appli envoie ce cadre à `/detect`, qui ne
