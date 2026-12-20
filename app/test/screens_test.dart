@@ -10,7 +10,6 @@ import 'package:kana_app/main.dart';
 import 'package:kana_app/reading.dart';
 import 'package:kana_app/screens/bubble_panel.dart';
 import 'package:kana_app/screens/reader_screen.dart' show pageShift;
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:kana_app/ui/cartoon.dart';
 import 'package:kana_app/ui/snappy_physics.dart';
 import 'package:kana_app/vocab_deck.dart';
@@ -181,28 +180,47 @@ void swipeTests() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('sans élan, 30 % de l’écran suffit pour changer d’onglet', (tester) async {
+  // Geste rapide : le doigt parcourt la distance en 80 ms (> 400 px/s).
+  Future<void> fastDrag(WidgetTester tester, double dx) async {
+    await tester.timedDrag(find.byType(PageView), Offset(dx, 0), const Duration(milliseconds: 80));
+    await tester.pumpAndSettle();
+  }
+
+  // Les distances comptent la « zone morte » du doigt (~18 px, soit ~4 %),
+  // que Flutter ne fait pas bouger.
+  testWidgets('geste lent : il faut la moitié de l’écran', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(MangaApp(data: emptyData()));
-    await slowDrag(tester, -420 * 0.2); // 20 % : on reste
+    await slowDrag(tester, -420 * 0.4); // ~36 % : on reste
     expect(find.text('Cartes du jour'), findsNothing);
-    await slowDrag(tester, -420 * 0.4); // 40 % (dont ~4 % de « zone morte » du doigt) : onglet suivant
+    await slowDrag(tester, -420 * 0.6); // ~56 % : onglet suivant
     expect(find.text('Cartes du jour'), findsOneWidget);
-    await slowDrag(tester, 420 * 0.4); // retour
+  });
+
+  testWidgets('geste rapide : 20 % de l’écran suffisent', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MangaApp(data: emptyData()));
+    await fastDrag(tester, -420 * 0.1); // ~6 % : on reste
+    expect(find.text('Cartes du jour'), findsNothing);
+    await fastDrag(tester, -420 * 0.28); // ~24 % : onglet suivant
+    expect(find.text('Cartes du jour'), findsOneWidget);
+    await fastDrag(tester, 420 * 0.28); // retour
     expect(find.text('Cartes du jour'), findsNothing);
   });
 
-  test('targetPage : seuil de 30 % dans le sens du glissement', () {
-    double t(double page, ScrollDirection d, [double v = 0]) =>
-        SnappyPageScrollPhysics.targetPage(page, d, v, 1);
-    expect(t(0.25, ScrollDirection.reverse), 0);
-    expect(t(0.31, ScrollDirection.reverse), 1);
-    expect(t(0.75, ScrollDirection.forward), 1);
-    expect(t(0.69, ScrollDirection.forward), 0);
-    expect(t(1.4, ScrollDirection.idle), 1);
-    expect(t(0.1, ScrollDirection.reverse, 500), 1); // lancer
+  test('targetPage : 50 % lent, 20 % rapide, dans le sens du lancer', () {
+    double t(double page, double v) => SnappyPageScrollPhysics.targetPage(page, v);
+    expect(t(0.45, 0), 0);
+    expect(t(0.55, 0), 1);
+    expect(t(0.3, 200), 0); // pas assez rapide
+    expect(t(0.19, 800), 0);
+    expect(t(0.21, 800), 1);
+    expect(t(0.81, -800), 1);
+    expect(t(0.79, -800), 0);
   });
 
   testWidgets('glisser vers la gauche passe à l’onglet suivant, vers la droite revient', (tester) async {
