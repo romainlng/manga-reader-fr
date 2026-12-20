@@ -1,0 +1,249 @@
+{
+ "stories": [
+  {
+   "id": "mike",
+   "file": "histoires/mike.txt",
+   "level": "debutant",
+   "titleFr": "La journée de Mike",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+  },
+  {
+   "id": "ame",
+   "file": "histoires/ame.txt",
+   "level": "debutant",
+   "titleFr": "Un jour de pluie",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+  },
+  {
+   "id": "panya",
+   "file": "histoires/panya.txt",
+   "level": "debutant",
+   "titleFr": "La boulangerie",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+  },
+  {
+   "id": "kazoku",
+   "file": "histoires/kazoku.txt",
+   "level": "debutant",
+   "titleFr": "Ma famille",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+  },
+  {
+   "id": "tsuki",
+   "file": "histoires/tsuki.txt",
+   "level": "debutant",
+   "titleFr": "Le lapin qui regarde la lune",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+  },
+  {
+   "id": "momotaro",
+   "file": "histoires/momotaro.txt",
+   "level": "debutant",
+   "titleFr": "Momotarō (conte, version simple)",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+  },
+  {
+   "id": "kasajizo",
+   "file": "histoires/kasajizo.txt",
+   "level": "debutant",
+   "titleFr": "Les chapeaux des jizō (conte, version simple)",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+  },
+  {
+   "id": "tebukuro",
+   "aozora": "https://www.aozora.gr.jp/cards/000121/card637.html",
+   "level": "debutant_avance",
+   "titleFr": "Acheter des moufles",
+   "author": "新美南吉 (Niimi Nankichi)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "新美南吉 (Niimi Nankichi), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "gongitsune",
+   "aozora": "https://www.aozora.gr.jp/cards/000121/card628.html",
+   "level": "debutant_avance",
+   "titleFr": "Gon le renard",
+   "author": "新美南吉 (Niimi Nankichi)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "新美南吉 (Niimi Nankichi), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "k_momotaro",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card18376.html",
+   "level": "debutant_avance",
+   "titleFr": "Momotarō",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "issunboshi",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card43457.html",
+   "level": "debutant_avance",
+   "titleFr": "Le petit Issun-bōshi",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "urashima",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card3390.html",
+   "level": "debutant_avance",
+   "titleFr": "Urashima Tarō",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "shitakiri",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card18378.html",
+   "level": "debutant_avance",
+   "titleFr": "Le moineau à la langue coupée",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "kachikachi",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card18377.html",
+   "level": "debutant_avance",
+   "titleFr": "La montagne Kachi-kachi",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "hanasaka",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card3391.html",
+   "level": "debutant_avance",
+   "titleFr": "Le vieux qui faisait fleurir les arbres",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "kobutori",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card43461.html",
+   "level": "debutant_avance",
+   "titleFr": "Le vieux à la bosse",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "sarukani",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card18334.html",
+   "level": "debutant_avance",
+   "titleFr": "La guerre du singe et du crabe",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "bunbuku",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card18336.html",
+   "level": "debutant_avance",
+   "titleFr": "La bouilloire Bunbuku",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "kintaro",
+   "aozora": "https://www.aozora.gr.jp/cards/000329/card18337.html",
+   "level": "debutant_avance",
+   "titleFr": "Kintarō",
+   "author": "楠山正雄 (Kusuyama Masao)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "楠山正雄 (Kusuyama Masao), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "chumon",
+   "aozora": "https://www.aozora.gr.jp/cards/000081/card43754.html",
+   "level": "debutant_avance",
+   "titleFr": "Le restaurant aux nombreuses commandes",
+   "author": "宮沢賢治 (Miyazawa Kenji)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "宮沢賢治 (Miyazawa Kenji), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "donguri",
+   "aozora": "https://www.aozora.gr.jp/cards/000081/card43752.html",
+   "level": "debutant_avance",
+   "titleFr": "Les glands et le chat sauvage",
+   "author": "宮沢賢治 (Miyazawa Kenji)",
+   "license": "Domaine public",
+   "ai": false,
+   "credit": "宮沢賢治 (Miyazawa Kenji), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  }
+ ],
+ "comics": [
+  {
+   "id": "peppercarrot",
+   "kind": "peppercarrot",
+   "title": "Pepper&Carrot",
+   "titleFr": "Pepper&Carrot (BD, ~40 épisodes)",
+   "level": "debutant_avance",
+   "author": "David Revoy",
+   "license": "CC BY 4.0",
+   "credit": "Pepper&Carrot, David Revoy et les traducteurs bénévoles, www.peppercarrot.com, licence CC BY 4.0.",
+   "sourceUrl": "https://www.peppercarrot.com/ja/"
+  },
+  {
+   "id": "globalstorybooks",
+   "kind": "soon",
+   "title": "Global Storybooks",
+   "titleFr": "Albums illustrés avec audio",
+   "level": "debutant",
+   "author": "Global Storybooks",
+   "license": "CC BY 3.0",
+   "credit": "Global Storybooks (global-asp.github.io), licence CC BY 3.0.",
+   "sourceUrl": "https://global-asp.github.io/storybooks-english/"
+  },
+  {
+   "id": "blackjack",
+   "kind": "soon",
+   "title": "ブラックジャックによろしく",
+   "titleFr": "Blackjack ni Yoroshiku (13 tomes, avancé)",
+   "level": "avance",
+   "author": "佐藤秀峰 (Shuho Sato)",
+   "license": "Réutilisation libre",
+   "credit": "ブラックジャックによろしく　佐藤秀峰",
+   "sourceUrl": "https://densho810.com/free/"
+  }
+ ]
+}

@@ -13,6 +13,7 @@ import '../storage.dart';
 import '../ui/cartoon.dart';
 import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
+import 'catalog_screen.dart';
 import 'reader_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -216,6 +217,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
+  Future<void> _openCatalog() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => CatalogScreen(data: widget.data)));
+    if (mounted) setState(() {}); // une BD téléchargée apparaît dans la bibliothèque
+  }
+
   void _openSettings() => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => AppSettingsScreen(data: widget.data)));
 
@@ -236,6 +243,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
               color: Pastel.pink,
               onPressed: _add,
             ),
+            SquareIconButton(
+              icon: Icons.auto_stories_outlined,
+              tooltip: 'Catalogue gratuit',
+              color: Pastel.mint,
+              onPressed: _openCatalog,
+            ),
             SquareIconButton(icon: Icons.settings_outlined, tooltip: 'Réglages', onPressed: _openSettings),
           ],
         ),
@@ -251,7 +264,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
               color: Pastel.yellow,
               child: Text(
                 'Ta bibliothèque est vide.\nTouche « + » pour photographier une page de ton manga '
-                'ou importer des captures. Les pages restent sur ton téléphone.',
+                'ou importer des captures. Les pages restent sur ton téléphone.\n'
+                'Pour commencer sans ton manga : touche le livre vert, le catalogue gratuit.',
                 style: const TextStyle(color: Pastel.ink, fontSize: 15, height: 1.4),
               ),
             ),
