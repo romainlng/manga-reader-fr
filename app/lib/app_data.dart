@@ -2,6 +2,7 @@
 // partagé par les écrans.
 
 import 'app_prefs.dart';
+import 'course/course_progress.dart';
 import 'deck.dart';
 import 'kana_data.dart';
 import 'library.dart';
@@ -9,12 +10,14 @@ import 'progress.dart';
 import 'vocab_deck.dart';
 
 class AppData {
-  AppData({required this.deck, required this.vocab, required this.library, required this.prefs});
+  AppData({required this.deck, required this.vocab, required this.library, required this.prefs, CourseProgress? course})
+      : course = course ?? CourseProgress();
 
   final Deck deck; // les kana
   final VocabDeck vocab; // les mots ajoutés depuis les bulles
   final Library library; // les mangas et leurs pages
   final AppPrefs prefs;
+  final CourseProgress course; // les leçons de kanji terminées
 
   Set<DateTime> get days => activeDays([...deck.logs, ...vocab.logs]);
 
@@ -28,8 +31,9 @@ class AppData {
 
   int wordsDue(DateTime nowUtc) => vocab.dueNow(nowUtc).length;
 
-  /// Kanji présents dans au moins un mot de la collection.
-  Set<String> get knownKanjiSet => knownKanji(vocab.words.values.map((w) => w.word));
+  /// Kanji connus : appris dans une leçon, ou présents dans au moins un mot
+  /// de la collection.
+  Set<String> get knownKanjiSet => {...course.learnedKanji, ...knownKanji(vocab.words.values.map((w) => w.word))};
 
   int get hiraganaIntroduced => deck.cards.keys.where((id) => !allKana[id].isKatakana).length;
 

@@ -67,13 +67,20 @@ class Deck {
     if (rowsIntroduced == kanaRows.length) return false; // tout est appris
     if (lastNewRowDay == today) return false; // déjà fait aujourd'hui
     if (dueNow(now).length > maxDueForNewRow) return false; // trop de retard
+    return introduceNextRow(now);
+  }
 
+  /// Introduit la rangée suivante tout de suite, sans les limites de
+  /// [maybeIntroduceNewRow] : c'est l'élève qui la demande, depuis la leçon
+  /// de cette rangée (onglet Cours). Renvoie false si tout est déjà appris.
+  bool introduceNextRow(DateTime now) {
+    if (rowsIntroduced == kanaRows.length) return false;
     for (final kana in kanaRows[rowsIntroduced]) {
       // due: now -> la nouvelle carte est à réviser tout de suite.
       cards[kana.id] = Card(cardId: kana.id, due: now);
     }
     rowsIntroduced++;
-    lastNewRowDay = today;
+    lastNewRowDay = _localDay(now);
     return true;
   }
 

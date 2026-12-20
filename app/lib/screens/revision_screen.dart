@@ -1,4 +1,4 @@
-// Onglet Révision : la série de jours 🔥, les cartes du jour (mots puis kana)
+// Onglet Révision : la série de jours (flamme dessinée), les cartes du jour (mots puis kana)
 // et ta collection (kanji connus, mots, kana).
 
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +7,7 @@ import '../app_data.dart';
 import '../progress.dart';
 import '../review_screen.dart';
 import '../ui/cartoon.dart';
+import '../ui/drawings.dart';
 import '../vocab_screen.dart';
 import 'app_settings_screen.dart';
 
@@ -178,7 +179,7 @@ class _StreakCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text('🔥', style: TextStyle(fontSize: 40)),
+              FlameIcon(size: 46, lit: streak > 0),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

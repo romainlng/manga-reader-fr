@@ -9,11 +9,11 @@ L'appli a 4 onglets, dans une barre qui flotte en bas de l'écran :
   traduction française (cachée : « Voir la traduction » la révèle) et trois
   onglets : Mots, Kanji (vert = déjà dans ta collection, rouge = nouveau)
   et Grammaire.
-- **Révision** : la série de jours 🔥, les cartes du jour (mots puis kana) et
-  ta collection.
-- **Cours** : premiers pas, hiragana, katakana ; les leçons de premiers kanji
-  arrivent ensuite.
-- **Profil** : pseudo, chiffres, badges. La roue ⚙ ouvre les Réglages (thème
+- **Révision** : la série de jours (flamme dessinée), les cartes du jour (mots
+  puis kana) et ta collection.
+- **Cours** : premiers pas, leçons de hiragana et de katakana (rangée par
+  rangée), et les 80 premiers kanji en 10 leçons (voir « Les cours »).
+- **Profil** : pseudo, chiffres, 20 badges dessinés. La roue ⚙ ouvre les Réglages (thème
   clair / sombre / auto, furigana, traduction visible ou cachée, serveur).
 
 Les pages restent sur le téléphone (dossier privé de l'appli), jamais sur
@@ -48,11 +48,19 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/ui/cartoon.dart` | la direction artistique : couleurs pastel, thème clair/sombre, boutons, cartes, barre d'onglets flottante |
 | `lib/ui/text_prompt.dart` | boîte de saisie réutilisable (titre, pseudo, texte d'une bulle) |
 | `lib/screens/library_screen.dart` | onglet Bibliothèque (couvertures, import de pages) |
-| `lib/screens/reader_screen.dart` | lecture d'une page : bulles, cadre au doigt, pages suivantes |
+| `lib/screens/reader_screen.dart` | lecture d'une page : bulles, choix de la page au doigt, pages suivantes |
 | `lib/screens/bubble_panel.dart` | le panneau d'une bulle : phrase, Mots / Kanji / Grammaire |
 | `lib/screens/revision_screen.dart` | onglet Révision (série, cartes du jour, collection) |
-| `lib/screens/course_screen.dart` | onglet Cours (premiers pas, kana, kanji à venir) |
+| `lib/screens/course_screen.dart` | onglet Cours (premiers pas, kana, 10 leçons de kanji) |
+| `lib/screens/kana_course_screen.dart` | leçons de kana : les rangées d'une écriture, puis une rangée (kana, romaji, mot d'exemple) |
+| `lib/screens/kanji_lesson_screen.dart` | une leçon de kanji : 8 fiches puis un quiz |
+| `lib/course/kanji_lessons.dart` | les 80 kanji de 1re année (sens, lectures, exemple) en 10 leçons, et le quiz |
+| `lib/course/kana_examples.dart` | un mot d'exemple pour chacun des 142 kana |
+| `lib/course/course_progress.dart` | les leçons de kanji terminées |
 | `lib/screens/profile_screen.dart` | onglet Profil (chiffres, badges) |
+| `lib/badges.dart` | les 20 badges : comment les gagner, leur dessin |
+| `lib/ui/drawings.dart` | dessins peints en Dart : la flamme de la série, les médailles des badges |
+| `lib/ui/snappy_physics.dart` | glissement entre onglets plus nerveux |
 | `lib/screens/app_settings_screen.dart` | Réglages : thème, furigana, serveur |
 | `lib/app_data.dart` | les données partagées par les écrans (kana, mots, mangas, préférences) |
 | `lib/app_prefs.dart` | thème, furigana, pseudo |
@@ -96,10 +104,47 @@ flutter test test/answer_check_test.dart  # un seul fichier
 pour l'instant qu'un dictionnaire mot à mot ; il faudra une route `/translate`
 (modèle opus-mt-ja-fr, licence Apache-2.0).
 
+## Les cours
+
+**Kana.** Chaque écriture (hiragana, katakana) a 15 rangées : les 10 de base,
+puis les 5 rangées avec ゛ ou ゜ (が, ざ, だ, ば, ぱ). La leçon d'une rangée montre
+chaque kana, sa lecture en romaji et un mot d'exemple (hiragana : mots du
+quotidien ; katakana : mots venus d'autres langues, leur usage principal).
+« Apprendre cette rangée » l'ajoute au paquet de révision FSRS et lance
+l'entraînement. Les rangées suivent l'ordre du paquet (hiragana d'abord) ;
+l'appli continue aussi d'en ajouter une par jour toute seule.
+
+**Kanji.** Les 80 kanji de 1re année d'école japonaise (学年別漢字配当表), en 10
+leçons de 8, regroupés par thème (nombres, nature, corps…). Pour chaque kanji :
+son sens, ses lectures kun (japonaise, en hiragana) et on (venue du chinois,
+en katakana, surtout dans les mots composés), et un mot d'exemple qui
+n'utilise, autant que possible, que des kanji déjà vus. Puis un quiz de 16
+questions (le sens du kanji, la lecture du mot) ; une réponse fausse revient à
+la fin. Une leçon terminée :
+- débloque la suivante ;
+- fait passer ses kanji au vert dans les bulles ;
+- ajoute ses 8 mots d'exemple à la collection (révisés avec FSRS) ;
+- les écrit en kanji dans les histoires, écriture « Mes 漢字 » : un mot ne garde
+  ses kanji que s'ils ont tous été appris, sinon il s'écrit en kana.
+
+Mesure : couverture = kanji appris / 80 (affichée dans l'onglet Cours), et
+réponses justes du premier coup au quiz (affichées en fin de leçon).
+
+## Badges
+
+20 badges en 7 familles, chacune avec sa forme de médaille : lecture
+(hexagone bleu), kana (rosette), kanji (hexagone vert), mots (rond jaune),
+série de jours (sceau orange avec la flamme), révisions (écusson) et « Bases
+complètes ». Les médailles sont peintes en Dart (`lib/ui/drawings.dart`), pas
+des images : elles restent nettes à toutes les tailles et suivent le thème
+sombre. Toucher un badge dit comment le gagner et où tu en es.
+
 ## Icône
 
-Bulle jaune avec あ sur fond rose tramé, dans le style de l'appli. Source
-vectorielle : `icon/icone.svg`. Android l'affiche comme icône adaptative
+Bulle blanche au trait d'encre fin avec あ, petit trait rose dessous (comme
+sous les titres des onglets), sur fond bleu ciel à carreaux : le style v9 de
+l'appli. Générée par `icon/make_icon.py` (Pillow) : `python icon/make_icon.py`
+depuis `app/` refait toutes les tailles. Android l'affiche comme icône adaptative
 (`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`) : un fond, un
 dessin réduit pour rester dans la zone visible quelle que soit la forme
 (rond, carré arrondi…), et une version monochrome pour les icônes à thème

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icône adaptative (Android 8+) : fond rose tramé + bulle あ, et une
+<!-- Icône adaptative (Android 8+) : fond bleu ciel à carreaux + bulle あ (style v9), et une
      version monochrome pour les icônes à thème (Android 13+).
-     Source : app/icon/icone.svg (texte en M PLUS Rounded 1c ExtraBold) -->
+     Source : app/icon/make_icon.py (Pillow ; texte en M PLUS Rounded 1c ExtraBold) -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />

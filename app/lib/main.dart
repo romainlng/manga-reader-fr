@@ -11,6 +11,7 @@ import 'screens/profile_screen.dart';
 import 'screens/revision_screen.dart';
 import 'storage.dart';
 import 'ui/cartoon.dart';
+import 'ui/snappy_physics.dart';
 
 Future<void> main() async {
   // Nécessaire avant d'utiliser un plugin (ici shared_preferences) dans main.
@@ -24,6 +25,7 @@ Future<void> main() async {
     vocab: await loadVocab(),
     library: await loadLibrary(),
     prefs: await AppPrefs.load(),
+    course: await loadCourse(),
   );
   runApp(MangaApp(data: data));
 }
@@ -78,7 +80,7 @@ class _HomeShellState extends State<HomeShell> {
   /// direct sinon (pour ne pas faire défiler les onglets intermédiaires).
   void _goTo(int i) {
     if ((i - _tab).abs() == 1) {
-      _pages.animateToPage(i, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+      _pages.animateToPage(i, duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic);
     } else {
       _pages.jumpToPage(i);
     }
@@ -98,6 +100,7 @@ class _HomeShellState extends State<HomeShell> {
                 bottom: false,
                 child: PageView(
                   controller: _pages,
+                  physics: const SnappyPageScrollPhysics(),
                   onPageChanged: (i) => setState(() => _tab = i),
                   children: [
                     LibraryScreen(data: widget.data),

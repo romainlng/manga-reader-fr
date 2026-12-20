@@ -1,23 +1,13 @@
-// Onglet Profil : pseudo, chiffres clés et badges.
+// Onglet Profil : pseudo, chiffres clés et badges (dessinés, voir badges.dart).
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
+import '../badges.dart';
 import '../ui/cartoon.dart';
+import '../ui/drawings.dart';
 import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
-
-/// Un badge : nom, emoji, et s'il est gagné.
-typedef Badge = ({String emoji, String name, bool earned});
-
-List<Badge> badgesFor(AppData d) => [
-      (emoji: '📖', name: 'Premier manga', earned: d.library.mangas.isNotEmpty),
-      (emoji: 'あ', name: 'Hiragana', earned: d.hiraganaIntroduced == AppData.hiraganaTotal),
-      (emoji: '🔥', name: '7 jours d’affilée', earned: d.record >= 7),
-      (emoji: '💯', name: '100 mots', earned: d.vocab.words.length >= 100),
-      (emoji: 'ア', name: 'Katakana', earned: d.katakanaIntroduced == AppData.katakanaTotal),
-      (emoji: '字', name: '80 kanji', earned: d.knownKanjiSet.length >= 80),
-    ];
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.data});
@@ -44,7 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final c = Cartoon.of(context);
     final data = widget.data;
     final pseudo = data.prefs.pseudo.isEmpty ? 'Lecteur' : data.prefs.pseudo;
-    final badges = badgesFor(data);
+    final earned = allBadges.where((b) => b.earned(data)).length;
     // Texte agrandi dans les réglages du téléphone : cases plus hautes.
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     return ListView(
@@ -111,19 +101,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.7 / textScale,
+            childAspectRatio: 1.9 / textScale,
             children: [
-              _Stat('${data.cardCount}', 'cartes', Icons.style_outlined, Pastel.yellow),
-              _Stat('${data.streak(DateTime.now())}', 'jours de série', Icons.local_fire_department_outlined, Pastel.flame),
-              _Stat('${data.knownKanjiSet.length}', 'kanji connus', Icons.translate, Pastel.mint),
-              _Stat('${data.library.pageCount}', 'pages importées', Icons.photo_library_outlined, Pastel.lavender),
+              _Stat('${data.cardCount}', 'cartes', const Icon(Icons.style_outlined, size: 22, color: Pastel.ink), Pastel.yellow),
+              _Stat('${data.streak(DateTime.now())}', 'jours de série', const FlameIcon(size: 24), Pastel.flame.withValues(alpha: 0.45)),
+              _Stat('${data.knownKanjiSet.length}', 'kanji connus', const Text('字', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Pastel.ink)), Pastel.mint),
+              _Stat('${data.library.pageCount}', 'pages importées', const Icon(Icons.photo_library_outlined, size: 22, color: Pastel.ink), Pastel.lavender),
             ],
           ),
         ),
         SectionTitle(
           'Badges',
           trailing: Text(
-            '${badges.where((b) => b.earned).length} / ${badges.length}',
+            '$earned / ${allBadges.length}',
             style: TextStyle(color: c.mute, fontWeight: FontWeight.w800),
           ),
         ),
@@ -135,8 +125,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.9 / textScale,
-            children: [for (final b in badges) _BadgeTile(b)],
+            childAspectRatio: 0.74 / textScale,
+            children: [for (final b in allBadges) _BadgeTile(b, data)],
           ),
         ),
       ],
@@ -145,79 +135,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 /// Un chiffre du profil : carte blanche, la couleur seulement dans le
-/// petit rond de l'icône (règle de la maquette v9).
+/// petit rond du dessin (règle de la maquette v9). Le dessin est toujours au
+/// même endroit (à gauche, centré en hauteur), quelle que soit la longueur du
+/// chiffre ou du texte : seul le texte rétrécit s'il manque de place.
 class _Stat extends StatelessWidget {
-  const _Stat(this.value, this.label, this.icon, this.color);
+  const _Stat(this.value, this.label, this.drawing, this.color);
 
   final String value, label;
-  final IconData icon;
+  final Widget drawing;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     return CartoonBox(
-      padding: const EdgeInsets.all(10),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                border: Border.all(color: c.line, width: 1.3),
-              ),
-              child: Icon(icon, size: 22, color: Pastel.ink),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(color: c.line, width: 1.3),
             ),
-            const SizedBox(width: 10),
-            Column(
-              mainAxisSize: MainAxisSize.min,
+            child: drawing,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 26, color: c.ink)),
-                Text(label, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(value, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 26, height: 1.1, color: c.ink)),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(label, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+                ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// Un badge : la médaille dessinée et son nom ; toucher = comment le gagner.
 class _BadgeTile extends StatelessWidget {
-  const _BadgeTile(this.badge);
+  const _BadgeTile(this.badge, this.data);
 
-  final Badge badge;
+  final BadgeDef badge;
+  final AppData data;
+
+  void _details(BuildContext context) {
+    final on = badge.earned(data);
+    final value = badge.value(data).clamp(0, badge.target);
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: _medal(110),
+        title: Text(badge.name, textAlign: TextAlign.center),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(badge.howTo, textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            if (on)
+              const Text('Gagné !', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))
+            else ...[
+              CartoonProgress(value: badge.progress(data), color: badge.color),
+              const SizedBox(height: 6),
+              Text('$value / ${badge.target}', style: const TextStyle(fontWeight: FontWeight.w800)),
+            ],
+          ],
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fermer'))],
+      ),
+    );
+  }
+
+  Widget _medal(double size) => BadgeMedal(
+    shape: badge.shape,
+    color: badge.color,
+    ribbon: badge.ribbon,
+    glyph: badge.glyph,
+    caption: badge.caption,
+    flame: badge.flame,
+    earned: badge.earned(data),
+    size: size,
+  );
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    final on = badge.earned;
+    final on = badge.earned(data);
     return Semantics(
       label: '${badge.name}, ${on ? 'gagné' : 'pas encore gagné'}',
+      button: true,
       excludeSemantics: true,
-      child: CartoonBox(
-        dashed: !on,
-        color: on ? Pastel.yellow : null,
-        padding: const EdgeInsets.all(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _details(context),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Opacity(
-              opacity: on ? 1 : 0.35,
-              child: Text(badge.emoji, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: on ? Pastel.ink : c.ink)),
-            ),
-            const SizedBox(height: 4),
+            Expanded(child: FittedBox(child: _medal(84))),
+            const SizedBox(height: 2),
             Text(
               badge.name,
               textAlign: TextAlign.center,
               maxLines: 2,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: on ? Pastel.ink : c.mute),
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: on ? c.ink : c.mute),
             ),
           ],
         ),
