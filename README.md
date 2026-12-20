@@ -33,6 +33,7 @@
 |---|---|
 | `server/` | Serveur Python : modèles, pipeline OCR → mots → dictionnaire, API |
 | `app/` | Appli mobile Flutter (Dart) |
+| `catalog/` | Sources du catalogue gratuit : histoires écrites pour le projet, liste des contes du domaine public |
 | `tests/` | Tests `pytest` |
 
 ## Feuille de route
@@ -472,6 +473,34 @@ Deux pièges trouvés en route, utiles si tu exportes d'autres modèles :
 Mise en route : `pip install -e ".[ocr,mobile,dev]"`, `python scripts/export_mobile.py`,
 installer l'appli (`flutter run`) et l'ouvrir une fois, puis `.\scripts\push_models.ps1`.
 
+### Catalogue de contenus gratuits
+
+Pour lire sans avoir son manga sous la main, la Bibliothèque ouvre un **catalogue** (bouton livre vert) réservé aux niveaux **débutant** et **débutant avancé**.
+
+| Contenu | Où il est | Licence |
+|---|---|---|
+| 7 histoires débutant (dont 2 contes simplifiés : ももたろう, かさじぞう), écrites par IA pour le projet et signalées comme telles | Dans l'appli (`app/assets/catalog/`) | CC BY 4.0 |
+| 14 contes du domaine public : 楠山正雄 (桃太郎, 一寸法師, 浦島太郎…), 新美南吉 (手袋を買いに, ごん狐), 宮沢賢治 (注文の多い料理店, どんぐりと山猫) | Téléchargés sur [Aozora Bunko](https://www.aozora.gr.jp) par `scripts/build_catalog.py` (à lancer avec internet), puis intégrés à l'appli | Domaine public (auteurs morts avant 1967) |
+| [Pepper&Carrot](https://www.peppercarrot.com/ja/) (David Revoy), BD traduite en japonais, 39 épisodes | Téléchargée depuis le site officiel quand on choisit un épisode, rangée dans la Bibliothèque | CC BY 4.0 |
+| Bientôt : albums [Global Storybooks](https://global-asp.github.io/storybooks-english/) avec audio, [Blackjack ni Yoroshiku](https://densho810.com/free/) (PDF) | — | CC BY 3.0 / réutilisation libre |
+
+**Trois écritures pour une même histoire.** Un débutant lit les kana mais pas encore les kanji. Le script découpe chaque texte en mots avec Sudachi et garde la lecture de chaque mot qui contient un kanji. L'appli affiche alors, au choix :
+
+- **かな** : chaque mot à kanji est remplacé par sa lecture (雨 → あめ), avec un petit espace entre les mots, comme dans les livres pour enfants japonais ;
+- **漢字 1** : on garde les mots dont tous les kanji sont parmi les 80 kanji de 1re année d'école japonaise (雨, 大, 先生), avec furigana ; les autres passent en kana (家族 → かぞく) ;
+- **原文** : le texte original, avec furigana.
+
+Les furigana ne couvrent que les kanji : 食べました + たべました donne た au-dessus de 食 seulement (on retire les kana communs au début et à la fin du mot). Toucher une phrase l'analyse comme une bulle de manga : mots, sens, traduction, ajout à la collection.
+
+**Lectures.** Sudachi se trompe parfois : sur les 180 mots à kanji des histoires débutant, la relecture a trouvé 2 lectures fausses (四人 lu よんにん au lieu de よにん, 宝物 lu ほうもつ au lieu de たからもの). On les impose avec la notation d'Aozora Bunko, `四人《よにん》` ; une lecture à cheval sur deux mots de Sudachi (四 / 人) les fusionne. Les textes d'Aozora contiennent déjà ces lectures, choisies par l'éditeur : elles priment sur Sudachi.
+
+Mettre à jour le catalogue (depuis la racine, venv du serveur actif) :
+
+```
+python scripts/build_catalog.py            # télécharge les contes Aozora (cache : data/aozora/)
+python scripts/build_catalog.py --offline  # sans réseau : histoires locales + contes déjà en cache
+```
+
 ## Données, modèles et licences
 
 Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les données et modèles tiers gardent leur propre licence ; ils sont téléchargés par script et ne sont pas versionnés ici.
@@ -488,6 +517,9 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [transformers](https://github.com/huggingface/transformers) (Hugging Face) + [SentencePiece](https://github.com/google/sentencepiece) | Faire tourner les modèles | Apache-2.0 | Garder l'avis de licence |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) + [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Modèles sur le téléphone (v2) | MIT | Garder l'avis de licence |
 | [sqflite](https://pub.dev/packages/sqflite) | Dictionnaire SQLite sur le téléphone (v2) | BSD-2 | Garder l'avis de licence |
+| [Aozora Bunko](https://www.aozora.gr.jp) | Contes du domaine public (catalogue) | Domaine public | On garde la notice de fin (édition source, bénévoles), visible dans « Crédits » |
+| [Pepper&Carrot](https://www.peppercarrot.com) (David Revoy) | BD du catalogue, téléchargée à la demande | CC BY 4.0 | Créditer l'auteur et les traducteurs (écran du catalogue) |
+| Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yomu » |
 
 Le dictionnaire fusionné `data/dict.sqlite` dérive de JMdict : s'il était un
 jour publié, ce serait sous CC BY-SA 4.0, avec attribution à l'EDRDG.
@@ -496,7 +528,7 @@ Ce tableau est complété à chaque brique intégrée, en vérifiant la licence 
 
 ## Droits d'auteur
 
-- **Aucune page de manga n'est stockée dans ce dépôt**, ni dans les tests ni dans les exemples.
+- **Aucune page de manga n'est stockée dans ce dépôt**, ni dans les tests ni dans les exemples. Les BD libres du catalogue (Pepper&Carrot) sont téléchargées depuis leur site officiel au moment de les lire ; le dépôt ne contient que des textes du domaine public ou écrits pour le projet.
 - L'appli ne distribue aucun contenu : elle sert uniquement à lire des mangas que l'on possède (papier ou numérique acheté).
 
 ## Licence

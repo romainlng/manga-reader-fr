@@ -1,0 +1,116 @@
+{
+ "stories": [
+  {
+   "id": "mike",
+   "level": "debutant",
+   "titleFr": "La journée de Mike",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0.",
+   "title": "ミケの一日",
+   "chars": 156
+  },
+  {
+   "id": "ame",
+   "level": "debutant",
+   "titleFr": "Un jour de pluie",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0.",
+   "title": "雨の日",
+   "chars": 157
+  },
+  {
+   "id": "panya",
+   "level": "debutant",
+   "titleFr": "La boulangerie",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0.",
+   "title": "パン屋さん",
+   "chars": 148
+  },
+  {
+   "id": "kazoku",
+   "level": "debutant",
+   "titleFr": "Ma famille",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0.",
+   "title": "わたしの家族",
+   "chars": 144
+  },
+  {
+   "id": "tsuki",
+   "level": "debutant",
+   "titleFr": "Le lapin qui regarde la lune",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0.",
+   "title": "月を見るうさぎ",
+   "chars": 160
+  },
+  {
+   "id": "momotaro",
+   "level": "debutant",
+   "titleFr": "Momotarō (conte, version simple)",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0.",
+   "title": "ももたろう",
+   "chars": 251
+  },
+  {
+   "id": "kasajizo",
+   "level": "debutant",
+   "titleFr": "Les chapeaux des jizō (conte, version simple)",
+   "author": "Yomu",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0.",
+   "title": "かさじぞう",
+   "chars": 271
+  }
+ ],
+ "comics": [
+  {
+   "id": "peppercarrot",
+   "kind": "peppercarrot",
+   "title": "Pepper&Carrot",
+   "titleFr": "Pepper&Carrot (BD, ~40 épisodes)",
+   "level": "debutant_avance",
+   "author": "David Revoy",
+   "license": "CC BY 4.0",
+   "credit": "Pepper&Carrot, David Revoy et les traducteurs bénévoles, www.peppercarrot.com, licence CC BY 4.0.",
+   "sourceUrl": "https://www.peppercarrot.com/ja/"
+  },
+  {
+   "id": "globalstorybooks",
+   "kind": "soon",
+   "title": "Global Storybooks",
+   "titleFr": "Albums illustrés avec audio",
+   "level": "debutant",
+   "author": "Global Storybooks",
+   "license": "CC BY 3.0",
+   "credit": "Global Storybooks (global-asp.github.io), licence CC BY 3.0.",
+   "sourceUrl": "https://global-asp.github.io/storybooks-english/"
+  },
+  {
+   "id": "blackjack",
+   "kind": "soon",
+   "title": "ブラックジャックによろしく",
+   "titleFr": "Blackjack ni Yoroshiku (13 tomes, avancé)",
+   "level": "avance",
+   "author": "佐藤秀峰 (Shuho Sato)",
+   "license": "Réutilisation libre",
+   "credit": "ブラックジャックによろしく　佐藤秀峰",
+   "sourceUrl": "https://densho810.com/free/"
+  }
+ ]
+}
