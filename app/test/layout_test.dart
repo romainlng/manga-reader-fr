@@ -66,7 +66,7 @@ void main() {
         await t.pumpWidget(MangaApp(data: data));
         await t.pumpAndSettle();
         for (final i in ['Révision', 'Cours', 'Profil', 'Bibliothèque']) {
-          await t.tap(find.text(i).last, warnIfMissed: false);
+          await t.tap(find.byTooltip(i), warnIfMissed: false);
           await t.pumpAndSettle();
         }
         await t.tap(find.byTooltip('Réglages').first);

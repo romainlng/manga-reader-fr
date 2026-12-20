@@ -54,15 +54,25 @@ class BubblePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
+    // Fiche d'explication sur fond bleu clair (maquette v9) ; bleu nuit en sombre.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return CartoonBox(
+      color: dark ? const Color(0xFF1F3442) : Pastel.panel,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              InkTag(number == null ? 'CADRE' : 'BULLE $number / $total'),
-              const Spacer(),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: InkTag(number == null ? 'CADRE' : 'BULLE $number / $total'),
+                  ),
+                ),
+              ),
               IconButton(
                 tooltip: 'Corriger le texte',
                 onPressed: reading == null ? null : onEdit,

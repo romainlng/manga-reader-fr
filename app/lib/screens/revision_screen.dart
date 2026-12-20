@@ -51,7 +51,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
       children: [
         ScreenHeader(
           title: 'Révision',
-          color: Pastel.mint,
+          color: Pastel.pink,
           actions: [
             SquareIconButton(
               icon: Icons.settings_outlined,
@@ -82,7 +82,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
                         children: [
                           Text(
                             due == 0 ? 'Tout est fait !' : '$due carte${due > 1 ? 's' : ''} à revoir',
-                            style: TextStyle(fontFamily: titleFont, fontSize: 18, color: c.ink),
+                            style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink),
                           ),
                           const SizedBox(height: 8),
                           Wrap(spacing: 6, runSpacing: 6, children: [
@@ -134,7 +134,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
                           decoration: BoxDecoration(
                             color: c.soft,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: c.line, width: 2),
+                            border: Border.all(color: c.line, width: 1.3),
                           ),
                           child: Text(w.word, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
                         ),
@@ -171,8 +171,8 @@ class _StreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final week = weekStatus(days, now);
+    final c = Cartoon.of(context);
     return CartoonBox(
-      color: Pastel.yellow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -186,11 +186,11 @@ class _StreakCard extends StatelessWidget {
                   children: [
                     Text(
                       '$streak jour${streak > 1 ? 's' : ''}',
-                      style: const TextStyle(fontFamily: titleFont, fontSize: 26, color: Pastel.ink),
+                      style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 26, color: c.ink),
                     ),
                     Text(
                       streak == 0 ? 'Une carte aujourd’hui pour lancer ta série !' : 'd’affilée · record $record',
-                      style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: c.mute, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -209,9 +209,9 @@ class _StreakCard extends StatelessWidget {
                       height: 32,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: week[i] == true ? Pastel.flame : Colors.white,
+                        color: week[i] == true ? Pastel.flame : c.card,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Pastel.ink, width: 2, style: week[i] == null ? BorderStyle.none : BorderStyle.solid),
+                        border: Border.all(color: c.line, width: 1.3, style: week[i] == null ? BorderStyle.none : BorderStyle.solid),
                       ),
                       child: week[i] == true
                           ? const Icon(Icons.check, size: 18, color: Pastel.ink)
@@ -220,7 +220,7 @@ class _StreakCard extends StatelessWidget {
                               : null,
                     ),
                     const SizedBox(height: 4),
-                    Text(_letters[i], style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w800, fontSize: 12)),
+                    Text(_letters[i], style: TextStyle(color: c.mute, fontWeight: FontWeight.w800, fontSize: 12)),
                   ],
                 ),
             ],
@@ -277,7 +277,7 @@ class _Pill extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Pastel.ink, width: 2),
+        border: Border.all(color: Pastel.ink, width: 1.3),
       ),
       child: Text(text, style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w800, fontSize: 13)),
     );
@@ -299,11 +299,11 @@ class _Count extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Pastel.ink, width: 2),
+          border: Border.all(color: Pastel.ink, width: 1.3),
         ),
         child: Column(
           children: [
-            Text('$value', style: const TextStyle(fontFamily: titleFont, fontSize: 20, color: Pastel.ink)),
+            Text('$value', style: const TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 20, color: Pastel.ink)),
             Text(label, style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w700, fontSize: 12)),
           ],
         ),
