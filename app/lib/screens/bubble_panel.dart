@@ -47,7 +47,7 @@ class BubblePanel extends StatefulWidget {
   final bool showTranslation; // visible d'office, sans toucher
   final String? timings; // « OCR 850 ms · mots 12 ms… » (réglage Temps de calcul)
   final Set<String> known; // kanji déjà dans la collection
-  final int? number; // numéro de la bulle (null = cadre tracé au doigt)
+  final int? number; // numéro de la bulle (null = texte tapé à la main)
   final int total;
   final void Function(Word) onWord;
   final void Function(List<Word>) onAddWords;
@@ -109,7 +109,7 @@ class _BubblePanelState extends State<BubblePanel> {
                   alignment: Alignment.centerLeft,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: InkTag(w.number == null ? 'CADRE' : 'BULLE ${w.number} / ${w.total}'),
+                    child: InkTag(w.number == null ? 'TEXTE' : 'BULLE ${w.number} / ${w.total}'),
                   ),
                 ),
               ),
@@ -155,7 +155,7 @@ class _BubblePanelState extends State<BubblePanel> {
       return [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Center(child: Text('Aucun texte trouvé dans ce cadre.', style: TextStyle(color: c.mute))),
+          child: Center(child: Text('Aucun texte trouvé dans cette bulle.', style: TextStyle(color: c.mute))),
         ),
       ];
     }

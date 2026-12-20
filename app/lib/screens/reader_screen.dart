@@ -18,9 +18,9 @@
 // Le calcul se fait sur le téléphone (LocalEngine, v2) ou sur le serveur du
 // PC (ApiClient, v1), selon le réglage « Calcul sur le téléphone ».
 //
-// Secours (repris de l'ancien écran « Lire ») : entourer du doigt une bulle
-// manquée puis « Lire le cadre » ; « Choisir la page » (icône de recadrage)
-// si la page voisine apparaît sur la photo.
+// Secours : « Choisir la page » (menu ⋮) si la page voisine apparaît sur la
+// photo, puis « Taper un texte » si une bulle n'a pas été trouvée. (L'ancien
+// « Lire le cadre », tracer une bulle au doigt, a été retiré le 20 déc.)
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -64,7 +64,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Size? _photoSize; // taille de la photo en pixels
   List<Bubble> _bubbles = const []; // bulles détectées, dans l'ordre de lecture
   int? _selected; // numéro de la bulle lue (index dans _bubbles)
-  Rect? _box; // cadre tracé à la main, en fractions (0 à 1) de la photo
+  Rect? _box; // page tracée au doigt (« Choisir la page »), en fractions (0 à 1) de la photo
   Rect? _page; // page choisie (fractions), null = toute la photo
   bool _choosingPage = false; // le doigt trace-t-il la page (et non une bulle) ?
   Offset? _dragStart;
@@ -243,14 +243,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _run((api) => api.read(_photo!, _bubbles[index].box));
   }
 
-  void _readBox() {
-    setState(() {
-      if (_sheetExtent == 0) _sheetExtent = _sheetStart;
-      _selected = null;
-    });
-    _run((api) => api.read(_photo!, _box!));
-  }
-
   int? get _next {
     final next = _selected == null ? 0 : _selected! + 1;
     return next < _bubbles.length ? next : null;
@@ -381,7 +373,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     if (_loading)
                       const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(color: Pastel.pink)),
                     // Consigne et bouton seulement quand il y a quelque chose
-                    // à faire (page à choisir, cadre tracé, aucune bulle…).
+                    // à faire (page à choisir, aucune bulle…).
                     if (!showPanel) Positioned(left: 16, right: 16, bottom: 18, child: _buildHelp(c)),
                     if (showPanel)
                       NotificationListener<DraggableScrollableNotification>(
@@ -504,7 +496,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       final area = Offset.zero & constraints.biggest;
       final fitted = applyBoxFit(BoxFit.contain, _photoSize!, area.size).destination;
       final dest = Alignment.center.inscribe(fitted, area);
-      final target = _selected != null ? _bubbles[_selected!].box : (sheet > 0 ? _box : null);
+      final target = _selected != null ? _bubbles[_selected!].box : null;
       final shift = target == null ? 0.0 : pageShift(target, dest, visibleHeight: area.height * (1 - sheet));
 
       Offset toFraction(Offset p) => Offset(
@@ -520,14 +512,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
           final i = bubbleAt(_bubbles, toFraction(d.localPosition));
           if (i != null) _readBubble(i);
         },
-        onPanStart: (d) => setState(() {
-          _dragStart = toFraction(d.localPosition);
-          _box = null;
-          _selected = null;
-        }),
-        onPanUpdate: (d) => setState(() {
-          _box = Rect.fromPoints(_dragStart!, toFraction(d.localPosition));
-        }),
+        // Tracer au doigt ne sert qu'à choisir la page : le reste du temps,
+        // un glissement sur la page ne fait rien.
+        onPanStart: !_choosingPage
+            ? null
+            : (d) => setState(() {
+                  _dragStart = toFraction(d.localPosition);
+                  _box = null;
+                }),
+        onPanUpdate: !_choosingPage
+            ? null
+            : (d) => setState(() {
+                  _box = Rect.fromPoints(_dragStart!, toFraction(d.localPosition));
+                }),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -560,16 +557,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
         icon: Icons.check,
         onPressed: busy || _box == null ? null : () => _detect(page: _box),
       );
-    } else if (_box != null) {
-      text = null;
-      button = CartoonButton(label: 'Lire le cadre', icon: Icons.crop_free, onPressed: busy ? null : _readBox);
     } else if (!_detected) {
       text = _loading ? 'Je cherche les bulles…' : null;
       if (!_loading) {
         button = CartoonButton(label: 'Trouver les bulles', icon: Icons.search, onPressed: busy ? null : () => _detect());
       }
     } else if (_bubbles.isEmpty) {
-      text = 'Aucune bulle trouvée. Entoure un texte du doigt pour le lire.';
+      text = 'Aucune bulle trouvée sur cette page.';
+      button = CartoonButton(label: 'Taper un texte', icon: Icons.keyboard_outlined, onPressed: busy ? null : _editText);
     } else {
       return const SizedBox.shrink();
     }
@@ -610,8 +605,8 @@ double pageShift(Rect bubble, Rect dest, {required double visibleHeight, double 
 
 /// Dessine par-dessus la photo : la page choisie (le reste est délavé), les
 /// bulles détectées (numérotées, si le réglage « Entourer les bulles » est
-/// actif), la bulle lue (surlignée en jaune), et le
-/// cadre tracé à la main (le reste est assombri).
+/// actif), la bulle lue (surlignée en jaune), et la page en train d'être
+/// tracée au doigt (« Choisir la page » : le reste est assombri).
 class OverlayPainter extends CustomPainter {
   OverlayPainter({
     required this.page,

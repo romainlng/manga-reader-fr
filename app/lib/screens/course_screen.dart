@@ -1,12 +1,15 @@
-// Onglet Cours : les premiers pas (les trois écritures), les hiragana, les
-// katakana, et bientôt les premiers kanji (leçons de 1re année d'école).
+// Onglet Cours : les premiers pas (les trois écritures), les leçons de
+// hiragana et de katakana (rangée par rangée), et les 80 premiers kanji
+// (ceux de 1re année d'école) en 10 leçons.
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
-import '../review_screen.dart';
+import '../course/kanji_lessons.dart';
 import '../ui/cartoon.dart';
 import 'app_settings_screen.dart';
+import 'kana_course_screen.dart';
+import 'kanji_lesson_screen.dart';
 
 class CourseScreen extends StatefulWidget {
   const CourseScreen({super.key, required this.data});
@@ -17,20 +20,10 @@ class CourseScreen extends StatefulWidget {
   State<CourseScreen> createState() => _CourseScreenState();
 }
 
-/// Les 4 leçons de kanji prévues (pas encore disponibles).
-const kanjiLessons = [
-  ('Les nombres', '一二三四五'),
-  ('Le soleil et la nature', '日月火水木'),
-  ('Les gens et le corps', '人口目耳手'),
-  ('Grand, petit, haut, bas', '大小上下中'),
-];
-
 class _CourseScreenState extends State<CourseScreen> {
-  Future<void> _train() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => ReviewScreen(deck: widget.data.deck),
-    ));
-    if (mounted) setState(() {});
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) setState(() {}); // avancée mise à jour
   }
 
   void _firstSteps() {
@@ -64,6 +57,7 @@ class _CourseScreenState extends State<CourseScreen> {
     final c = Cartoon.of(context);
     final data = widget.data;
     final hira = data.hiraganaIntroduced, kata = data.katakanaIntroduced;
+    final course = data.course;
     return ListView(
       padding: const EdgeInsets.only(bottom: FloatingTabBar.reservedHeight),
       children: [
@@ -92,34 +86,36 @@ class _CourseScreenState extends State<CourseScreen> {
         _Lesson(
           glyph: 'あ',
           title: 'Hiragana',
-          subtitle: '$hira / ${AppData.hiraganaTotal} · une rangée de plus chaque jour',
+          subtitle: '$hira / ${AppData.hiraganaTotal} · 15 rangées',
           color: Pastel.pink,
           progress: hira / AppData.hiraganaTotal,
-          onTap: _train,
+          onTap: () => _open(KanaCourseScreen(data: data, katakana: false)),
         ),
         const SizedBox(height: 12),
         _Lesson(
           glyph: 'ア',
           title: 'Katakana',
-          subtitle: kata == 0
-              ? 'S’ouvre après les hiragana.'
-              : '$kata / ${AppData.katakanaTotal}',
+          subtitle: kata == 0 ? 'Après les hiragana · 15 rangées' : '$kata / ${AppData.katakanaTotal} · 15 rangées',
           color: Pastel.sky,
-          progress: kata == 0 ? null : kata / AppData.katakanaTotal,
-          locked: kata == 0,
-          onTap: kata == 0 ? null : _train,
+          progress: kata / AppData.katakanaTotal,
+          onTap: () => _open(KanaCourseScreen(data: data, katakana: true)),
         ),
         SectionTitle(
           'Premiers kanji',
-          trailing: Text('Bientôt', style: TextStyle(color: c.mute, fontWeight: FontWeight.w800)),
+          trailing: Text(
+            '${course.learnedKanji.length} / 80',
+            style: TextStyle(color: c.mute, fontWeight: FontWeight.w800),
+          ),
         ),
-        for (final (i, (title, kanji)) in kanjiLessons.indexed) ...[
+        for (final (i, lesson) in kanjiLessons.indexed) ...[
           _Lesson(
-            glyph: kanji.substring(0, 1),
-            title: '${i + 1}. $title',
-            subtitle: kanji.split('').join(' '),
+            glyph: lesson.kanji.first.kanji,
+            title: '${i + 1}. ${lesson.title}',
+            subtitle: lesson.chars.split('').join(' '),
             color: Pastel.mint,
-            locked: true,
+            done: course.done.contains(i),
+            locked: !course.isUnlocked(i),
+            onTap: course.isUnlocked(i) ? () => _open(KanjiLessonScreen(data: data, lesson: i)) : null,
           ),
           const SizedBox(height: 12),
         ],
@@ -136,13 +132,15 @@ class _Lesson extends StatelessWidget {
     required this.color,
     this.progress,
     this.locked = false,
+    this.done = false,
     this.onTap,
   });
 
   final String glyph, title, subtitle;
   final Color color;
   final double? progress;
-  final bool locked; // pas encore disponible : contour pointillé, pas d'ombre
+  final bool locked; // pas encore disponible : contour pointillé
+  final bool done; // leçon terminée : coche verte
   final VoidCallback? onTap;
 
   @override
@@ -189,7 +187,12 @@ class _Lesson extends StatelessWidget {
                 ],
               ),
             ),
-            if (locked) Icon(Icons.lock_outline, color: c.mute) else if (onTap != null) const Icon(Icons.chevron_right),
+            if (locked)
+              Icon(Icons.lock_outline, color: c.mute)
+            else if (done)
+              const Icon(Icons.check_circle, color: Pastel.knownLine)
+            else if (onTap != null)
+              const Icon(Icons.chevron_right),
           ],
         ),
       ),

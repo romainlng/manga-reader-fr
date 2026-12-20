@@ -160,9 +160,10 @@ class Story {
   );
 }
 
-/// Les trois écritures proposées pour lire une même histoire.
+/// Les écritures proposées pour lire une même histoire.
 enum Script {
   kana('かな', 'Tout en kana'),
+  mine('Mes 漢字', 'Seulement les kanji appris dans les leçons'),
   kanji1('漢字 1', 'Kanji de 1re année'),
   original('原文', 'Texte original');
 
@@ -180,11 +181,14 @@ bool isKanji(int rune) =>
 /// Ce que l'écran affiche pour un mot : le texte et, au besoin, des furigana.
 /// [parts] : morceaux (texte, lecture ou null), pour poser la lecture
 /// seulement au-dessus des kanji (食べる -> 食 + た, べる).
-List<(String, String?)> displayToken(Token t, Script script) {
+/// [learned] : les kanji appris dans les leçons (écriture « Mes 漢字 ») ; un
+/// mot ne garde ses kanji que s'ils sont tous appris, sinon il passe en kana.
+List<(String, String?)> displayToken(Token t, Script script, {Set<String> learned = const {}}) {
   final reading = t.reading;
   if (reading == null) return [(t.surface, null)];
   final keepKanji = switch (script) {
     Script.kana => false,
+    Script.mine => t.surface.runes.where(isKanji).every((r) => learned.contains(String.fromCharCode(r))),
     Script.kanji1 => t.surface.runes.where(isKanji).every((r) => grade1Kanji.contains(String.fromCharCode(r))),
     Script.original => true,
   };
@@ -219,3 +223,12 @@ List<(String, String?)> splitFurigana(String surface, String reading) {
 
 /// Katakana -> hiragana, pour comparer les kana d'un mot et de sa lecture.
 int _hira(int rune) => rune >= 0x30A1 && rune <= 0x30F6 ? rune - 0x60 : rune;
+
+/// Les kanji d'une histoire, sans doublon (pour « tu en connais X sur Y »).
+Set<String> storyKanji(Story story) => {
+  for (final p in story.paragraphs)
+    for (final s in p)
+      for (final t in s)
+        for (final r in t.surface.runes)
+          if (isKanji(r)) String.fromCharCode(r),
+};

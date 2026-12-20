@@ -69,6 +69,26 @@ void main() {
       expect(text(displayToken(const Token('家族', 'かぞく'), Script.kanji1)), 'かぞく');
     });
 
+    test('Mes 漢字 : seulement les kanji appris, mot entier ou rien', () {
+      const learned = {'雨', '大', '先'};
+      expect(displayToken(const Token('雨', 'あめ'), Script.mine, learned: learned), [('雨', 'あめ')]);
+      expect(text(displayToken(const Token('大きい', 'おおきい'), Script.mine, learned: learned)), '大きい');
+      // 先 appris mais pas 生 : tout le mot passe en kana.
+      expect(text(displayToken(const Token('先生', 'せんせい'), Script.mine, learned: learned)), 'せんせい');
+      // Rien d'appris : comme « tout en kana ».
+      expect(text(displayToken(const Token('雨', 'あめ'), Script.mine)), 'あめ');
+    });
+
+    test('storyKanji : les kanji d’une histoire, sans doublon', () {
+      const story = Story(id: 'x', title: 't', paragraphs: [
+        [
+          [Token('雨', 'あめ'), Token('が'), Token('雨', 'あめ')],
+          [Token('大きい', 'おおきい'), Token('パン屋', 'パンや')],
+        ],
+      ]);
+      expect(storyKanji(story), {'雨', '大', '屋'});
+    });
+
     test('original : tout reste', () {
       expect(text(displayToken(const Token('鳥', 'とり'), Script.original)), '鳥');
     });

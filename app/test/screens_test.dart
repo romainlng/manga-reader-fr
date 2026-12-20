@@ -43,7 +43,7 @@ void main() {
     await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
     expect(find.text('Badges'), findsOneWidget);
-    expect(find.text('0 / 6'), findsOneWidget);
+    expect(find.text('0 / 20'), findsOneWidget);
   });
 
   testWidgets('Réglages : passer en mode sombre', (tester) async {

@@ -254,8 +254,9 @@ manga-ocr préfère.
    `POST /read` (OCR + mots) et ouvre sa fiche, qui glisse du bas par-dessus la
    page (la page remonte pour garder la bulle visible) ; ses flèches passent à
    la bulle voisine dans l'ordre.
-   Une bulle oubliée s'entoure encore du doigt (« Lire le cadre »).
-6. **Page voisine visible** (livre ouvert) : le bouton de recadrage ✂ permet
+   Une bulle oubliée se tape à la main (menu ⋮, « Taper un texte ») ; l'ancien
+   « Lire le cadre » (entourer la bulle au doigt) a été retiré le 20 déc.
+6. **Page voisine visible** (livre ouvert) : « Choisir la page » (menu ⋮) permet
    d'entourer la page à lire. L'appli envoie ce cadre à `/detect`, qui ne
    cherche les bulles que dedans ; les bulles de la page voisine ne viennent
    plus se glisser en tête de l'ordre de lecture.
@@ -380,8 +381,9 @@ Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
 Code : [`app/lib/`](app/lib/), détails dans [`app/README.md`](app/README.md).
 Quatre onglets dans une barre flottante (on passe de l'un à l'autre en
 glissant le doigt) : **Bibliothèque** (ses mangas, photo ou import des pages),
-**Révision** (série de jours 🔥, mots et kana, FSRS-6 avec le paquet Dart
-`fsrs`), **Cours** (premiers pas, hiragana, katakana) et **Profil**. Toucher un
+**Révision** (série de jours, mots et kana, FSRS-6 avec le paquet Dart
+`fsrs`), **Cours** (premiers pas, leçons de kana, 80 kanji en 10 leçons) et
+**Profil** (20 badges dessinés). Toucher un
 manga ouvre la **lecture** : bulles numérotées, panneau Mots / Kanji /
 Grammaire, traduction cachée. Les pages restent sur le téléphone.
 

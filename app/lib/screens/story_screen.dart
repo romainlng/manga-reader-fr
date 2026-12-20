@@ -1,6 +1,8 @@
 // Lecture d'une histoire du catalogue (texte, pas d'image ni d'OCR).
 //
-// Trois écritures au choix (かな / 漢字 1 / 原文), voir catalog.dart. Toucher
+// Quatre écritures au choix (かな / Mes 漢字 / 漢字 1 / 原文), voir catalog.dart.
+// « Mes 漢字 » (par défaut) n'écrit en kanji que ceux appris dans les leçons
+// de l'onglet Cours : l'histoire grandit avec l'élève. Toucher
 // une phrase l'analyse comme une bulle de manga : mots, lectures, sens,
 // traduction, ajout à la collection. Le découpage et la traduction passent par
 // le même moteur que la lecture des mangas (téléphone ou serveur du PC).
@@ -41,7 +43,7 @@ class StoryScreen extends StatefulWidget {
 class _StoryScreenState extends State<StoryScreen> {
   late Story? _story = storyCache[widget.entry.id];
   String? _error;
-  late Script _script = widget.entry.level == Level.debutant ? Script.kana : Script.kanji1;
+  Script _script = Script.mine;
   (int, int)? _selected; // (paragraphe, phrase) touchée
   ServerSettings? _settings;
 
@@ -96,6 +98,15 @@ class _StoryScreenState extends State<StoryScreen> {
     );
   }
 
+  /// « Tu connais 5 des 12 kanji de cette histoire. »
+  String _knownLine(Story story) {
+    final all = storyKanji(story);
+    final known = all.intersection(widget.data.course.learnedKanji).length;
+    if (all.isEmpty) return 'Cette histoire est tout en kana.';
+    if (known == 0) return 'Aucun kanji appris pour l’instant : tout est en kana (leçons dans l’onglet Cours).';
+    return 'Tu connais $known des ${all.length} kanji de cette histoire.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
@@ -121,7 +132,14 @@ class _StoryScreenState extends State<StoryScreen> {
                   onSelectionChanged: (v) => setState(() => _script = v.first),
                 ),
               ),
-              Text('Touche une phrase pour la lire en détail.', style: TextStyle(color: c.mute, fontSize: 13)),
+              Text(
+                [
+                  if (story != null && _script == Script.mine) _knownLine(story),
+                  'Touche une phrase pour la lire en détail.',
+                ].join('\n'),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: c.mute, fontSize: 13),
+              ),
               Expanded(
                 child: _error != null
                     ? Center(child: Text(_error!))
@@ -153,6 +171,7 @@ class _StoryScreenState extends State<StoryScreen> {
                                           _SentenceText(
                                             sentence: story.paragraphs[p][i],
                                             script: _script,
+                                            learned: widget.data.course.learnedKanji,
                                             furigana: widget.data.prefs.furigana,
                                             selected: _selected == (p, i),
                                             onTap: () => _openSentence(p, i),
@@ -181,6 +200,7 @@ class _SentenceText extends StatelessWidget {
   const _SentenceText({
     required this.sentence,
     required this.script,
+    required this.learned,
     required this.furigana,
     required this.selected,
     required this.onTap,
@@ -188,6 +208,7 @@ class _SentenceText extends StatelessWidget {
 
   final Sentence sentence;
   final Script script;
+  final Set<String> learned;
   final bool furigana;
   final bool selected;
   final VoidCallback onTap;
@@ -211,7 +232,7 @@ class _SentenceText extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    for (final (text, ruby) in displayToken(t, script))
+                    for (final (text, ruby) in displayToken(t, script, learned: learned))
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [

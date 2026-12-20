@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'course/course_progress.dart';
 import 'deck.dart';
 import 'library.dart';
 import 'vocab_deck.dart';
@@ -70,4 +71,23 @@ Future<Library> loadLibrary() async {
 Future<void> saveLibrary(Library library) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(_libraryKey, jsonEncode(library.toJson()));
+}
+
+const String _courseKey = 'kanji_lessons_v1';
+
+Future<CourseProgress> loadCourse() async {
+  final prefs = await SharedPreferences.getInstance();
+  final text = prefs.getString(_courseKey);
+  if (text == null) return CourseProgress();
+  try {
+    return CourseProgress.fromJson(jsonDecode(text) as List<dynamic>);
+  } catch (e) {
+    debugPrint('Avancée des cours illisible, on repart de zéro : $e');
+    return CourseProgress();
+  }
+}
+
+Future<void> saveCourse(CourseProgress course) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_courseKey, jsonEncode(course.toJson()));
 }
