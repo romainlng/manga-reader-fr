@@ -1,5 +1,5 @@
 // Écran Réglages (la roue en haut des onglets) : thème clair / sombre / auto,
-// furigana, traduction cachée ou visible, calcul sur le téléphone ou sur le
+// furigana, traduction cachée ou visible, bulles entourées ou non, calcul sur le téléphone ou sur le
 // PC, et l'accès à l'écran du serveur.
 
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +108,20 @@ class AppSettingsScreen extends StatelessWidget {
                         subtitle: const Text('Sinon, elle reste cachée : touche-la pour vérifier ce que tu as compris'),
                         value: prefs.showTranslation,
                         onChanged: prefs.setShowTranslation,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: CartoonBox(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: SwitchListTile(
+                        title: const Text('Entourer les bulles', style: TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: const Text('Montre les bulles trouvées sur la page. Sans cadre, '
+                            'toucher une bulle l’explique quand même'),
+                        value: prefs.showBubbles,
+                        onChanged: prefs.setShowBubbles,
                       ),
                     ),
                   ),

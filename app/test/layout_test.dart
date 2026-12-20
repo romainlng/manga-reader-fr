@@ -79,7 +79,7 @@ void main() {
                 children: [
                   const Spacer(),
                   SizedBox(
-                    height: size.height * 0.46,
+                    height: size.height * 0.55,
                     child: BubblePanel(
                       reading: Reading.fromJson(sample),
                       error: null,
@@ -96,15 +96,8 @@ void main() {
                       onAddWords: (_) {},
                       onEdit: () {},
                       onClose: () {},
-                      bottom: Row(
-                        children: [
-                          const SquareIconButton(icon: Icons.arrow_back, tooltip: 'x', onPressed: null),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: CartoonButton(label: 'Bulle suivante →', onPressed: () {}),
-                          ),
-                        ],
-                      ),
+                      onPrevious: () {},
+                      onNext: () {},
                     ),
                   ),
                 ],
@@ -113,6 +106,8 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
+        // La fiche défile d'un bloc : on descend jusqu'aux pastilles d'onglets.
+        await t.scrollUntilVisible(find.text('Grammaire'), 80);
         await t.tap(find.textContaining('Kanji'));
         await t.pumpAndSettle();
         await t.tap(find.text('Grammaire'));

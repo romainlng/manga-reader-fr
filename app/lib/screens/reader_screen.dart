@@ -2,16 +2,21 @@
 // détectées, et l'explication de la bulle touchée.
 //
 // Étapes pour l'utilisateur :
-//   1. la page s'ouvre ; les bulles sont détectées (detect), elles
-//      s'affichent numérotées dans l'ordre de lecture ;
-//   2. toucher une bulle la lit (read) : le panneau du bas explique ses
-//      mots, ses kanji (vert = déjà appris, rouge = nouveau) et sa grammaire ;
-//      la traduction française (translate) est demandée tout de suite,
-//      mais reste cachée jusqu'à ce qu'on la touche ;
+//   1. la page s'ouvre en grand ; les bulles sont détectées (detect) et,
+//      si le réglage « Entourer les bulles » est actif, entourées et
+//      numérotées dans l'ordre de lecture ;
+//   2. on lit la page soi-même ; toucher une bulle la lit (read) : sa fiche
+//      glisse du bas de l'écran, par-dessus la page (mots, kanji vert = déjà
+//      appris / rouge = nouveau, grammaire). La page remonte pour que la
+//      bulle reste visible au-dessus de la fiche. La traduction française
+//      (translate) est demandée tout de suite, mais reste cachée jusqu'à ce
+//      qu'on la touche ;
+//   3. les flèches de la fiche passent à la bulle voisine ; on tire la fiche
+//      vers le bas (ou la croix) pour la fermer ; les flèches du haut
+//      changent de page.
 //
 // Le calcul se fait sur le téléphone (LocalEngine, v2) ou sur le serveur du
 // PC (ApiClient, v1), selon le réglage « Calcul sur le téléphone ».
-//   3. « Bulle suivante » lit la suivante ; les flèches du haut changent de page.
 //
 // Secours (repris de l'ancien écran « Lire ») : entourer du doigt une bulle
 // manquée puis « Lire le cadre » ; « Choisir la page » (icône de recadrage)
@@ -70,6 +75,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<String>? _translation; // traduction de la bulle lue (cachée ou non)
   double? _detectMs; // temps de la détection des bulles (réglage Temps de calcul)
   double? _translateMs;
+  // Hauteur de la fiche, en fraction de la zone sous la barre du haut
+  // (0 = fermée). Sert à remonter la page pour garder la bulle visible.
+  double _sheetExtent = 0;
 
   Manga get _manga => widget.manga;
   String get _path => _manga.pages[_pageIndex];
@@ -226,6 +234,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// Lit la bulle numéro [index] (0 = la première dans l'ordre de lecture).
   void _readBubble(int index) {
     setState(() {
+      if (_sheetExtent == 0) _sheetExtent = _sheetStart;
       _selected = index;
       _box = null;
       _reading = null;
@@ -235,13 +244,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   void _readBox() {
-    setState(() => _selected = null);
+    setState(() {
+      if (_sheetExtent == 0) _sheetExtent = _sheetStart;
+      _selected = null;
+    });
     _run((api) => api.read(_photo!, _box!));
   }
 
   int? get _next {
     final next = _selected == null ? 0 : _selected! + 1;
     return next < _bubbles.length ? next : null;
+  }
+
+  int? get _previous => _selected == null || _selected == 0 ? null : _selected! - 1;
+
+  /// Ferme la fiche ; la bulle lue n'est plus surlignée.
+  void _closePanel() {
+    setState(() {
+      _reading = null;
+      _translation = null;
+      _error = null;
+      _selected = null;
+      _sheetExtent = 0;
+    });
   }
 
   Future<void> _editText() async {
@@ -316,68 +341,90 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   // ---------------------------------------------------------------- affichage
 
+  // Tailles de la fiche, en fraction de la zone sous la barre du haut.
+  static const _sheetStart = 0.55; // à l'ouverture
+  static const _sheetMin = 0.12; // tirée plus bas : elle se ferme
+  static const _sheetMax = 0.95; // tirée en haut : presque plein écran
+
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    final showPanel = _error != null || (_reading != null && !_choosingPage) || (_loading && _selected != null);
+    final prefs = widget.data.prefs;
+    final showPanel = !_choosingPage && (_error != null || _reading != null || (_loading && _sheetExtent > 0));
     return Scaffold(
       body: Halftone(
         child: SafeArea(
           child: Column(
             children: [
               _buildTopBar(c),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: c.line, width: 2.5),
-                      borderRadius: BorderRadius.circular(8),
+                child: Stack(
+                  children: [
+                    // La page prend toute la place : rien ne la coupe en deux.
+                    Positioned.fill(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: c.line, width: 2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: _photo == null
+                              ? const Center(child: CircularProgressIndicator())
+                              : _buildPhoto(showPanel ? _sheetExtent : 0),
+                        ),
+                      ),
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: _photo == null
-                        ? const Center(child: CircularProgressIndicator())
-                        : _buildPhoto(),
-                  ),
+                    if (_loading)
+                      const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(color: Pastel.pink)),
+                    // Consigne et bouton seulement quand il y a quelque chose
+                    // à faire (page à choisir, cadre tracé, aucune bulle…).
+                    if (!showPanel) Positioned(left: 16, right: 16, bottom: 18, child: _buildHelp(c)),
+                    if (showPanel)
+                      NotificationListener<DraggableScrollableNotification>(
+                        onNotification: (n) {
+                          if (n.extent <= _sheetMin + 0.01) {
+                            _closePanel(); // tirée tout en bas : fermée
+                          } else if ((n.extent - _sheetExtent).abs() > 0.005) {
+                            setState(() => _sheetExtent = n.extent);
+                          }
+                          return false;
+                        },
+                        child: DraggableScrollableSheet(
+                          initialChildSize: _sheetStart,
+                          minChildSize: _sheetMin,
+                          maxChildSize: _sheetMax,
+                          snap: true,
+                          snapSizes: const [_sheetStart],
+                          builder: (context, controller) => BubblePanel(
+                            scrollController: controller,
+                            reading: _reading,
+                            error: _error,
+                            loading: _loading,
+                            furigana: prefs.furigana,
+                            translation: _translation,
+                            showTranslation: prefs.showTranslation,
+                            timings: prefs.showTimings && _reading != null
+                                ? timingLine(_reading!, detectMs: _detectMs, translateMs: _translateMs)
+                                : null,
+                            known: widget.data.knownKanjiSet,
+                            number: _selected == null ? null : _selected! + 1,
+                            total: _bubbles.length,
+                            onWord: _showWord,
+                            onAddWords: _addWords,
+                            onEdit: _editText,
+                            onClose: _closePanel,
+                            onPrevious: _previous == null ? null : () => _readBubble(_previous!),
+                            onNext: _next == null || _selected == null ? null : () => _readBubble(_next!),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (_loading) const LinearProgressIndicator(color: Pastel.pink),
-              if (showPanel)
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).height * 0.46,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-                    child: BubblePanel(
-                      reading: _reading,
-                      error: _error,
-                      loading: _loading,
-                      furigana: widget.data.prefs.furigana,
-                      translation: _translation,
-                      showTranslation: widget.data.prefs.showTranslation,
-                      timings: widget.data.prefs.showTimings && _reading != null
-                          ? timingLine(_reading!, detectMs: _detectMs, translateMs: _translateMs)
-                          : null,
-                      known: widget.data.knownKanjiSet,
-                      number: _selected == null ? null : _selected! + 1,
-                      total: _bubbles.length,
-                      onWord: _showWord,
-                      onAddWords: _addWords,
-                      onEdit: _editText,
-                      onClose: () => setState(() {
-                        _reading = null;
-                        _translation = null;
-                        _error = null;
-                      }),
-                      bottom: _buildActions(),
-                    ),
-                  ),
-                )
-              else ...[
-                _buildHint(c),
-                Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 12), child: _buildActions()),
-              ],
             ],
           ),
         ),
@@ -429,10 +476,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
               'crop' => _toggleChoosePage(),
               'type' => _editText(),
               'detect' => _detect(page: _page),
+              'outline' => setState(() => widget.data.prefs.setShowBubbles(!widget.data.prefs.showBubbles)),
               _ => _openServerSettings(),
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'crop', child: Text(_choosingPage ? 'Annuler le choix de page' : 'Choisir la page (page voisine visible)')),
+              CheckedPopupMenuItem(
+                value: 'outline',
+                checked: widget.data.prefs.showBubbles,
+                child: const Text('Entourer les bulles'),
+              ),
               const PopupMenuItem(value: 'detect', child: Text('Chercher à nouveau les bulles')),
               const PopupMenuItem(value: 'type', child: Text('Taper un texte')),
               const PopupMenuItem(value: 'server', child: Text('Serveur')),
@@ -443,18 +496,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  Widget _buildPhoto() {
+  /// La page, et par-dessus les bulles. [sheet] = hauteur de la fiche
+  /// ouverte (fraction de l'écran, 0 = fermée) : la page remonte alors juste
+  /// assez pour que la bulle lue reste visible au-dessus de la fiche.
+  Widget _buildPhoto(double sheet) {
     return LayoutBuilder(builder: (context, constraints) {
       final area = Offset.zero & constraints.biggest;
       final fitted = applyBoxFit(BoxFit.contain, _photoSize!, area.size).destination;
       final dest = Alignment.center.inscribe(fitted, area);
+      final target = _selected != null ? _bubbles[_selected!].box : (sheet > 0 ? _box : null);
+      final shift = target == null ? 0.0 : pageShift(target, dest, visibleHeight: area.height * (1 - sheet));
 
       Offset toFraction(Offset p) => Offset(
             ((p.dx - dest.left) / dest.width).clamp(0.0, 1.0),
             ((p.dy - dest.top) / dest.height).clamp(0.0, 1.0),
           );
 
-      return GestureDetector(
+      return Transform.translate(
+        offset: Offset(0, -shift),
+        child: GestureDetector(
         onTapUp: (d) {
           if (_loading || _choosingPage) return;
           final i = bubbleAt(_bubbles, toFraction(d.localPosition));
@@ -478,77 +538,79 @@ class _ReaderScreenState extends State<ReaderScreen> {
               selected: _selected,
               box: _box,
               dest: dest,
+              outlines: widget.data.prefs.showBubbles,
             )),
           ],
+        ),
         ),
       );
     });
   }
 
-  Widget _buildHint(Cartoon c) {
-    final n = _bubbles.length;
-    final String text;
-    if (_choosingPage) {
-      text = 'Entoure du doigt la page à lire, puis « Valider la page ».';
-    } else if (!_detected) {
-      text = _loading ? 'Je cherche les bulles…' : 'Touche « Trouver les bulles ».';
-    } else if (n == 0) {
-      text = 'Aucune bulle trouvée. Entoure un texte du doigt, puis « Lire le cadre ».';
-    } else {
-      text = '$n bulle${n > 1 ? 's' : ''}. Touche une bulle pour la lire.';
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
-    );
-  }
-
-  /// Le gros bouton change selon la situation, comme dans l'ancien écran.
-  Widget _buildActions() {
+  /// Consigne flottante en bas de la page, avec un bouton quand il faut agir.
+  /// Rien du tout quand les bulles sont trouvées : la page reste dégagée.
+  Widget _buildHelp(Cartoon c) {
     final busy = _photo == null || _loading;
-    final Widget main;
+    final String? text;
+    Widget? button;
     if (_choosingPage) {
-      main = CartoonButton(
+      text = 'Entoure du doigt la page à lire.';
+      button = CartoonButton(
         label: 'Valider la page',
         icon: Icons.check,
         onPressed: busy || _box == null ? null : () => _detect(page: _box),
       );
     } else if (_box != null) {
-      main = CartoonButton(label: 'Lire le cadre', icon: Icons.crop_free, onPressed: busy ? null : _readBox);
-    } else if (_bubbles.isNotEmpty) {
-      final next = _next;
-      main = CartoonButton(
-        label: next == null
-            ? 'Dernière bulle'
-            : _selected == null
-                ? 'Lire la bulle 1'
-                : 'Bulle suivante →',
-        onPressed: busy || next == null ? null : () => _readBubble(next),
-      );
+      text = null;
+      button = CartoonButton(label: 'Lire le cadre', icon: Icons.crop_free, onPressed: busy ? null : _readBox);
+    } else if (!_detected) {
+      text = _loading ? 'Je cherche les bulles…' : null;
+      if (!_loading) {
+        button = CartoonButton(label: 'Trouver les bulles', icon: Icons.search, onPressed: busy ? null : () => _detect());
+      }
+    } else if (_bubbles.isEmpty) {
+      text = 'Aucune bulle trouvée. Entoure un texte du doigt pour le lire.';
     } else {
-      main = CartoonButton(
-        label: 'Trouver les bulles',
-        icon: Icons.search,
-        onPressed: busy || _detected ? null : () => _detect(),
-      );
+      return const SizedBox.shrink();
     }
-    final prev = _selected == null || _selected == 0 ? null : _selected! - 1;
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SquareIconButton(
-          icon: Icons.arrow_back,
-          tooltip: 'Bulle précédente',
-          onPressed: busy || prev == null ? null : () => _readBubble(prev),
-        ),
-        const SizedBox(width: 10),
-        Expanded(child: main),
+        if (text != null)
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: c.card.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: c.line, width: 1.5),
+              ),
+              child: Text(text, textAlign: TextAlign.center, style: TextStyle(color: c.ink, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        if (text != null && button != null) const SizedBox(height: 10),
+        ?button,
       ],
     );
   }
 }
 
+/// De combien remonter la page (en pixels) pour que la bulle [bubble]
+/// (fractions de la photo) reste visible au-dessus de la fiche, qui ne laisse
+/// voir que les [visibleHeight] premiers pixels de la zone. On ne remonte
+/// jamais au point de cacher le haut de la bulle.
+double pageShift(Rect bubble, Rect dest, {required double visibleHeight, double margin = 12}) {
+  final top = dest.top + bubble.top * dest.height;
+  final bottom = dest.top + bubble.bottom * dest.height;
+  final needed = bottom + margin - visibleHeight;
+  if (needed <= 0) return 0;
+  return needed.clamp(0.0, (top - margin).clamp(0.0, double.infinity));
+}
+
 /// Dessine par-dessus la photo : la page choisie (le reste est délavé), les
-/// bulles détectées (numérotées), la bulle lue (surlignée en jaune), et le
+/// bulles détectées (numérotées, si le réglage « Entourer les bulles » est
+/// actif), la bulle lue (surlignée en jaune), et le
 /// cadre tracé à la main (le reste est assombri).
 class OverlayPainter extends CustomPainter {
   OverlayPainter({
@@ -557,6 +619,7 @@ class OverlayPainter extends CustomPainter {
     required this.selected,
     required this.box,
     required this.dest,
+    this.outlines = true,
   });
 
   final Rect? page; // en fractions de la photo
@@ -564,6 +627,8 @@ class OverlayPainter extends CustomPainter {
   final int? selected;
   final Rect? box; // en fractions de la photo
   final Rect dest; // où la photo est dessinée, en pixels d'écran
+  // Entourer toutes les bulles (réglage) ? Sinon seule la bulle lue l'est.
+  final bool outlines;
 
   Rect _toScreen(Rect b) => Rect.fromLTRB(
         dest.left + b.left * dest.width,
@@ -590,6 +655,7 @@ class OverlayPainter extends CustomPainter {
         ..color = Pastel.ink);
     }
     for (var i = 0; i < bubbles.length; i++) {
+      if (!outlines && i != selected) continue;
       _paintBubble(canvas, _toScreen(bubbles[i].box), i + 1, i == selected);
     }
     final b = box;
@@ -640,5 +706,5 @@ class OverlayPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(OverlayPainter old) =>
-      old.page != page || old.bubbles != bubbles || old.selected != selected || old.box != box || old.dest != dest;
+      old.page != page || old.bubbles != bubbles || old.selected != selected || old.box != box || old.dest != dest || old.outlines != outlines;
 }
