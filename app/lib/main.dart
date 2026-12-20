@@ -103,7 +103,7 @@ class _HomeShellState extends State<HomeShell> {
                   // pageSnapping: false, sinon PageView ajoute par-dessus sa
                   // propre PageScrollPhysics, qui choisit la page à 50 % et
                   // ignore la nôtre. Le calage page par page est fait par
-                  // SnappyPageScrollPhysics (seuil de 30 %).
+                  // SnappyPageScrollPhysics (50 % lent, 20 % rapide).
                   pageSnapping: false,
                   physics: const SnappyPageScrollPhysics(),
                   onPageChanged: (i) => setState(() => _tab = i),
