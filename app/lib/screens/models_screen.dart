@@ -174,7 +174,7 @@ class _MissingModelsCardState extends State<MissingModelsCard> {
                 const SizedBox(height: 8),
                 Text(
                   'Les cours, les kana et le texte des histoires marchent déjà sans eux.',
-                  style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Pastel.ink : c.mute, fontSize: 13),
+                  style: TextStyle(color: c.bg == Cartoon.dark.bg ? Pastel.ink : c.mute, fontSize: 13),
                 ),
               ],
             ),
