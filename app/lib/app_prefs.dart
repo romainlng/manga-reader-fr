@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'settings.dart' show serverModeAvailable;
 import 'sounds.dart';
 import 'speech.dart' show VoiceSpeed, speechSpeed, speechVolume;
+import 'ui/backdrop.dart' show DarkShade, LightShade, Motif;
 import 'ui/pressable.dart' show animationsEnabled;
 
 class AppPrefs extends ChangeNotifier {
@@ -31,6 +32,9 @@ class AppPrefs extends ChangeNotifier {
     this.haptics = true,
     this.dailyKana = true,
     this.tutorialSeen = true,
+    this.motif = Motif.plain,
+    this.lightShade = LightShade.ivory,
+    this.darkShade = DarkShade.night,
   });
 
   ThemeMode themeMode;
@@ -60,6 +64,9 @@ class AppPrefs extends ChangeNotifier {
   bool haptics; // petite vibration sur une réponse ou une fête
   bool dailyKana; // une nouvelle rangée de kana chaque jour, sans la demander
   bool tutorialSeen;
+  Motif motif; // fond de l'appli
+  LightShade lightShade; // couleur du fond en clair, puis en sombre
+  DarkShade darkShade;
 
   static Future<AppPrefs> load() async {
     final p = await SharedPreferences.getInstance();
@@ -91,6 +98,9 @@ class AppPrefs extends ChangeNotifier {
       tutorialSeen:
           p.getBool('tutorial_seen') ??
           p.containsKey('vocab_v1') || p.containsKey('library_v1') || p.containsKey('pseudo'),
+      motif: Motif.values.asNameMap()[p.getString('motif')] ?? Motif.plain,
+      lightShade: LightShade.values.asNameMap()[p.getString('light_shade')] ?? LightShade.ivory,
+      darkShade: DarkShade.values.asNameMap()[p.getString('dark_shade')] ?? DarkShade.night,
     )..apply();
   }
 
@@ -125,6 +135,9 @@ class AppPrefs extends ChangeNotifier {
     await p.setBool('haptics', haptics);
     await p.setBool('daily_kana', dailyKana);
     await p.setBool('tutorial_seen', tutorialSeen);
+    await p.setString('motif', motif.name);
+    await p.setString('light_shade', lightShade.name);
+    await p.setString('dark_shade', darkShade.name);
     if (openSections != null) await p.setStringList('open_sections', openSections!.toList());
   }
 
@@ -233,6 +246,24 @@ class AppPrefs extends ChangeNotifier {
 
   void setTutorialSeen(bool v) {
     tutorialSeen = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setMotif(Motif v) {
+    motif = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setLightShade(LightShade v) {
+    lightShade = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setDarkShade(DarkShade v) {
+    darkShade = v;
     notifyListeners();
     _save();
   }

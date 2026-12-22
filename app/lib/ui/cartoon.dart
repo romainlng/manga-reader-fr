@@ -14,12 +14,11 @@
 // écrans n'aient presque rien à changer.
 
 import 'dart:math' as math;
-import 'dart:typed_data';
-import 'dart:ui' show PointMode;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../sounds.dart';
+import 'backdrop.dart';
 import 'pressable.dart';
 import 'tab_icons.dart';
 
@@ -64,12 +63,16 @@ class Cartoon extends ThemeExtension<Cartoon> {
     required this.shadow,
     required this.dot,
     required this.button,
+    required this.pattern,
+    this.motif = Motif.plain,
   });
 
   /// dot : couleur du grain du fond ; shadow n'est plus dessinée (gardée
   /// pour les écrans qui la lisent encore).
   /// button : fond des boutons ronds sans couleur (blanc ou gris).
-  final Color bg, card, soft, ink, mute, line, shadow, dot, button;
+  /// pattern : encre du motif du fond.
+  final Color bg, card, soft, ink, mute, line, shadow, dot, button, pattern;
+  final Motif motif;
 
   static const light = Cartoon(
     bg: Color(0xFFFFFDF6),
@@ -81,6 +84,7 @@ class Cartoon extends ThemeExtension<Cartoon> {
     shadow: Color(0x00000000),
     dot: Color(0x122E3A59),
     button: Color(0xFFFFFFFF),
+    pattern: Color(0x1C2E3A59),
   );
 
   static const dark = Cartoon(
@@ -93,7 +97,32 @@ class Cartoon extends ThemeExtension<Cartoon> {
     shadow: Color(0x00000000),
     dot: Color(0x10FFFFFF),
     button: Color(0xFF45434F),
+    pattern: Color(0x1CDCE4FF),
   );
+
+  /// Les couleurs avec un fond choisi. En sombre, cartes et boutons suivent la
+  /// teinte du fond (un cran plus clairs) ; en clair, les cartes restent
+  /// blanches. Gardés en mémoire : le thème n'est pas recréé pour rien.
+  static Cartoon withBackdrop(Brightness brightness, Color bg, Motif motif) =>
+      _backdrops.putIfAbsent((brightness, bg, motif), () {
+        final base = brightness == Brightness.dark ? dark : light;
+        Color lift(double t) => Color.lerp(bg, Colors.white, t)!;
+        final tinted = brightness == Brightness.dark && bg != dark.bg;
+        return Cartoon(
+          bg: bg,
+          card: tinted ? lift(0.06) : base.card,
+          soft: tinted ? lift(0.11) : base.soft,
+          ink: base.ink,
+          mute: base.mute,
+          line: base.line,
+          shadow: base.shadow,
+          dot: base.dot,
+          button: tinted ? lift(0.21) : base.button,
+          pattern: base.pattern,
+          motif: motif,
+        );
+      });
+  static final _backdrops = <(Brightness, Color, Motif), Cartoon>{};
 
   static Cartoon of(BuildContext context) =>
       Theme.of(context).extension<Cartoon>() ?? light;
@@ -115,8 +144,8 @@ const List<String> fontFallback = [japaneseFont];
 /// Épaisseur des traits de tous les cadres.
 const double lineWidth = 1.8;
 
-ThemeData buildTheme(Brightness brightness) {
-  final c = brightness == Brightness.dark ? Cartoon.dark : Cartoon.light;
+ThemeData buildTheme(Brightness brightness, [Cartoon? colors]) {
+  final c = colors ?? (brightness == Brightness.dark ? Cartoon.dark : Cartoon.light);
   final scheme =
       ColorScheme.fromSeed(
         seedColor: Pastel.sky,
@@ -409,9 +438,8 @@ class SketchPainter extends CustomPainter {
       old.dashed != dashed;
 }
 
-/// Fond « papier uni » (maquette v11, choix A du 20 déc) : la couleur du
-/// thème et un grain très léger, des points d'un pixel semés au hasard.
-/// Graine fixe : le grain ne bouge pas d'un affichage à l'autre.
+/// Le fond des écrans : la couleur du thème, un grain très léger et le motif
+/// choisi dans les Réglages (voir backdrop.dart).
 /// (Le nom vient de l'ancien fond tramé.)
 class Halftone extends StatelessWidget {
   const Halftone({super.key, required this.child});
@@ -422,40 +450,12 @@ class Halftone extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     return CustomPaint(
-      // RepaintBoundary : le grain n'est redessiné que si la taille change.
-      painter: _GrainPainter(c.dot),
+      // RepaintBoundary : le fond n'est redessiné que si la taille change.
+      painter: BackdropPainter(c.motif, grain: c.dot, ink: c.pattern),
       isComplex: true,
       child: RepaintBoundary(child: child),
     );
   }
-}
-
-class _GrainPainter extends CustomPainter {
-  _GrainPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = math.Random(7);
-    // Un point pour environ 90 px² : ~3 600 points sur un téléphone.
-    final n = (size.width * size.height / 90).round();
-    final points = Float32List(n * 2);
-    for (var i = 0; i < n; i++) {
-      points[2 * i] = r.nextDouble() * size.width;
-      points[2 * i + 1] = r.nextDouble() * size.height;
-    }
-    canvas.drawRawPoints(
-      PointMode.points,
-      points,
-      Paint()
-        ..color = color
-        ..strokeWidth = 1.1
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_GrainPainter old) => old.color != color;
 }
 
 /// Une carte au trait dessiné. Blanche par défaut : la couleur est réservée

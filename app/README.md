@@ -15,7 +15,7 @@ L'appli a 4 onglets, dans une barre qui flotte en bas de l'écran :
 - **Cours** : premiers pas, leçons de hiragana et de katakana (rangée par
   rangée), et les 80 premiers kanji en 10 leçons (voir « Les cours »).
 - **Profil** : pseudo, chiffres, derniers kanji appris, 6 derniers badges (sur 39). La roue ⚙ ouvre les Réglages (thème
-  clair / sombre / auto, furigana, traduction visible ou cachée, serveur).
+  clair / sombre / auto, fond d'écran, furigana, traduction visible ou cachée, serveur).
 
 Les pages restent sur le téléphone (dossier privé de l'appli), jamais sur
 GitHub. La version de développement peut encore envoyer la page en cours au
@@ -66,6 +66,7 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/screens/collection_screen.dart`, `kanji_screen.dart` | tous tes kanji et tes mots ; la fiche d'un kanji |
 | `lib/course/kanji_notes.dart` | mode d'emploi et 2 mots de plus pour chacun des 80 kanji du cours |
 | `lib/screens/tutorial_screen.dart` | les 4 pages de la première ouverture |
+| `lib/ui/backdrop.dart` | le fond d'écran : motifs et couleurs au choix |
 | `lib/ui/drawings.dart` | dessins peints en Dart : la flamme de la série, les médailles des badges |
 | `lib/ui/snappy_physics.dart` | glissement entre onglets plus nerveux |
 | `lib/screens/app_settings_screen.dart` | Réglages : thème, furigana, serveur |

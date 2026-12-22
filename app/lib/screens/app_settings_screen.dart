@@ -1,4 +1,4 @@
-// Écran Réglages (la roue du Profil) : thème clair / sombre / auto, animations,
+// Écran Réglages (la roue du Profil) : thème clair / sombre / auto, fond d'écran, animations,
 // fêtes, vibrations, bruitages, volumes et vitesse de la voix, rythme des kana,
 // furigana, traduction cachée ou visible, bulles entourées ou non, calcul sur le téléphone ou sur le
 // PC, fichiers de lecture, confidentialité et crédits.
@@ -6,11 +6,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
+import '../app_prefs.dart';
 import '../local/model_files.dart';
 import '../settings.dart';
 import '../settings_screen.dart';
 import '../sounds.dart';
 import '../speech.dart';
+import '../ui/backdrop.dart';
 import '../ui/cartoon.dart';
 import 'legal_screens.dart';
 import 'models_screen.dart';
@@ -94,6 +96,8 @@ class AppSettingsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SectionTitle('Fond d’écran'),
+                  _BackdropPicker(prefs),
                   const SectionTitle('Sons et animations'),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -386,6 +390,161 @@ class _ModelsTileState extends State<_ModelsTile> {
           onTap: _open,
         );
       },
+    );
+  }
+}
+
+/// Le motif et la couleur du fond. Toucher une vignette change tout de suite
+/// l'écran : on voit le résultat sur place.
+class _BackdropPicker extends StatelessWidget {
+  const _BackdropPicker(this.prefs);
+
+  final AppPrefs prefs;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    const bold = TextStyle(fontWeight: FontWeight.w800);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: CartoonBox(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('Motif', style: bold),
+            const SizedBox(height: 10),
+            _SwatchGrid(
+              children: [
+                for (final m in Motif.values)
+                  _Swatch(
+                    label: m.label,
+                    color: c.bg,
+                    motif: m,
+                    selected: prefs.motif == m,
+                    onTap: () => prefs.setMotif(m),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text(dark ? 'Couleur du mode sombre' : 'Couleur du mode clair', style: bold),
+            const SizedBox(height: 10),
+            _SwatchGrid(
+              children: [
+                if (dark)
+                  for (final s in DarkShade.values)
+                    _Swatch(
+                      label: s.label,
+                      color: s.color,
+                      selected: prefs.darkShade == s,
+                      onTap: () => prefs.setDarkShade(s),
+                    )
+                else
+                  for (final s in LightShade.values)
+                    _Swatch(
+                      label: s.label,
+                      color: s.color,
+                      selected: prefs.lightShade == s,
+                      onTap: () => prefs.setLightShade(s),
+                    ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              dark ? 'Passe en clair pour choisir sa couleur.' : 'Passe en sombre pour choisir sa couleur.',
+              style: TextStyle(fontSize: 13, color: c.mute),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Trois vignettes par rangée, sur toute la largeur de la carte.
+class _SwatchGrid extends StatelessWidget {
+  const _SwatchGrid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final width = ((box.maxWidth - 20) / 3).floorToDouble();
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [for (final w in children) SizedBox(width: width, child: w)],
+      );
+    },
+  );
+}
+
+/// Une vignette du fond, avec son nom dessous.
+class _Swatch extends StatelessWidget {
+  const _Swatch({
+    required this.label,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+    this.motif = Motif.plain,
+  });
+
+  final String label;
+  final Color color;
+  final Motif motif;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            children: [
+              Container(
+                height: 58,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(14)),
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: selected ? c.line : c.mute.withValues(alpha: 0.5), width: selected ? 3 : 1),
+                ),
+                child: CustomPaint(
+                  size: Size.infinite,
+                  // Un peu plus marqué que le vrai fond : la vignette est petite.
+                  painter: BackdropPainter(
+                    motif,
+                    grain: c.dot,
+                    ink: c.pattern.withValues(alpha: 0.32),
+                    scale: 0.8,
+                  ),
+                  child: selected
+                      ? const Center(
+                          child: CircleAvatar(
+                            radius: 11,
+                            backgroundColor: Pastel.yellow,
+                            child: Icon(Icons.check, size: 16, color: Pastel.ink),
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

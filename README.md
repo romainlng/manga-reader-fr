@@ -398,6 +398,11 @@ sont calculés par `scripts/make_sounds.py` (timbre de marimba, gamme
 pentatonique) : aucun fichier à créditer. Tout se coupe et se règle dans les
 Réglages.
 
+**Fond d'écran.** 6 motifs (uni, points, carreaux, étoiles, sakura, vagues) et
+5 couleurs par mode : du blanc au beige en clair, du noir au bleu nuit en sombre
+(`ui/backdrop.dart`). Les motifs sont calculés, pas des images. Un test vérifie
+que les textes gardent un contraste d'au moins 4,5 sur chaque couleur.
+
 **Historique.** Chaque jour prend une des 3 couleurs selon le nombre de cartes
 revues : moins de 15, de 15 à 39, 40 et plus (`progress.dart`).
 

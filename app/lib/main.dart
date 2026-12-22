@@ -62,8 +62,14 @@ class MangaApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: 'Yonde',
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
+        theme: buildTheme(
+          Brightness.light,
+          Cartoon.withBackdrop(Brightness.light, data.prefs.lightShade.color, data.prefs.motif),
+        ),
+        darkTheme: buildTheme(
+          Brightness.dark,
+          Cartoon.withBackdrop(Brightness.dark, data.prefs.darkShade.color, data.prefs.motif),
+        ),
         themeMode: data.prefs.themeMode,
         navigatorObservers: [_routes],
         home: HomeShell(data: data, intro: intro),
