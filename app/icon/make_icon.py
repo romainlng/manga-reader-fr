@@ -1,10 +1,10 @@
 """Génère l'icône de Yonde et toutes ses tailles Android.
 
-L'anneau de révision de l'appli, aux trois quarts plein (idée de Romain), et
-よ, la première lettre de よんで (« lis ! »), comme écrit au feutre. Tout est
-posé à même le bleu, sans contour.
+Un seul trait rose sur le bleu de l'appli, d'après un croquis de Romain : la
+boucle et la barre de よ (よんで, « lis ! ») fondues dans la forme arrondie de
+l'anneau de révision. Le même tracé est dans lib/ui/logo.dart.
 
-Usage (depuis app/) :  python icon/make_icon.py [--preview DOSSIER] 
+Usage (depuis app/) :  python icon/make_icon.py [--preview DOSSIER]
 Dépendance : Pillow. Tout est dessiné à 4x puis réduit (anti-crénelage).
 """
 
@@ -12,29 +12,46 @@ import argparse
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 APP = Path(__file__).resolve().parent.parent
-FONT = APP / "icon/KleeOne-yo.ttf"  # Klee One (licence OFL), réduite au seul よ
 RES = APP / "android/app/src/main/res"
 
-INK = (42, 42, 53)
 WHITE = (255, 255, 255)
 BG = (168, 221, 245)  # Pastel.sky
-ACCENT = (255, 150, 185)  # le rose de l'appli, un peu plus vif pour un petit format
-PROGRESS = 0.72  # part de l'anneau déjà remplie
+# Léger dégradé, du haut à droite (clair) au bas à gauche (vif).
+LIGHT = (255, 194, 214)
+DEEP = (255, 122, 168)
 
 SS = 4  # sur-échantillonnage
 
+# Le tracé : un départ, puis des courbes de Bézier (2 points de contrôle, arrivée).
+BODY = [
+    (27, 60),
+    ((27, 46), (20, 34), (22, 18)),
+    ((24, 2), (41, -2), (47, 14)),
+    ((51, 26), (48, 38), (62, 41)),
+    ((73, 43), (84, 41), (93, 51)),
+    ((105, 65), (94, 84), (72, 86)),
+    ((50, 88), (42, 72), (30, 62)),
+    ((20, 54), (-5, 50), (-5, 69)),
+    ((-5, 80), (4, 86), (12, 84)),
+    ((23, 81), (27, 72), (27, 60)),
+]
+BAR = [(48, 18), ((59, 21), (70, 16), (80, 3))]
+WIDTH = 14.4  # épaisseur du trait, dans la même unité
 
-def blob_points(cx, cy, r, until=1.0, n=240):
-    """La forme de l'anneau de révision (même formule que blobPath dans
-    lib/ui/blob_ring.dart), depuis le haut, jusqu'à la fraction [until]."""
-    pts = []
-    for i in range(int(n * until) + 1):
-        a = -math.pi / 2 + 2 * math.pi * i / n
-        k = 0.9 + 0.09 * math.sin(2 * a + 0.6) + 0.07 * math.sin(3 * a + 2.1) + 0.03 * math.sin(5 * a)
-        pts.append((cx + r * k * math.cos(a), cy + r * k * math.sin(a)))
+
+def curve(path, n=60):
+    """Les points du tracé [path]."""
+    p0 = path[0]
+    pts = [p0]
+    for a, b, c in path[1:]:
+        for i in range(1, n + 1):
+            t = i / n
+            m = 1 - t
+            pts.append(tuple(m**3 * p0[k] + 3 * m * m * t * a[k] + 3 * m * t * t * b[k] + t**3 * c[k] for k in (0, 1)))
+        p0 = c
     return pts
 
 
@@ -49,23 +66,33 @@ def stroke(d, pts, width, fill):
             d.ellipse([x - r, y - r, x + r, y + r], fill=fill)
 
 
-def draw_foreground(size, scale=0.65, mono=False):
-    """L'anneau et よ, centrés, réduits à [scale] (zone sûre de l'icône
+def gradient(size, span):
+    """Le dégradé en diagonale, étalé sur la partie centrale [span] de l'image."""
+    n = 256  # calculé en petit puis agrandi : un dégradé n'a pas de détail
+    img = Image.new("RGB", (n, n))
+    for y in range(n):
+        for x in range(n):
+            t = 0.5 + ((y - x) / n) / (2 * span)
+            t = min(1, max(0, t))
+            img.putpixel((x, y), tuple(round(a + (b - a) * t) for a, b in zip(LIGHT, DEEP)))
+    return img.resize((size, size), Image.BICUBIC)
+
+
+def draw_foreground(size, span=46, mono=False):
+    """Le symbole, centré, large de [span] sur 108 (zone sûre de l'icône
     adaptative : Android peut couper tout ce qui dépasse le centre 72/108)."""
     S = size * SS
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    u = S / 108 * scale  # une unité de la grille 108 x 108
-    c = S / 2
-    ring = blob_points(c, c, 40 * u)
-    done = blob_points(c, c, 40 * u, until=PROGRESS)
-    line = WHITE if mono else INK
-    # En une couleur, la partie vide de l'anneau est juste plus fine.
-    stroke(d, ring, (3 if mono else 8.6) * u, WHITE)
-    stroke(d, done, 8.6 * u, WHITE if mono else ACCENT)
-    # よ, épaissi : un trait de crayon se perdrait en petit format.
-    font = ImageFont.truetype(str(FONT), round(52 * u))
-    d.text((c + u, c - u), "よ", font=font, fill=line, anchor="mm", stroke_width=round(u), stroke_fill=line)
+    shape = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(shape)
+    lines = [curve(BODY), curve(BAR)]
+    xs, ys = zip(*(p for line in lines for p in line))
+    k = S / 108 * span / (max(xs) - min(xs))
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    for line in lines:
+        pts = [(S / 2 + (x - cx) * k, S / 2 + (y - cy) * k) for x, y in line]
+        stroke(d, pts, WIDTH * k, 255)
+    img = Image.new("RGB", (S, S), WHITE) if mono else gradient(S, span / 108)
+    img.putalpha(shape)
     return img.resize((size, size), Image.LANCZOS)
 
 
@@ -74,10 +101,10 @@ def draw_background(size):
 
 
 def legacy(size):
-    """Icône classique (avant Android 8) : fond + anneau, coins arrondis."""
+    """Icône classique (avant Android 8) : fond + symbole, coins arrondis."""
     big = 432
     bg = draw_background(big).convert("RGBA")
-    bg.alpha_composite(draw_foreground(big, scale=0.94))
+    bg.alpha_composite(draw_foreground(big, span=66))
     mask = Image.new("L", (big * SS, big * SS), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, big * SS - 1, big * SS - 1], radius=big * SS * 0.22, fill=255)
     bg.putalpha(mask.resize((big, big), Image.LANCZOS))

@@ -163,9 +163,9 @@ autres, il est déduit de tes mots et du dictionnaire, donc plus général.
 
 ## Icône
 
-L'anneau de révision de l'appli, aux trois quarts plein, avec よ, la première
-lettre de よんで (« lis ! »), écrite à la main (police Klee One, licence OFL dans
-`icon/KleeOne-OFL.txt`), à même le fond bleu ciel. Générée par
+Un seul trait, en léger dégradé de rose sur bleu ciel, d'après un croquis : la
+boucle et la barre de よ (よんで, « lis ! ») fondues dans la forme arrondie de
+l'anneau de révision. Le même tracé sert dans l'appli (`lib/ui/logo.dart`). Générée par
 `icon/make_icon.py` (Pillow) : `python icon/make_icon.py`
 depuis `app/` refait toutes les tailles. Android l'affiche comme icône adaptative
 (`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`) : un fond, un

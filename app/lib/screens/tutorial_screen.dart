@@ -4,9 +4,9 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../ui/avatars.dart';
 import '../ui/blob_ring.dart' show blobPath;
 import '../ui/cartoon.dart';
+import '../ui/logo.dart';
 import '../ui/pressable.dart' show animate;
 import '../ui/tab_icons.dart';
 
@@ -22,12 +22,12 @@ class _Step {
 
   final Color color;
   final String title, text;
-  final TabIcon? icon; // null : Mike, le chat de l'appli
+  final TabIcon? icon; // null : le logo de Yonde
 }
 
 const _steps = [
   _Step(
-    Pastel.lavender,
+    Pastel.sky,
     'Bienvenue dans Yonde',
     'Yonde, 読んで, veut dire « lis ! ». Ici, tu apprends le japonais pour lire des mangas.',
     null,
@@ -156,7 +156,7 @@ class _StepView extends StatelessWidget {
                 painter: _StepBlob(step.color, c.line),
                 child: Center(
                   child: icon == null
-                      ? const AvatarCircle(avatar: Avatar.mike, size: 128)
+                      ? const YondeLogo(size: 118)
                       : TabGlyph(icon, color: Pastel.ink, fill: Colors.white, size: 112),
                 ),
               ),
