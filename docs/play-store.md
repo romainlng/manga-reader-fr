@@ -1,4 +1,4 @@
-# Publier Yomu sur Google Play
+# Publier Yonde sur Google Play
 
 Règles vérifiées le 22 décembre 2026 dans l'aide officielle (liens en bas).
 
@@ -10,7 +10,7 @@ Règles vérifiées le 22 décembre 2026 dans l'aide officielle (liens en bas).
 | **Test fermé** | des testeurs choisis | La fiche complète : confidentialité, sécurité des données, classification du contenu |
 | **Production** | tout le monde | Compte personnel récent : d'abord un test fermé avec **12 testeurs inscrits 14 jours d'affilée**, puis une demande d'accès |
 
-On commence par le test interne. Les amis installent Yomu depuis Google Play,
+On commence par le test interne. Les amis installent Yonde depuis Google Play,
 avec les mises à jour automatiques : pas d'APK à envoyer.
 
 ## Une seule fois
@@ -45,9 +45,11 @@ va dans Git.
 
 ### 3. Créer l'appli dans la Play Console
 
-« Créer une application » : nom Yomu, français, application, gratuite.
+« Créer une application » : nom Yonde, français, application, gratuite.
 
 L'identifiant `io.github.romainlng.yomu` est **définitif** dès le premier envoi.
+Il garde l'ancien nom de l'appli, Yomu : le changer créerait une autre appli et
+ferait perdre la progression. Les utilisateurs voient seulement « Yonde ».
 
 ## À chaque version
 
@@ -89,7 +91,7 @@ développeur : mieux vaut une adresse réservée à cet usage.
 
 | | `flutter run` | Google Play |
 |---|---|---|
-| Nom | Yomu dev | Yomu |
+| Nom | Yonde dev | Yonde |
 | Identifiant | `io.github.romainlng.kana_app` | `io.github.romainlng.yomu` |
 | Serveur du PC (v1) | disponible | absent, `http://` interdit |
 

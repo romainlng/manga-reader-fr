@@ -51,7 +51,7 @@ class MangaApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: data.prefs,
       builder: (context, _) => MaterialApp(
-        title: 'Yomu',
+        title: 'Yonde',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),

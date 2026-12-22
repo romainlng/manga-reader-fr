@@ -1,5 +1,5 @@
 // Le cours de grammaire : 48 unités courtes en 6 paliers, de zéro à A2.
-// Plan et sources : Claude Doc « Plan du module grammaire de Yomu ».
+// Plan et sources : Claude Doc « Plan du module grammaire de Yonde ».
 //
 // Une unité suit toujours 5 étapes : les mots (8 au plus), une petite scène
 // (dialogue), la remarque (la règle en français simple), les exercices (effort

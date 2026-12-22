@@ -10,7 +10,7 @@
 //  - personnages : レオ (élève français qui arrive au Japon), ユキ (sa
 //    camarade), たなかせんせい (leur professeur).
 //
-// Textes écrits pour Yomu (aucun texte copié d'un manuel).
+// Textes écrits pour Yonde (aucun texte copié d'un manuel).
 
 import 'grammar.dart';
 

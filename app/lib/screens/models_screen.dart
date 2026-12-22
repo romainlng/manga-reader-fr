@@ -58,7 +58,7 @@ class _ModelsScreenState extends State<ModelsScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 24, 18, 0),
                   child: Text(
-                    'Pour lire les bulles sans internet, Yomu garde sur le téléphone de quoi les trouver, '
+                    'Pour lire les bulles sans internet, Yonde garde sur le téléphone de quoi les trouver, '
                     'lire le japonais, chercher les mots et traduire. À télécharger une seule fois.',
                     style: TextStyle(color: c.ink, fontSize: 15, height: 1.4),
                   ),
@@ -90,7 +90,7 @@ class _ModelsScreenState extends State<ModelsScreen> {
         const SizedBox(height: 10),
         CartoonProgress(value: d.progress, color: Pastel.mint),
         const SizedBox(height: 10),
-        Text('Garde Yomu ouvert. Si ça coupe, le téléchargement reprendra où il en était.', style: note),
+        Text('Garde Yonde ouvert. Si ça coupe, le téléchargement reprendra où il en était.', style: note),
         const SizedBox(height: 14),
         CartoonButton(label: 'Mettre en pause', icon: Icons.pause, color: Pastel.sky, onPressed: d.cancel),
       ];
@@ -109,7 +109,7 @@ class _ModelsScreenState extends State<ModelsScreen> {
         Text('Tout est là et à jour.', style: bold),
         if (_updated) ...[
           const SizedBox(height: 6),
-          Text('Si tu avais déjà lu une bulle, ferme puis rouvre Yomu pour utiliser les nouveaux fichiers.', style: note),
+          Text('Si tu avais déjà lu une bulle, ferme puis rouvre Yonde pour utiliser les nouveaux fichiers.', style: note),
         ],
         const SizedBox(height: 14),
         CartoonButton(
@@ -166,7 +166,7 @@ class _MissingModelsCardState extends State<MissingModelsCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Pour que Yomu lise les bulles, il lui faut encore ses fichiers de lecture (environ 520 Mo).',
+                  'Pour que Yonde lise les bulles, il lui faut encore ses fichiers de lecture (environ 520 Mo).',
                   style: TextStyle(color: Pastel.ink, fontSize: 15, height: 1.4, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),

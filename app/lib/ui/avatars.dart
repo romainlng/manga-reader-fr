@@ -521,7 +521,7 @@ class AvatarPainter extends CustomPainter {
     _shape(Path()..addOval(Rect.fromCircle(center: Offset(x, y), radius: 3)), heart);
   }
 
-  /// Mike, le chat tricolore (三毛猫) des histoires de Yomu.
+  /// Mike, le chat tricolore (三毛猫) des histoires de Yonde.
   void _mikeCat() {
     const orange = Color(0xFFFFB066), black = Color(0xFF55505E);
     _shape(Path()..moveTo(22, 104)..cubicTo(22, 84, 36, 78, 50, 78)..cubicTo(64, 78, 78, 84, 78, 104)..close(), _white);

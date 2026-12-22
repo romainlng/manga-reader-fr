@@ -1,4 +1,4 @@
-"""Fabrique les bruitages de Yomu (app/assets/sounds/*.wav).
+"""Fabrique les bruitages de Yonde (app/assets/sounds/*.wav).
 
 Tout est calculé ici, note par note : aucun son enregistré ni téléchargé, donc
 aucune licence à citer. Le timbre imite une lame de bois (marimba) : une

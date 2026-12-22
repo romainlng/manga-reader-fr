@@ -1,4 +1,4 @@
-"""Génère l'icône de Yomu (style v9) et toutes ses tailles Android.
+"""Génère l'icône de Yonde (style v9) et toutes ses tailles Android.
 
 Style v9 : papier à petits carreaux, une bulle au trait d'encre fin et à
 peine irrégulier, あ en M PLUS Rounded 1c, et le petit trait de couleur sous

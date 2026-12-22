@@ -2,7 +2,7 @@
 #
 #   .\scripts\push_models.ps1
 #
-# Avant : l'appli Yomu est installée par « flutter run » (version de
+# Avant : l'appli Yonde est installée par « flutter run » (version de
 # débogage), et le téléphone est branché avec le débogage USB actif.
 #
 # Comment : adb copie chaque fichier dans /data/local/tmp (dossier

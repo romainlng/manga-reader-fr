@@ -232,7 +232,7 @@ class AppSettingsScreen extends StatelessWidget {
                         children: [
                           ListTile(
                             title: const Text('Confidentialité', style: TextStyle(fontWeight: FontWeight.w800)),
-                            subtitle: const Text('Ce que Yomu fait de tes pages et de tes données'),
+                            subtitle: const Text('Ce que Yonde fait de tes pages et de tes données'),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => _push(context, const PrivacyScreen()),
                           ),
@@ -318,7 +318,7 @@ class _ModelsTileState extends State<_ModelsTile> {
           title: const Text('Fichiers de lecture', style: TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text(switch (missing) {
             null => 'Modèles et dictionnaire',
-            [] => 'Présents : Yomu lit les bulles sans internet',
+            [] => 'Présents : Yonde lit les bulles sans internet',
             _ => 'Il manque : ${missing.join(', ')}',
           }),
           trailing: const Icon(Icons.chevron_right),

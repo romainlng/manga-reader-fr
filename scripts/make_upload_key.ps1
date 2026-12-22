@@ -1,4 +1,4 @@
-﻿# Crée la clé qui signe Yomu pour Google Play (à faire UNE fois).
+﻿# Crée la clé qui signe Yonde pour Google Play (à faire UNE fois).
 #
 #   .\scripts\make_upload_key.ps1
 #
