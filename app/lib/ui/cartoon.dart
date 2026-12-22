@@ -7,7 +7,8 @@
 //      français, M PLUS Rounded 1c pour le japonais ;
 //   3. la couleur seulement sur les petits éléments (couvertures, pastilles,
 //      boutons, badges) ; les grandes cartes restent blanches ;
-//   4. un fond papier à petits carreaux.
+//   4. un fond papier uni.
+// Ce qui se touche s'enfonce et se redessine sous le doigt (pressable.dart).
 //
 // Les noms des widgets (CartoonBox, CartoonButton…) sont gardés pour que les
 // écrans n'aient presque rien à changer.
@@ -17,6 +18,10 @@ import 'dart:typed_data';
 import 'dart:ui' show PointMode;
 
 import 'package:material_ui/material_ui.dart';
+
+import '../sounds.dart';
+import 'pressable.dart';
+import 'tab_icons.dart';
 
 /// Les couleurs pastel (identiques en clair et en sombre).
 abstract final class Pastel {
@@ -58,11 +63,13 @@ class Cartoon extends ThemeExtension<Cartoon> {
     required this.line,
     required this.shadow,
     required this.dot,
+    required this.button,
   });
 
   /// dot : couleur du grain du fond ; shadow n'est plus dessinée (gardée
   /// pour les écrans qui la lisent encore).
-  final Color bg, card, soft, ink, mute, line, shadow, dot;
+  /// button : fond des boutons ronds sans couleur (blanc ou gris).
+  final Color bg, card, soft, ink, mute, line, shadow, dot, button;
 
   static const light = Cartoon(
     bg: Color(0xFFFFFDF6),
@@ -73,6 +80,7 @@ class Cartoon extends ThemeExtension<Cartoon> {
     line: Color(0xFF2A2A35),
     shadow: Color(0x00000000),
     dot: Color(0x122E3A59),
+    button: Color(0xFFFFFFFF),
   );
 
   static const dark = Cartoon(
@@ -84,6 +92,7 @@ class Cartoon extends ThemeExtension<Cartoon> {
     line: Color(0xFFE6E3EF),
     shadow: Color(0x00000000),
     dot: Color(0x10FFFFFF),
+    button: Color(0xFF45434F),
   );
 
   static Cartoon of(BuildContext context) =>
@@ -128,6 +137,7 @@ ThemeData buildTheme(Brightness brightness) {
     fontFamilyFallback: fontFallback,
     scaffoldBackgroundColor: c.bg,
     extensions: [c],
+    splashFactory: SoundSplash.factory,
   );
   const bold = TextStyle(
     fontFamily: bodyFont,
@@ -160,6 +170,8 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        enableFeedback: false, // le clic vient de SoundSplash
+        foregroundBuilder: pressScaleBuilder,
         backgroundColor: Pastel.yellow,
         foregroundColor: Pastel.ink,
         textStyle: bold,
@@ -168,15 +180,51 @@ ThemeData buildTheme(Brightness brightness) {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: c.ink, textStyle: bold),
+      style: TextButton.styleFrom(
+        foregroundColor: c.ink,
+        textStyle: bold,
+        enableFeedback: false,
+        foregroundBuilder: pressScaleBuilder,
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        enableFeedback: false,
+        foregroundBuilder: pressScaleBuilder,
         foregroundColor: c.ink,
         textStyle: bold,
         side: BorderSide(color: c.line, width: lineWidth),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
+    ),
+    // Boutons ronds de Flutter (retour, fermer, page suivante…) : même fond et
+    // même trait que SquareIconButton.
+    iconButtonTheme: IconButtonThemeData(
+      style:
+          IconButton.styleFrom(
+            foregroundColor: c.ink,
+            backgroundColor: c.button,
+            disabledBackgroundColor: Colors.transparent,
+            enableFeedback: false,
+          ).copyWith(
+            foregroundBuilder: pressScaleBuilder,
+            side: WidgetStateProperty.resolveWith(
+              (s) => BorderSide(
+                color: s.contains(WidgetState.disabled)
+                    ? c.mute.withValues(alpha: 0.35)
+                    : c.line,
+                width: 1.3,
+              ),
+            ),
+          ),
+    ),
+    listTileTheme: const ListTileThemeData(enableFeedback: false),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: Pastel.mint,
+      inactiveTrackColor: c.soft,
+      thumbColor: c.ink,
+      overlayColor: Pastel.mint.withValues(alpha: 0.3),
+      trackHeight: 8,
     ),
     switchTheme: SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith(
@@ -439,22 +487,29 @@ class CartoonBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
-    return CustomPaint(
+    Widget box(int redraw, ValueChanged<bool>? onHighlight) => CustomPaint(
       painter: SketchPainter(
         line: dashed ? c.mute : c.line,
         fill: dashed ? null : (color ?? c.card),
-        seed: seed,
+        seed: seed + redraw,
         dashed: dashed,
       ),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           borderRadius: BorderRadius.circular(4),
+          enableFeedback: false,
           onTap: onTap,
           onLongPress: onLongPress,
+          onHighlightChanged: onHighlight,
           child: Padding(padding: padding, child: child),
         ),
       ),
+    );
+    if (onTap == null && onLongPress == null) return box(0, null);
+    return Pressable(
+      depth: 0.03,
+      builder: (_, redraw, onHighlight) => box(redraw, onHighlight),
     );
   }
 }
@@ -486,42 +541,46 @@ class CartoonButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       excludeSemantics: true,
-      child: SizedBox(
-        height: height,
-        child: CustomPaint(
-          painter: SketchPainter(
-            line: c.line,
-            fill: enabled ? color : c.soft,
-            seed: label.hashCode,
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onPressed,
-              borderRadius: BorderRadius.circular(4),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null) ...[
-                        Icon(icon, color: fg, size: 20),
-                        const SizedBox(width: 8),
-                      ],
-                      Flexible(
-                        child: Text(
-                          label,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: titleFont,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                            color: fg,
+      child: Pressable(
+        builder: (context, redraw, onHighlight) => SizedBox(
+          height: height,
+          child: CustomPaint(
+            painter: SketchPainter(
+              line: c.line,
+              fill: enabled ? color : c.soft,
+              seed: label.hashCode + redraw,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onPressed,
+                onHighlightChanged: onHighlight,
+                enableFeedback: false,
+                borderRadius: BorderRadius.circular(4),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[
+                          Icon(icon, color: fg, size: 20),
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(
+                          child: Text(
+                            label,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: titleFont,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                              color: fg,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -533,7 +592,8 @@ class CartoonButton extends StatelessWidget {
   }
 }
 
-/// Bouton rond à icône (le « + », la roue des réglages, le retour…).
+/// Bouton rond à icône (le « + », la roue des réglages, le retour…). Fond
+/// blanc en mode clair et gris en mode sombre, sauf si [color] est donnée.
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({
     super.key,
@@ -559,26 +619,31 @@ class SquareIconButton extends StatelessWidget {
         button: true,
         label: tooltip,
         excludeSemantics: true,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: CustomPaint(
-            painter: SketchPainter(
-              line: c.line,
-              fill: color,
-              shape: SketchShape.ellipse,
-              seed: tooltip.hashCode,
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onPressed,
-                child: Center(
-                  child: Icon(
-                    icon,
-                    size: 22,
-                    color: color == null ? c.ink : Pastel.ink,
+        child: Pressable(
+          depth: 0.12,
+          builder: (context, redraw, onHighlight) => SizedBox(
+            width: size,
+            height: size,
+            child: CustomPaint(
+              painter: SketchPainter(
+                line: c.line,
+                fill: color ?? c.button,
+                shape: SketchShape.ellipse,
+                seed: tooltip.hashCode + redraw,
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onPressed,
+                  onHighlightChanged: onHighlight,
+                  enableFeedback: false,
+                  child: Center(
+                    child: Icon(
+                      icon,
+                      size: 22,
+                      color: color == null ? c.ink : Pastel.ink,
+                    ),
                   ),
                 ),
               ),
@@ -797,10 +862,10 @@ class FloatingTabBar extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const items = [
-    (Icons.auto_stories_outlined, 'Bibliothèque', Pastel.yellow),
-    (Icons.style_outlined, 'Révision', Pastel.pink),
-    (Icons.edit_outlined, 'Cours', Pastel.mint),
-    (Icons.person_outline, 'Profil', Pastel.lavender),
+    (TabIcon.library, 'Bibliothèque', Pastel.yellow, Sfx.tab1),
+    (TabIcon.review, 'Révision', Pastel.pink, Sfx.tab2),
+    (TabIcon.course, 'Cours', Pastel.mint, Sfx.tab3),
+    (TabIcon.profile, 'Profil', Pastel.lavender, Sfx.tab4),
   ];
 
   /// Hauteur à laisser libre en bas des écrans pour ne pas passer sous la barre.
@@ -835,31 +900,39 @@ class FloatingTabBar extends StatelessWidget {
                   // Pas de libellé visible : un appui long affiche le nom de l'onglet.
                   child: Tooltip(
                     message: items[i].$2,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => onTap(i),
-                      child: SizedBox(
-                        width: 52,
-                        height: 48,
-                        child: Center(
-                          child: SizedBox(
-                            width: 42,
-                            height: 36,
-                            child: CustomPaint(
-                              painter: i == index
-                                  ? SketchPainter(
-                                      line: c.line,
-                                      fill: items[i].$3,
-                                      shape: SketchShape.ellipse,
-                                      seed: i,
-                                      width: 1.4,
-                                    )
-                                  : null,
-                              child: Center(
-                                child: Icon(
-                                  items[i].$1,
-                                  size: 22,
-                                  color: i == index ? Pastel.ink : c.mute,
+                    child: Pressable(
+                      depth: 0.16,
+                      builder: (context, redraw, onHighlight) => InkWell(
+                        customBorder: const CircleBorder(),
+                        enableFeedback: false,
+                        onHighlightChanged: onHighlight,
+                        onTap: () {
+                          sounds.play(items[i].$4);
+                          onTap(i);
+                        },
+                        child: SizedBox(
+                          width: 52,
+                          height: 48,
+                          child: Center(
+                            child: SizedBox(
+                              width: 42,
+                              height: 36,
+                              child: CustomPaint(
+                                painter: i == index
+                                    ? SketchPainter(
+                                        line: c.line,
+                                        fill: items[i].$3,
+                                        shape: SketchShape.ellipse,
+                                        seed: i + redraw,
+                                        width: 1.4,
+                                      )
+                                    : null,
+                                child: Center(
+                                  child: TabGlyph(
+                                    items[i].$1,
+                                    color: i == index ? Pastel.ink : c.mute,
+                                    fill: i == index ? Colors.white : c.card,
+                                  ),
                                 ),
                               ),
                             ),
@@ -904,6 +977,7 @@ class KanjiChip extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
+            enableFeedback: false,
             onTap: onTap,
             child: Container(
               // Taille minimale seulement : la case grandit avec le texte agrandi.
@@ -974,6 +1048,7 @@ class FilterPill extends StatelessWidget {
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),
+          enableFeedback: false,
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),

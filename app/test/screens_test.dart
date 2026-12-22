@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Réglages'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Entourer les bulles'));
+    await tester.scrollUntilVisible(find.text('Entourer les bulles'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Entourer les bulles'));
     await tester.pumpAndSettle();

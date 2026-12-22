@@ -1,4 +1,4 @@
-// Préférences de l'appli (thème, furigana, traduction, bulles entourées, pseudo, calcul), gardées sur le téléphone.
+// Préférences de l'appli (thème, furigana, traduction, bulles entourées, pseudo, avatar, sons, animations, calcul), gardées sur le téléphone.
 //
 // ChangeNotifier : les écrans qui écoutent ces réglages sont redessinés dès
 // qu'un réglage change (par exemple le thème, depuis l'écran Réglages).
@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings.dart' show serverModeAvailable;
+import 'sounds.dart';
+import 'speech.dart' show speechVolume;
+import 'ui/pressable.dart' show animationsEnabled;
 
 class AppPrefs extends ChangeNotifier {
   AppPrefs({
@@ -17,6 +20,12 @@ class AppPrefs extends ChangeNotifier {
     this.onDevice = true,
     this.showTimings = false,
     this.showBubbles = true,
+    this.avatar = '',
+    this.animations = true,
+    this.sfx = true,
+    this.sfxVolume = 0.6,
+    this.voiceVolume = 1,
+    this.openSections,
   });
 
   ThemeMode themeMode;
@@ -33,6 +42,14 @@ class AppPrefs extends ChangeNotifier {
   // Bulles détectées entourées sur la page ? Sans cadre, toucher une bulle
   // la lit quand même (la page reste propre).
   bool showBubbles;
+  // Dessin du profil (nom d'un Avatar) ; vide = la première lettre du pseudo.
+  String avatar;
+  bool animations; // boutons qui s'enfoncent, anneau qui se remplit…
+  bool sfx; // bruitages
+  double sfxVolume, voiceVolume; // 0 à 1
+  // Sections dépliées dans l'onglet Cours ; null = jamais touché, l'écran
+  // déplie seulement le palier en cours.
+  Set<String>? openSections;
 
   static Future<AppPrefs> load() async {
     final p = await SharedPreferences.getInstance();
@@ -47,7 +64,23 @@ class AppPrefs extends ChangeNotifier {
       onDevice: !serverModeAvailable || (p.getBool('on_device') ?? true),
       showTimings: p.getBool('show_timings') ?? false,
       showBubbles: p.getBool('show_bubbles') ?? true,
-    );
+      avatar: p.getString('avatar') ?? '',
+      animations: p.getBool('animations') ?? true,
+      sfx: p.getBool('sfx') ?? true,
+      sfxVolume: p.getDouble('sfx_volume') ?? 0.6,
+      voiceVolume: p.getDouble('voice_volume') ?? 1,
+      openSections: p.getStringList('open_sections')?.toSet(),
+    )..apply();
+  }
+
+  /// Transmet sons et animations à ceux qui les jouent (ils n'ont pas accès
+  /// aux préférences).
+  void apply() {
+    animationsEnabled = animations;
+    sounds
+      ..enabled = sfx
+      ..volume = sfxVolume;
+    speechVolume = voiceVolume;
   }
 
   Future<void> _save() async {
@@ -59,6 +92,12 @@ class AppPrefs extends ChangeNotifier {
     await p.setBool('on_device', onDevice);
     await p.setBool('show_timings', showTimings);
     await p.setBool('show_bubbles', showBubbles);
+    await p.setString('avatar', avatar);
+    await p.setBool('animations', animations);
+    await p.setBool('sfx', sfx);
+    await p.setDouble('sfx_volume', sfxVolume);
+    await p.setDouble('voice_volume', voiceVolume);
+    if (openSections != null) await p.setStringList('open_sections', openSections!.toList());
   }
 
   void setThemeMode(ThemeMode m) {
@@ -99,6 +138,47 @@ class AppPrefs extends ChangeNotifier {
 
   void setPseudo(String v) {
     pseudo = v.trim();
+    notifyListeners();
+    _save();
+  }
+
+  void setAvatar(String v) {
+    avatar = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setAnimations(bool v) {
+    animations = v;
+    apply();
+    notifyListeners();
+    _save();
+  }
+
+  void setSfx(bool v) {
+    sfx = v;
+    apply();
+    notifyListeners();
+    _save();
+  }
+
+  /// [save] = false pendant que le doigt glisse sur le curseur.
+  void setSfxVolume(double v, {bool save = true}) {
+    sfxVolume = v;
+    apply();
+    notifyListeners();
+    if (save) _save();
+  }
+
+  void setVoiceVolume(double v, {bool save = true}) {
+    voiceVolume = v;
+    apply();
+    notifyListeners();
+    if (save) _save();
+  }
+
+  void setOpenSections(Set<String> v) {
+    openSections = v;
     notifyListeners();
     _save();
   }

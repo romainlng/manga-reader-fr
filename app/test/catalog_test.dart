@@ -1,11 +1,10 @@
-// Catalogue : lecture des fichiers, les trois écritures, Pepper&Carrot, écrans.
+// Catalogue : lecture des fichiers, les trois écritures, écrans.
 
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kana_app/catalog/catalog.dart';
-import 'package:kana_app/catalog/pepper_carrot.dart';
 import 'package:kana_app/main.dart';
 import 'package:kana_app/screens/catalog_screen.dart';
 import 'package:kana_app/screens/story_screen.dart';
@@ -39,7 +38,6 @@ void main() {
         expect(s.license, isNotEmpty);
         expect(s.credit, isNotEmpty);
       }
-      expect(catalog.comics.where((c) => c.available).map((c) => c.kind), contains('peppercarrot'));
     });
   });
 
@@ -94,29 +92,6 @@ void main() {
     });
   });
 
-  group('Pepper&Carrot', () {
-    const json =
-        '[{"name":"ep02_Rainbow-potions","total_pages":6,"translated_languages":["fr","ja"]},'
-        '{"name":"ep01_Potion-of-Flight","total_pages":4,"translated_languages":["ja"]},'
-        '{"name":"ep39_The-Tavern","total_pages":8,"translated_languages":["fr"]}]';
-
-    test('épisodes en japonais seulement, dans l’ordre', () {
-      final eps = parseEpisodes(json);
-      expect(eps.map((e) => e.number), [1, 2]);
-      expect(eps.first.englishTitle, 'Potion of Flight');
-      expect(eps.first.pages, 4);
-    });
-
-    test('adresse des pages', () {
-      final ep = parseEpisodes(json).first;
-      expect(
-        ep.pageUrl(3).toString(),
-        'https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/ja_Pepper-and-Carrot_by-David-Revoy_E01P03.jpg',
-      );
-      expect(ep.pageUrl(1, hiRes: true).path, contains('/hi-res/'));
-    });
-  });
-
   group('écrans', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -147,17 +122,17 @@ void main() {
       expect(find.text('朝'), findsWidgets);
     });
 
-    testWidgets('filtre par niveau', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(420, 900));
+    testWidgets('un seul niveau : pas de filtre ; plus de BD retirées le 22 déc', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 2400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await warmUp(tester);
       await tester.pumpWidget(MangaApp(data: emptyData()));
       await tester.tap(find.byTooltip('Catalogue gratuit'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Débutant avancé'));
-      await tester.pumpAndSettle();
-      expect(find.text('ミケの一日'), findsNothing);
-      expect(find.text('Pepper&Carrot'), findsOneWidget);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.text('Global Storybooks'), findsWidgets); // albums audio, à venir
+      expect(find.textContaining('Pepper'), findsNothing);
+      expect(find.textContaining('Blackjack'), findsNothing);
     });
   });
 }

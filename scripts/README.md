@@ -5,6 +5,7 @@ dépôt, `.venv` activé. Les résultats vont dans `data/eval/` (non versionné)
 
 | Script | Mesure |
 |---|---|
+| `make_sounds.py` | Fabrique les bruitages de l'appli (aucune dépendance) |
 | `make_synthetic.py` | Fabrique des bulles synthétiques (texte connu) pour mesurer l'OCR |
 | `eval_ocr.py` | Taux d'erreur par caractère (CER) de manga-ocr sur un dossier d'images |
 | `eval_coverage.py` | Pourcentage de mots trouvés dans le dictionnaire (et en français) |

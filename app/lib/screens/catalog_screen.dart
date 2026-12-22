@@ -1,5 +1,5 @@
-// Catalogue de contenus gratuits : histoires à lire tout de suite (dans
-// l'appli) et BD à télécharger depuis leur site officiel.
+// Catalogue de contenus gratuits : histoires à lire tout de suite, dans
+// l'appli, et contenus à venir.
 
 import 'dart:convert';
 
@@ -8,11 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
 import '../catalog/catalog.dart';
-import '../catalog/pepper_carrot.dart';
-import '../page_files.dart';
-import '../storage.dart';
 import '../ui/cartoon.dart';
-import 'reader_screen.dart';
 import 'story_screen.dart';
 
 /// Le catalogue, lu une fois puis gardé en mémoire.
@@ -41,76 +37,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     ),
   );
 
-  Future<void> _openComic(CatalogComic comic) async {
-    if (!comic.available) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${comic.titleFr} : bientôt disponible (${comic.license}).')));
-      return;
-    }
-    final ep = await showModalBottomSheet<PepperEpisode>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _EpisodePicker(credit: comic.credit),
-    );
-    if (ep == null || !mounted) return;
-    await _downloadEpisode(ep);
-  }
-
-  /// Télécharge l'épisode, le range dans la Bibliothèque et l'ouvre.
-  Future<void> _downloadEpisode(PepperEpisode ep) async {
-    final title = 'Pepper&Carrot';
-    final library = widget.data.library;
-    final existing = library.mangas.where((m) => m.title == title && m.volume == ep.number).firstOrNull;
-    if (existing != null && existing.pages.isNotEmpty) {
-      await _read(existing.id);
-      return;
-    }
-    final progress = ValueNotifier(0);
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text('Épisode ${ep.number}'),
-        content: ValueListenableBuilder(
-          valueListenable: progress,
-          builder: (context, done, _) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              LinearProgressIndicator(value: done / ep.pages),
-              const SizedBox(height: 10),
-              Text('Téléchargement : $done / ${ep.pages} pages'),
-            ],
-          ),
-        ),
-      ),
-    );
-    try {
-      final pages = await PepperCarrot().download(ep, onPage: (d) => progress.value = d);
-      final manga = library.add(title, volume: ep.number, now: DateTime.now().toUtc());
-      for (final bytes in pages) {
-        manga.pages.add(await savePage(manga.id, bytes));
-      }
-      await saveLibrary(library);
-      if (!mounted) return;
-      Navigator.of(context).pop(); // la fenêtre de progression
-      await _read(manga.id);
-    } catch (e) {
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Téléchargement impossible : $e')));
-    }
-  }
-
-  Future<void> _read(int mangaId) async {
-    final manga = widget.data.library.byId(mangaId)!;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ReaderScreen(data: widget.data, manga: manga, initialPage: manga.lastPage),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
@@ -124,6 +50,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
               if (snap.hasError) return Center(child: Text('Catalogue illisible : ${snap.error}'));
               final catalog = snap.data;
               if (catalog == null) return const Center(child: CircularProgressIndicator());
+              // Seulement les niveaux qui ont du contenu ; pas de filtre s'il n'y en a qu'un.
+              final levels = Level.values
+                  .where((l) => catalog.stories.any((s) => s.level == l) || catalog.comics.any((s) => s.level == l))
+                  .toList();
               bool keep(Level l) => _filter == null || l == _filter;
               final stories = catalog.stories.where((s) => keep(s.level)).toList();
               final comics = catalog.comics.where((s) => keep(s.level)).toList();
@@ -143,25 +73,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-                    child: Text(
-                      'Des histoires et des BD gratuites et légales, choisies pour débuter.',
-                      style: TextStyle(color: c.mute),
-                    ),
+                    child: Text('Des histoires gratuites, choisies pour débuter.', style: TextStyle(color: c.mute)),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                    child: Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final l in <Level?>[null, Level.debutant, Level.debutantAvance])
-                          ChoiceChip(
-                            label: Text(l?.label ?? 'Tout'),
-                            selected: _filter == l,
-                            onSelected: (_) => setState(() => _filter = l),
-                          ),
-                      ],
+                  if (levels.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+                      child: Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final l in <Level?>[null, ...levels])
+                            ChoiceChip(
+                              label: Text(l?.label ?? 'Tout'),
+                              selected: _filter == l,
+                              onSelected: (_) => setState(() => _filter = l),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
                   if (stories.isNotEmpty)
                     SectionTitle(
                       'Histoires',
@@ -172,11 +100,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                       child: _StoryCard(story: s, onTap: () => _openStory(s)),
                     ),
-                  if (comics.isNotEmpty) const SectionTitle('BD et mangas'),
+                  if (comics.isNotEmpty) const SectionTitle('Bientôt'),
                   for (final comic in comics)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                      child: _ComicCard(comic: comic, onTap: () => _openComic(comic)),
+                      child: _ComicCard(comic: comic),
                     ),
                 ],
               );
@@ -259,17 +187,15 @@ class _StoryCard extends StatelessWidget {
 }
 
 class _ComicCard extends StatelessWidget {
-  const _ComicCard({required this.comic, required this.onTap});
+  const _ComicCard({required this.comic});
 
   final CatalogComic comic;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     return CartoonBox(
-      onTap: onTap,
-      dashed: !comic.available,
+      dashed: true, // pas encore disponible
       child: Row(
         children: [
           Expanded(
@@ -287,77 +213,14 @@ class _ComicCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _LevelBadge(comic.level),
-                    Text(
-                      comic.available ? '${comic.author} · ${comic.license}' : 'Bientôt',
-                      style: TextStyle(color: c.mute, fontSize: 12),
-                    ),
+                    Text('${comic.author} · ${comic.license}', style: TextStyle(color: c.mute, fontSize: 12)),
                   ],
                 ),
               ],
             ),
           ),
-          Icon(comic.available ? Icons.download_outlined : Icons.schedule, color: c.mute),
+          Icon(Icons.schedule, color: c.mute),
         ],
-      ),
-    );
-  }
-}
-
-/// Liste des épisodes de Pepper&Carrot traduits en japonais.
-class _EpisodePicker extends StatefulWidget {
-  const _EpisodePicker({required this.credit});
-
-  final String credit;
-
-  @override
-  State<_EpisodePicker> createState() => _EpisodePickerState();
-}
-
-class _EpisodePickerState extends State<_EpisodePicker> {
-  late final Future<List<PepperEpisode>> _episodes = PepperCarrot().episodes();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Cartoon.of(context);
-    return SafeArea(
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * 0.7,
-        child: FutureBuilder<List<PepperEpisode>>(
-          future: _episodes,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text('Liste indisponible (connexion internet ?) : ${snap.error}'),
-              );
-            }
-            final eps = snap.data;
-            if (eps == null) return const Center(child: CircularProgressIndicator());
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-              children: [
-                Text(
-                  'Pepper&Carrot',
-                  style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 20, color: c.ink),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'BD en couleur, lue de gauche à droite. ${widget.credit}',
-                  style: TextStyle(color: c.mute, fontSize: 12),
-                ),
-                const SizedBox(height: 8),
-                for (final ep in eps)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(backgroundColor: Pastel.yellow, child: Text('${ep.number}')),
-                    title: Text(ep.englishTitle),
-                    subtitle: Text('${ep.pages} pages'),
-                    onTap: () => Navigator.pop(context, ep),
-                  ),
-              ],
-            );
-          },
-        ),
       ),
     );
   }

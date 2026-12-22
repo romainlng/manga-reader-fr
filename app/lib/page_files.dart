@@ -1,4 +1,4 @@
-// Copie des pages photographiées ou importées dans le dossier privé de
+// Copie des pages et des couvertures photographiées ou importées dans le dossier privé de
 // l'appli (supprimé avec l'appli, invisible des autres applis).
 
 import 'dart:io';
@@ -21,4 +21,23 @@ Future<void> deletePages(int mangaId) async {
   final root = await getApplicationDocumentsDirectory();
   final dir = Directory('${root.path}/mangas/$mangaId');
   if (await dir.exists()) await dir.delete(recursive: true);
+}
+
+/// Écrit une photo de couverture (manga ou dossier) et renvoie son chemin.
+/// Un nouveau nom à chaque fois : Flutter garde les images en mémoire par
+/// chemin, il montrerait sinon l'ancienne photo.
+Future<String> saveCover(Uint8List bytes) async {
+  final root = await getApplicationDocumentsDirectory();
+  final dir = Directory('${root.path}/covers');
+  await dir.create(recursive: true);
+  final file = File('${dir.path}/${DateTime.now().microsecondsSinceEpoch}.jpg');
+  await file.writeAsBytes(bytes, flush: true);
+  return file.path;
+}
+
+/// Supprime une photo de couverture remplacée ou devenue inutile.
+Future<void> deleteCover(String? path) async {
+  if (path == null) return;
+  final file = File(path);
+  if (await file.exists()) await file.delete();
 }

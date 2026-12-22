@@ -5,6 +5,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'sounds.dart';
 import 'storage.dart';
 import 'vocab_deck.dart';
 
@@ -37,6 +38,7 @@ class _VocabScreenState extends State<VocabScreen> {
       if (_queue.isEmpty) _queue = widget.vocab.dueNow(_now());
       _revealed = false;
     });
+    sounds.play(_queue.isEmpty ? Sfx.win : (remembered ? Sfx.good : Sfx.wrong));
   }
 
   @override

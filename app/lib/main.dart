@@ -11,8 +11,10 @@ import 'screens/legal_screens.dart' show registerLicenses;
 import 'screens/library_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/revision_screen.dart';
+import 'sounds.dart';
 import 'storage.dart';
 import 'ui/cartoon.dart';
+import 'ui/pressable.dart' show animate;
 import 'ui/snappy_physics.dart';
 
 Future<void> main() async {
@@ -31,6 +33,9 @@ Future<void> main() async {
     course: await loadCourse(),
     grammar: await loadGrammar(),
   );
+  // Pas d'await : l'appli s'ouvre tout de suite, les sons arrivent ensuite.
+  final player = DeviceSoundPlayer();
+  player.load().then((_) => sounds.player = player);
   runApp(MangaApp(data: data));
 }
 
@@ -83,7 +88,7 @@ class _HomeShellState extends State<HomeShell> {
   /// Toucher un onglet de la barre : glissement animé s'il est voisin, saut
   /// direct sinon (pour ne pas faire défiler les onglets intermédiaires).
   void _goTo(int i) {
-    if ((i - _tab).abs() == 1) {
+    if ((i - _tab).abs() == 1 && animate(context)) {
       _pages.animateToPage(i, duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic);
     } else {
       _pages.jumpToPage(i);

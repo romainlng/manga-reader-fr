@@ -381,12 +381,25 @@ Code : [`server/api.py`](server/api.py). FastAPI, sur le PC.
 
 Code : [`app/lib/`](app/lib/), détails dans [`app/README.md`](app/README.md).
 Quatre onglets dans une barre flottante (on passe de l'un à l'autre en
-glissant le doigt) : **Bibliothèque** (ses mangas, photo ou import des pages),
-**Révision** (série de jours, mots et kana, FSRS-6 avec le paquet Dart
-`fsrs`), **Cours** (premiers pas, leçons de kana, 80 kanji en 10 leçons) et
-**Profil** (20 badges dessinés). Toucher un
+glissant le doigt) : **Bibliothèque** (ses mangas, photo ou import des pages,
+dossiers pour regrouper les tomes, photos de couverture),
+**Révision** (série de jours, historique par mois, mots et kana, FSRS-6 avec le
+paquet Dart `fsrs`), **Cours** (premiers pas, leçons de kana, paliers de
+grammaire repliables, 80 kanji en 10 leçons) et
+**Profil** (12 avatars et 20 badges dessinés). Toucher un
 manga ouvre la **lecture** : bulles numérotées, panneau Mots / Kanji /
 Grammaire, traduction cachée. Les pages restent sur le téléphone.
+
+**Sons et animations.** Un bouton touché s'enfonce, et son trait se redessine
+avec une autre graine, comme deux images d'un dessin animé au crayon
+(`ui/pressable.dart`). Le bruit vient d'un seul endroit, l'onde que Flutter crée
+sous le doigt (`sounds.dart`) : aucun écran n'a à y penser. Les 10 bruitages
+sont calculés par `scripts/make_sounds.py` (timbre de marimba, gamme
+pentatonique) : aucun fichier à créditer. Tout se coupe et se règle dans les
+Réglages.
+
+**Historique.** Chaque jour prend une des 3 couleurs selon le nombre de cartes
+revues : moins de 15, de 15 à 39, 40 et plus (`progress.dart`).
 
 ### Appli autonome (v2) : tout sur le téléphone
 
@@ -494,8 +507,7 @@ Pour lire sans avoir son manga sous la main, la Bibliothèque ouvre un **catalog
 |---|---|---|
 | 7 histoires débutant (dont 2 contes simplifiés : ももたろう, かさじぞう), écrites par IA pour le projet et signalées comme telles | Dans l'appli (`app/assets/catalog/`) | CC BY 4.0 |
 | 14 contes du domaine public : 楠山正雄 (桃太郎, 一寸法師, 浦島太郎…), 新美南吉 (手袋を買いに, ごん狐), 宮沢賢治 (注文の多い料理店, どんぐりと山猫) | Téléchargés sur [Aozora Bunko](https://www.aozora.gr.jp) par `scripts/build_catalog.py` (à lancer avec internet), puis intégrés à l'appli | Domaine public (auteurs morts avant 1967) |
-| [Pepper&Carrot](https://www.peppercarrot.com/ja/) (David Revoy), BD traduite en japonais, 39 épisodes | Téléchargée depuis le site officiel quand on choisit un épisode, rangée dans la Bibliothèque | CC BY 4.0 |
-| Bientôt : albums [Global Storybooks](https://global-asp.github.io/storybooks-english/) avec audio, [Blackjack ni Yoroshiku](https://densho810.com/free/) (PDF) | — | CC BY 3.0 / réutilisation libre |
+| Bientôt : albums [Global Storybooks](https://global-asp.github.io/storybooks-english/) avec audio | — | CC BY 3.0 |
 
 **Trois écritures pour une même histoire.** Un débutant lit les kana mais pas encore les kanji. Le script découpe chaque texte en mots avec Sudachi et garde la lecture de chaque mot qui contient un kanji. L'appli affiche alors, au choix :
 
@@ -547,10 +559,10 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) + [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Modèles sur le téléphone (v2) | MIT | Garder l'avis de licence |
 | [sqflite](https://pub.dev/packages/sqflite) | Dictionnaire SQLite sur le téléphone (v2) | BSD-2 | Garder l'avis de licence |
 | [Aozora Bunko](https://www.aozora.gr.jp) | Contes du domaine public (catalogue) | Domaine public | On garde la notice de fin (édition source, bénévoles), visible dans « Crédits » |
-| [Pepper&Carrot](https://www.peppercarrot.com) (David Revoy) | BD du catalogue, téléchargée à la demande | CC BY 4.0 | Créditer l'auteur et les traducteurs (écran du catalogue) |
 | Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yomu » |
 | Listes JLPT N5/N4 de [Jonathan Waller](https://www.tanos.co.uk/jlpt/) (version CSV [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list)) | Mots du cours de grammaire | CC BY | Créditer l'auteur (`course/LICENCE.md`) |
 | [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer) | Ordre des mots par fréquence | Données CC BY-SA 4.0 (code Apache-2.0) | `course/vocab_n5n4.tsv` est donc sous CC BY-SA 4.0 |
+| [audioplayers](https://pub.dev/packages/audioplayers) | Jouer les bruitages | MIT | Garder l'avis de licence |
 | [flutter_tts](https://pub.dev/packages/flutter_tts) | Voix japonaise (synthèse du téléphone) | MIT | Garder l'avis de licence |
 
 Le dictionnaire fusionné dérive de JMdict : sa version publiée est sous CC BY-SA
@@ -562,7 +574,7 @@ Ce tableau est complété à chaque brique intégrée, en vérifiant la licence 
 
 ## Droits d'auteur
 
-- **Aucune page de manga n'est stockée dans ce dépôt**, ni dans les tests ni dans les exemples. Les BD libres du catalogue (Pepper&Carrot) sont téléchargées depuis leur site officiel au moment de les lire ; le dépôt ne contient que des textes du domaine public ou écrits pour le projet.
+- **Aucune page de manga n'est stockée dans ce dépôt**, ni dans les tests ni dans les exemples. Le dépôt ne contient que des textes du domaine public ou écrits pour le projet.
 - L'appli ne distribue aucun contenu : elle sert uniquement à lire des mangas que l'on possède (papier ou numérique acheté).
 
 ## Licence

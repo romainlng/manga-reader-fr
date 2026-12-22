@@ -30,6 +30,8 @@ class AppData {
 
   Set<DateTime> get days => activeDays([...deck.logs, ...vocab.logs]);
 
+  Map<DateTime, int> get reviewsByDay => reviewsPerDay([...deck.logs, ...vocab.logs]);
+
   int streak(DateTime now) => currentStreak(days, now);
 
   int get record => bestStreak(days);

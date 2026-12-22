@@ -1,11 +1,13 @@
-// Onglet Profil : pseudo, chiffres clés et badges (dessinés, voir badges.dart).
+// Onglet Profil : avatar (voir ui/avatars.dart), pseudo, chiffres clés et badges (dessinés, voir badges.dart).
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
 import '../badges.dart';
+import '../ui/avatars.dart';
 import '../ui/cartoon.dart';
 import '../ui/drawings.dart';
+import '../ui/pressable.dart';
 import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
 
@@ -26,6 +28,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
       fields: [promptField(initial: widget.data.prefs.pseudo, maxLength: 24)],
     );
     if (values != null) widget.data.prefs.setPseudo(values.single);
+    if (mounted) setState(() {});
+  }
+
+  /// La grille des personnages ; le premier rond remet la lettre du pseudo.
+  Future<void> _chooseAvatar() async {
+    final prefs = widget.data.prefs;
+    final current = Avatar.byName(prefs.avatar);
+    final letter = prefs.pseudo.isEmpty ? 'L' : prefs.pseudo.characters.first.toUpperCase();
+    final name = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Choisis ton personnage',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 20),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 14,
+                runSpacing: 14,
+                children: [
+                  for (final a in <Avatar?>[null, ...Avatar.values])
+                    Semantics(
+                      button: true,
+                      selected: a == current,
+                      label: a?.label ?? 'Première lettre du pseudo',
+                      excludeSemantics: true,
+                      child: Pressable(
+                        depth: 0.1,
+                        builder: (_, _, onHighlight) => InkWell(
+                          customBorder: const CircleBorder(),
+                          enableFeedback: false,
+                          onHighlightChanged: onHighlight,
+                          onTap: () => Navigator.pop(context, a?.name ?? ''),
+                          child: AvatarCircle(avatar: a, letter: letter, size: 92, selected: a == current),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (name != null) prefs.setAvatar(name);
     if (mounted) setState(() {});
   }
 
@@ -63,18 +119,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onTap: _editPseudo,
             child: Row(
               children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Pastel.pink,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.line, width: 1.5),
-                  ),
-                  child: Text(
-                    pseudo.characters.first.toUpperCase(),
-                    style: const TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 28, color: Pastel.ink),
+                // Toucher le dessin = changer d'avatar ; le reste = le pseudo.
+                Semantics(
+                  button: true,
+                  label: 'Choisir un avatar',
+                  excludeSemantics: true,
+                  child: Tooltip(
+                    message: 'Choisir un avatar',
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      enableFeedback: false,
+                      onTap: _chooseAvatar,
+                      child: AvatarCircle(
+                        avatar: Avatar.byName(data.prefs.avatar),
+                        letter: pseudo.characters.first.toUpperCase(),
+                        size: 76,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
