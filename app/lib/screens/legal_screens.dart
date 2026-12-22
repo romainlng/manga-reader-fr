@@ -60,6 +60,12 @@ const credits = [
     'https://github.com/rspeer/wordfreq',
   ),
   Credit(
+    'KanjiVG',
+    'Ordre et sens des traits, © Ulrich Apel. Tracés convertis dans un format plus compact, sous la même licence.',
+    'CC BY-SA 3.0',
+    'https://kanjivg.tagaini.net',
+  ),
+  Credit(
     'Tofugu et WaniKani',
     'La voix du son d’ouverture : deux mots de leurs enregistrements, assemblés et modifiés. '
         'Le son d’ouverture est sous la même licence.',

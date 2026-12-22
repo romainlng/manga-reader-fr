@@ -210,9 +210,9 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Réviser · 1'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Voir la réponse'));
+      await t.tap(find.text('Passer le tracé'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Je savais'));
+      await t.tap(find.text('Suivant'));
       await t.pumpAndSettle();
       expect(find.byType(CelebrationScreen), findsNothing); // jamais pendant la révision
       await t.tap(find.text('Terminer'));
@@ -252,13 +252,14 @@ void main() {
     await t.tap(find.text('Réviser · 6'));
     await t.pumpAndSettle();
     expect(find.byType(VocabScreen), findsOneWidget);
-    await t.tap(find.text('Voir la réponse'));
+    await t.tap(find.text('Passer le tracé'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Je savais'));
+    await t.tap(find.text('Suivant'));
     await t.pumpAndSettle();
     await t.tap(find.text('Continuer avec les kana'));
     await t.pumpAndSettle();
-    expect(find.text('Kana : 5 à réviser'), findsOneWidget);
+    expect(find.text('1/5'), findsOneWidget);
+    expect(find.text('Kana · nouveau'), findsOneWidget);
   });
 
   testWidgets('collection : tous les kanji, leur fiche, les cartes, retirer un mot', (t) async {

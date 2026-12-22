@@ -31,13 +31,16 @@ class KanjiStamp extends StatelessWidget {
     (Pastel.lavender, Color(0xFF8A68E0)),
   ];
 
+  /// (tache, décalage) de ce caractère : toujours les mêmes d'un écran à l'autre.
+  static (Color, Color) colorsOf(String char) => _colors[char.runes.first % _colors.length];
+
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     // En sombre : tache adoucie et encre blanche, pour lire ce qui dépasse.
     final dark = Theme.of(context).brightness == Brightness.dark;
     final code = kanji.runes.first; // couleur et angle stables pour un kanji
-    final (paper, print) = _colors[code % _colors.length];
+    final (paper, print) = colorsOf(kanji);
     Widget glyph(Color color) => Text(
       kanji,
       textScaler: TextScaler.noScaling,
