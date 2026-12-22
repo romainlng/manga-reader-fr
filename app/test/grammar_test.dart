@@ -69,6 +69,14 @@ const notInJlptList = {
   'さんぽ': 'N5 (散歩(する))',
   'はやく': 'はやい en adverbe',
   'ゆうれい': 'hors liste JLPT, très courant dans les mangas',
+  'ありがとう': 'formule (N5 : ありがとう ございます)',
+  'うんてん': 'N4 (運転(する))',
+  'よし': 'interjection',
+  'メール': 'emprunt, très courant',
+  'やばい': 'familier, très courant dans les mangas',
+  'まじ': 'familier, très courant dans les mangas',
+  'ほんと': 'ほんとう raccourci',
+  'じゃん': 'じゃない raccourci (familier)',
 };
 
 /// Petits mots de grammaire et noms des personnages, connus sans être des
@@ -82,7 +90,7 @@ const taughtForms = {
   'いち', 'なな', 'はち', 'きゅう', // unité 4, remarque
   'よじ', 'しちじ', 'くじ', // unité 10, lectures spéciales
   'ひゃく', 'びゃく', 'せん', // unité 21, remarque
-  'じゃない', 'じゃなかった', // unité 17, remarque
+  'じゃない', 'じゃなかった', 'よかった', // unité 17
 };
 
 /// Adjectifs au passé (unité 17) : たのしかったです -> たのしい.
@@ -121,17 +129,24 @@ Set<String> plainForms(String dict) {
     forms.addAll([
       nai, '$nなかった', ta, te, '$teいる', '$teる', '$teいた', '$teいます', '$teも', '$teは', '$stemます', '$naiで', //
       '$taり', '$stemそう', '$nなければ', '$nなければならない', '$nなければならなかった', '$nなくても', '$nなきゃ', // palier 5
+      '$taら', '$teた', '$teあげる', '$teくれる', '$teもらう', '$teくれて', // palier 6
     ]);
+    // たべて しまう -> たべちゃう ; のんで しまう -> のんじゃう.
+    final cha = '${te.substring(0, te.length - 1)}${te.endsWith('で') ? 'じゃ' : 'ちゃ'}';
+    forms.addAll(['$chaう', '$chaった', '$chaって']);
   }
 
   if (dict.endsWith('する')) {
     final h = dict.substring(0, dict.length - 2);
     add('$hし', '$hしない', '$hした', '$hして');
+    forms.addAll(['$hしよう', '$hすれば', '$hされる', '$hできる']);
   } else if (dict == 'くる') {
     add('き', 'こない', 'きた', 'きて');
+    forms.addAll(['こよう', 'くれば', 'こられる', 'これる']);
   } else if (dict.endsWith('る') && !_godanRu.contains(dict) && 'いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ'.contains(dict[dict.length - 2])) {
     final st = dict.substring(0, dict.length - 1);
     add(st, '$stない', '$stた', '$stて');
+    forms.addAll(['$stられる', '$stれる', '$stよう', '$stれば', '$stられた']); // palier 6
   } else {
     final h = dict.substring(0, dict.length - 1), u = dict[dict.length - 1];
     const toA = {'う': 'わ', 'く': 'か', 'ぐ': 'が', 'す': 'さ', 'つ': 'た', 'ぬ': 'な', 'ぶ': 'ば', 'む': 'ま', 'る': 'ら'};
@@ -141,6 +156,10 @@ Set<String> plainForms(String dict) {
     final past = dict == 'いく' ? 'いった' : '$h${ta[u]}';
     final nai = dict == 'ある' ? 'ない' : '$h${toA[u]}ない';
     add('$h${toI[u]}', nai, past, '${past.substring(0, past.length - 1)}${past.endsWith('だ') ? 'で' : 'て'}');
+    const toE = {'う': 'え', 'く': 'け', 'ぐ': 'げ', 'す': 'せ', 'つ': 'て', 'ぬ': 'ね', 'ぶ': 'べ', 'む': 'め', 'る': 'れ'};
+    const toO = {'う': 'お', 'く': 'こ', 'ぐ': 'ご', 'す': 'そ', 'つ': 'と', 'ぬ': 'の', 'ぶ': 'ぼ', 'む': 'も', 'る': 'ろ'};
+    final a = nai.substring(0, nai.length - 2);
+    forms.addAll(['$h${toE[u]}る', '$h${toE[u]}ば', '$h${toO[u]}う', '$aれる', '$aれた']); // palier 6
   }
   return forms;
 }

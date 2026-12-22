@@ -131,6 +131,17 @@
    "credit": "Histoire de fin du palier 5 du cours de grammaire : un grand-père raconte sa jeunesse. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 40. Licence CC BY 4.0.",
    "title": "おじいさん",
    "chars": 242
+  },
+  {
+   "id": "palier6",
+   "level": "debutant",
+   "titleFr": "On va tout donner ! (cours, palier 6)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 6 du cours de grammaire, avec des répliques familières comme dans un manga. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 48. Licence CC BY 4.0.",
+   "title": "がんばろう！",
+   "chars": 247
   }
  ],
  "comics": [
