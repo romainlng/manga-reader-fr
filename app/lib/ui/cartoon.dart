@@ -344,7 +344,35 @@ Path sketchPill(Size size, {int seed = 0, double amp = 0.8}) {
   return _smoothClosed(pts);
 }
 
-enum SketchShape { rect, ellipse, pill }
+/// Un bouton arrondi à l'arrondi imparfait : deux demi-ronds un peu inégaux et
+/// des bords qui ondulent à peine.
+Path sketchCapsule(Size size, {int seed = 0}) {
+  final r = math.Random(seed);
+  final a = r.nextDouble() * 2 * math.pi, b = r.nextDouble() * 2 * math.pi;
+  const inset = 2.5, n = 12;
+  final w = size.width, h = size.height, cy = h / 2;
+  final radius = math.min(w, h) / 2 - inset;
+  final left = radius + inset, right = w - radius - inset;
+  // Un point du contour, écarté vers l'extérieur ([out]) d'une petite ondulation.
+  Offset point(Offset p, Offset out) {
+    final t = math.atan2((p.dy - cy) / h, (p.dx - w / 2) / w);
+    return p + out * (1.5 * math.sin(2 * t + a) + 0.9 * math.sin(3 * t + b));
+  }
+
+  Offset end(double x, double angle) {
+    final out = Offset.fromDirection(angle);
+    return point(Offset(x, cy) + out * radius, out);
+  }
+
+  return _smoothClosed([
+    for (var i = 0; i < n; i++) point(Offset(left + (right - left) * i / n, inset), const Offset(0, -1)),
+    for (var i = 0; i < n; i++) end(right, -math.pi / 2 + math.pi * i / n),
+    for (var i = 0; i < n; i++) point(Offset(right - (right - left) * i / n, h - inset), const Offset(0, 1)),
+    for (var i = 0; i < n; i++) end(left, math.pi / 2 + math.pi * i / n),
+  ]);
+}
+
+enum SketchShape { rect, ellipse, pill, capsule }
 
 /// Peint une forme dessinée : remplissage puis contour (plein ou pointillé).
 class SketchPainter extends CustomPainter {
@@ -371,6 +399,7 @@ class SketchPainter extends CustomPainter {
       seed: seed,
     ),
     SketchShape.pill => sketchPill(size, seed: seed),
+    SketchShape.capsule => sketchCapsule(size, seed: seed),
   };
 
   @override
@@ -515,6 +544,8 @@ class CartoonBox extends StatelessWidget {
 }
 
 /// Le bouton d'action : jaune par défaut, au trait dessiné, sans ombre.
+/// [round] : bouts arrondis (cartes de révision). [color] null : même fond que
+/// les boutons ronds.
 class CartoonButton extends StatelessWidget {
   const CartoonButton({
     super.key,
@@ -523,19 +554,21 @@ class CartoonButton extends StatelessWidget {
     this.color = Pastel.yellow,
     this.icon,
     this.height = 50,
+    this.round = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final Color color;
+  final Color? color;
   final IconData? icon;
   final double height;
+  final bool round;
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     final enabled = onPressed != null;
-    final fg = enabled ? Pastel.ink : c.mute;
+    final fg = !enabled ? c.mute : (color == null ? c.ink : Pastel.ink);
     return Semantics(
       button: true,
       enabled: enabled,
@@ -547,7 +580,8 @@ class CartoonButton extends StatelessWidget {
           child: CustomPaint(
             painter: SketchPainter(
               line: c.line,
-              fill: enabled ? color : c.soft,
+              fill: enabled ? (color ?? c.button) : c.soft,
+              shape: round ? SketchShape.capsule : SketchShape.rect,
               seed: label.hashCode + redraw,
             ),
             child: Material(
@@ -556,7 +590,7 @@ class CartoonButton extends StatelessWidget {
                 onTap: onPressed,
                 onHighlightChanged: onHighlight,
                 enableFeedback: false,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(round ? height / 2 : 4),
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),

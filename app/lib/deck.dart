@@ -98,6 +98,9 @@ class Deck {
     logs.add(result.reviewLog);
   }
 
+  /// Combien de fois ce kana a été révisé.
+  int reviewsOf(Kana kana) => logs.where((l) => l.cardId == kana.id).length;
+
   /// Bouton « faute de frappe » : la dernière réponse a compté comme fausse,
   /// on la remplace par une bonne. Renvoie false s'il n'y a rien à corriger.
   bool fixTypo(DateTime now) {

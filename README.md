@@ -408,6 +408,16 @@ remplacer quoi que ce soit, et l'ancien état revient en cas d'échec. Les pages
 mangas n'y sont pas. Le sélecteur de fichiers est celui d'Android
 (`file_picker`, licence MIT) : aucune permission en plus.
 
+**Cartes de révision.** Une carte à la fois, au milieu de l'écran
+(`ui/review_card.dart`). La première fois, on trace le mot en suivant un modèle ;
+ensuite alternent la lecture (le dessin est montré) et l'écriture de mémoire.
+Chaque trait est comparé à celui de KanjiVG (`strokes.dart`) : tracé et modèle
+sont ramenés à 24 points, puis comparés dans les deux sens. Si le tracé ressemble
+plus au modèle une fois retourné, le trait est bon mais à l'envers.
+*Mesure* (`test/strokes_test.dart`, 80 kanji et 142 kana, 8 190 traits déformés
+au hasard pour imiter une main qui tremble) : 92,4 % des bons traits acceptés,
+0,04 % des traits à l'envers acceptés par erreur. À confirmer avec de vrais tracés.
+
 **Historique.** Chaque jour prend une des 3 couleurs selon le nombre de cartes
 revues : moins de 15, de 15 à 39, 40 et plus (`progress.dart`).
 
@@ -576,6 +586,7 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yonde » |
 | Listes JLPT N5/N4 de [Jonathan Waller](https://www.tanos.co.uk/jlpt/) (version CSV [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list)) | Mots du cours de grammaire | CC BY | Créditer l'auteur (`course/LICENCE.md`) |
 | [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer) | Ordre des mots par fréquence | Données CC BY-SA 4.0 (code Apache-2.0) | `course/vocab_n5n4.tsv` est donc sous CC BY-SA 4.0 |
+| [KanjiVG](https://kanjivg.tagaini.net) (Ulrich Apel) | Ordre et sens des traits de 6 744 caractères | CC BY-SA 3.0 | Créditer l'auteur ; `app/assets/strokes/kanjivg.bin`, converti par `scripts/build_strokes.py`, garde cette licence |
 | [Enregistrements Tofugu / WaniKani](https://github.com/tofugu/japanese-vocabulary-pronunciation-audio) | La voix de `assets/sounds/intro.wav` | CC BY-SA 4.0 | Créditer Tofugu et WaniKani ; le son obtenu est sous la même licence |
 | [audioplayers](https://pub.dev/packages/audioplayers) | Jouer les bruitages | MIT | Garder l'avis de licence |
 | [flutter_tts](https://pub.dev/packages/flutter_tts) | Voix japonaise (synthèse du téléphone) | MIT | Garder l'avis de licence |

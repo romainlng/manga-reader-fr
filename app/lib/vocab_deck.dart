@@ -104,6 +104,9 @@ class VocabDeck {
     logs.add(result.reviewLog);
   }
 
+  /// Combien de fois ce mot a été révisé.
+  int reviewsOf(VocabWord w) => logs.where((l) => l.cardId == w.id).length;
+
   void remove(int id) {
     words.remove(id);
     cards.remove(id);

@@ -101,6 +101,8 @@ flutter:
     - assets/catalog/stories/
     # Politique de confidentialité et textes des licences, lus dans l'appli.
     - assets/legal/
+    # Traits des caractères (produit par scripts/build_strokes.py).
+    - assets/strokes/
     # Bruitages (produits par scripts/make_sounds.py et make_intro_sound.py).
     - assets/sounds/
     - assets/fonts/OFL-BricolageGrotesque.txt
