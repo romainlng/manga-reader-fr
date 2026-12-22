@@ -65,11 +65,15 @@ const notInJlptList = {
   'もういちど': 'もう + いちど (一度)',
   'ゆっくり': 'N4 (ゆっくり(と))',
   'けっこん': 'N4 (結婚(する))',
+  'そうじ': 'N5 (掃除(する))',
+  'さんぽ': 'N5 (散歩(する))',
+  'はやく': 'はやい en adverbe',
+  'ゆうれい': 'hors liste JLPT, très courant dans les mangas',
 };
 
 /// Petits mots de grammaire et noms des personnages, connus sans être des
 /// « mots de l'unité ».
-const grammarWords = {'は', 'が', 'も', 'の', 'に', 'か', 'を', 'で', 'へ', 'と', 'ね', 'です', 'この', 'レオ', 'ユキ'};
+const grammarWords = {'は', 'が', 'も', 'の', 'に', 'か', 'を', 'で', 'へ', 'と', 'ね', 'です', 'この', 'な', 'レオ', 'ユキ'};
 
 /// Formes enseignées dans les remarques, et morceaux de formules apprises
 /// d'un bloc (よろしく お ねがい します).
@@ -78,10 +82,11 @@ const taughtForms = {
   'いち', 'なな', 'はち', 'きゅう', // unité 4, remarque
   'よじ', 'しちじ', 'くじ', // unité 10, lectures spéciales
   'ひゃく', 'びゃく', 'せん', // unité 21, remarque
+  'じゃない', 'じゃなかった', // unité 17, remarque
 };
 
 /// Adjectifs au passé (unité 17) : たのしかったです -> たのしい.
-const adjectiveEndings = {'くなかったです': 'い', 'かったです': 'い', 'かった': 'い'};
+const adjectiveEndings = {'くなかったです': 'い', 'かったです': 'い', 'かった': 'い', 'そうな': 'い', 'そう': 'い'};
 
 /// Terminaisons enseignées : un verbe conjugué est connu si sa forme en ます
 /// l'est (たべました -> たべます).
@@ -112,7 +117,11 @@ Set<String> plainForms(String dict) {
   final forms = <String>{dict};
   if (dict.length < 2) return forms;
   void add(String stem, String nai, String ta, String te) {
-    forms.addAll([nai, '${nai.substring(0, nai.length - 1)}かった', ta, te, '$teいる', '$teる', '$teいた', '$teいます', '$teも', '$teは', '$stemます', '$naiで']);
+    final n = nai.substring(0, nai.length - 2); // たべ(ない)
+    forms.addAll([
+      nai, '$nなかった', ta, te, '$teいる', '$teる', '$teいた', '$teいます', '$teも', '$teは', '$stemます', '$naiで', //
+      '$taり', '$stemそう', '$nなければ', '$nなければならない', '$nなければならなかった', '$nなくても', '$nなきゃ', // palier 5
+    ]);
   }
 
   if (dict.endsWith('する')) {
@@ -250,7 +259,7 @@ void main() {
         for (final s in p as List) {
           for (final t in s as List) {
             final r = ((t as List).length > 1 ? t[1] : t[0]) as String;
-            if (RegExp(r'^[「」。、！？…]+$').hasMatch(r)) continue;
+            if (RegExp(r'^[「」『』。、！？…]+$').hasMatch(r)) continue;
             total++;
             if (isKnown(r)) {
               ok++;

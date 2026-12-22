@@ -41,6 +41,16 @@
    "credit": "Histoire de fin du palier 4 du cours de grammaire, la première en langage courant, comme dans un manga. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 32. Licence CC BY 4.0."
   },
   {
+   "id": "palier5",
+   "file": "histoires/palier5.txt",
+   "level": "debutant",
+   "titleFr": "Grand-père (cours, palier 5)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 5 du cours de grammaire : un grand-père raconte sa jeunesse. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 40. Licence CC BY 4.0."
+  },
+  {
    "id": "mike",
    "file": "histoires/mike.txt",
    "level": "debutant",

@@ -45,6 +45,17 @@
    "chars": 165
   },
   {
+   "id": "palier5",
+   "level": "debutant",
+   "titleFr": "Grand-père (cours, palier 5)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 5 du cours de grammaire : un grand-père raconte sa jeunesse. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 40. Licence CC BY 4.0.",
+   "title": "おじいさん",
+   "chars": 242
+  },
+  {
    "id": "mike",
    "level": "debutant",
    "titleFr": "La journée de Mike",

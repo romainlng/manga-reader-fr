@@ -1,5 +1,5 @@
-// Contenu du cours de grammaire. Paliers 1 à 4 écrits (unités 1 à 32) ;
-// les paliers 5 et 6 suivent, un par PR. Puis les mini-cours (hors parcours).
+// Contenu du cours de grammaire. Paliers 1 à 5 écrits (unités 1 à 40) ;
+// le palier 6 suit, un par PR. Puis les mini-cours (hors parcours).
 //
 // Règles d'écriture (voir le plan) :
 //  - un seul point de grammaire nouveau par unité, 8 mots nouveaux au plus,
@@ -19,7 +19,7 @@ const paliers = <Palier>[
   Palier(2, 'La journée', 'A1', palier2, storyId: 'palier2'),
   Palier(3, 'Décrire et comparer', 'A1', palier3, storyId: 'palier3'),
   Palier(4, 'Forme neutre et forme en て', 'A2', palier4, storyId: 'palier4'),
-  Palier(5, 'Raconter et donner son avis', 'A2', []),
+  Palier(5, 'Raconter et donner son avis', 'A2', palier5, storyId: 'palier5'),
   Palier(6, 'Échanger, et la langue des mangas', 'A2', []),
 ];
 
@@ -2159,6 +2159,540 @@ const palier4 = <GrammarUnit>[
         jp: 'としょかんで ほんを よんでも いいですけど、たべては いけません。',
         choices: ['Manger.', 'Lire.', 'Entrer.'],
         explanation: 'たべては いけません.',
+      ),
+    ],
+  ),
+];
+
+const palier5 = <GrammarUnit>[
+  // ------------------------------------------------------------------ 33
+  GrammarUnit(
+    number: 33,
+    title: 'きのう みた えいが',
+    point: 'Une phrase qui décrit un nom',
+    canDo: 'Je peux préciser de quelle chose ou de quelle personne je parle.',
+    words: [
+      UnitWord('ひと', 'personne'),
+      UnitWord('ところ', 'endroit'),
+      UnitWord('みせ', 'magasin'),
+      UnitWord('うる', 'vendre'),
+      UnitWord('めがね', 'lunettes'),
+      UnitWord('かける', 'mettre (des lunettes)'),
+      UnitWord('ぼうし', 'chapeau, casquette'),
+      UnitWord('かぶる', 'mettre (sur la tête)'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'きのう みた えいが、おもしろかった？', 'Le film que tu as vu hier, il était bien ?'),
+      SceneLine('レオ', 'うん。ユキが すきな えいがだよ。', 'Oui. C’est un film que tu aimes.'),
+      SceneLine('ユキ', 'めがねを かけている ひとは だれ？', 'C’est qui, la personne qui porte des lunettes ?'),
+      SceneLine('レオ', 'まんがを うっている みせの ひとだよ。', 'C’est le monsieur du magasin qui vend des mangas.'),
+    ],
+    note:
+        'Ce qui décrit un nom se met AVANT lui, comme un adjectif : きのう みた えいが = le film que j’ai vu hier.\n'
+        'La phrase qui décrit est à la forme courte : みた, よむ, しない… (pas みました).\n'
+        'Son sujet prend が (ou の), jamais は : レオが かった ほん = le livre que Léo a acheté.',
+    pitfall: 'Pas de mot pour « que » ou « qui » : on colle la phrase devant le nom. めがねを かけている ひと = la personne qui porte des lunettes.',
+    exercises: [
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Le film que j’ai vu hier :',
+        choices: ['きのう みた えいが', 'えいが きのう みた', 'きのう みました えいが'],
+        explanation: 'La description, à la forme courte, avant le nom.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'これは レオが かった ほんです。',
+        choices: ['C’est le livre que Léo a acheté.', 'Léo a acheté ce livre hier.', 'C’est le livre que Léo va acheter.'],
+        explanation: 'レオが かった = que Léo a acheté → ほん.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'La personne qui porte des lunettes :',
+        choices: ['めがねを かけている ひと', 'ひと めがねを かけている', 'めがねを かけています ひと'],
+        explanation: 'Forme courte + nom.',
+      ),
+      OrderExercise(fr: 'Le magasin qui vend des mangas.', tiles: ['まんが', 'を', 'うっている', 'みせ'], extra: ['うっています'], explanation: 'まんがを うっている → みせ.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'ぼうしを かぶっている ひとは だれですか。',
+        choices: ['Qui est la personne au chapeau ?', 'À qui est ce chapeau ?', 'Qui a acheté un chapeau ?'],
+        explanation: 'ぼうしを かぶっている ひと = la personne qui porte un chapeau.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Le livre que Léo a acheté :',
+        jp: 'レオ＿ かった ほん',
+        choices: ['が', 'は', 'を'],
+        explanation: 'Dans la description, が (ou の), pas は.',
+      ),
+      WriteExercise(fr: 'Le livre que j’ai lu.', answers: ['よんだ ほん'], explanation: 'よんだ + ほん.'),
+      WriteExercise(fr: 'Une personne que je connais.', answers: ['しっている ひと'], explanation: 'しっている + ひと.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : qui porte un chapeau ?',
+        jp: 'めがねを かけている ひとは せんせいです。ぼうしを かぶっている ひとは ユキさんです。',
+        choices: ['Yuki.', 'Le professeur.', 'Léo.'],
+        explanation: 'ぼうしを かぶっている ひとは ユキさん.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------------ 34
+  GrammarUnit(
+    number: 34,
+    title: 'あしたは あめだと おもう',
+    point: '〜と おもう (je pense que)',
+    canDo: 'Je peux donner mon avis.',
+    words: [
+      UnitWord('おもう', 'penser'),
+      UnitWord('たぶん', 'sans doute, peut-être'),
+      UnitWord('きっと', 'sûrement'),
+      UnitWord('ちがう', 'être différent ; c’est faux'),
+      UnitWord('おなじ', 'pareil, même'),
+      UnitWord('つまらない', 'ennuyeux'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'この まんが、おもしろいと おもう？', 'Tu trouves ce manga intéressant ?'),
+      SceneLine('レオ', 'ちょっと つまらないと おもう。', 'Je le trouve un peu ennuyeux.'),
+      SceneLine('ユキ', 'ちがうよ！ たぶん レオは まだ ぜんぶ よんでいない。', 'Mais non ! Tu ne l’as sans doute pas encore lu en entier.'),
+      SceneLine('レオ', 'そうだね…', 'C’est vrai…'),
+    ],
+    note:
+        'Forme courte + と おもいます = je pense que… : あした あめが ふると おもいます.\n'
+        'Avec un nom ou un adjectif en な, on ajoute だ : あめだと おもう ; しずかだと おもう. Pas de だ après un adjectif en い : おもしろいと おもう.\n'
+        'たぶん (sans doute) et きっと (sûrement) vont bien avec と おもう.',
+    pitfall: 'Pour « je ne pense pas que… », le négatif va dans la phrase : こないと おもう (je pense qu’il ne viendra pas).',
+    exercises: [
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Je pense qu’il pleuvra demain :',
+        choices: ['あした あめが ふると おもう', 'あした あめが ふるを おもう', 'あした あめが ふるの おもう'],
+        explanation: 'Forme courte + と おもう.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Je pense que c’est calme :',
+        jp: 'しずか＿ おもう。',
+        choices: ['だと', 'と', 'だを'],
+        explanation: 'Adjectif en な : だ + と.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'たぶん ユキさんは こないと おもう。',
+        choices: ['Je pense que Yuki ne viendra sans doute pas.', 'Je pense que Yuki viendra sûrement.', 'Yuki pense qu’elle ne viendra pas.'],
+        explanation: 'こない = ne vient pas ; たぶん = sans doute.',
+      ),
+      OrderExercise(
+        fr: 'Je pense que ce manga est intéressant.',
+        tiles: ['この', 'まんがは', 'おもしろいと', 'おもう'],
+        extra: ['おもしろいだと'],
+        explanation: 'Adjectif en い : pas de だ.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'それは ちがうと おもいます。',
+        choices: ['Je pense que ce n’est pas ça.', 'Je pense que c’est pareil.', 'Je pense que c’est ennuyeux.'],
+        explanation: 'ちがう = c’est différent, c’est faux.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Que veut dire おなじ ?', choices: ['pareil, même', 'différent', 'peut-être'], explanation: 'おなじ = pareil.'),
+      WriteExercise(fr: 'Je pense que c’est ennuyeux.', answers: ['つまらないと おもう', 'つまらないと おもいます'], explanation: 'つまらない + と おもう.'),
+      WriteExercise(fr: 'Je pense que c’est pareil.', answers: ['おなじだと おもう', 'おなじだと おもいます'], explanation: 'おなじ + だ + と おもう.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : qui aime le film ?',
+        jp: 'レオは この えいがが つまらないと おもいます。ユキは おもしろいと おもいます。',
+        choices: ['Yuki.', 'Léo.', 'Personne.'],
+        explanation: 'ユキは おもしろいと おもいます.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------------ 35
+  GrammarUnit(
+    number: 35,
+    title: 'にほんへ いった ことが ある',
+    point: '〜た ことが ある (déjà fait)',
+    canDo: 'Je peux parler de ce que j’ai déjà fait dans ma vie.',
+    words: [
+      UnitWord('こと', 'chose, fait (〜た ことが ある = avoir déjà…)'),
+      UnitWord('いちど', 'une fois'),
+      UnitWord('ひこうき', 'avion'),
+      UnitWord('のる', 'monter (dans un transport)'),
+      UnitWord('うみ', 'mer'),
+      UnitWord('およぐ', 'nager'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'レオは ひこうきに のった ことが ある？', 'Léo, tu as déjà pris l’avion ?'),
+      SceneLine('レオ', 'うん。フランスから にほんへ ひこうきで きた。', 'Oui. Je suis venu de France au Japon en avion.'),
+      SceneLine('ユキ', 'そうだね！ うみで およいだ ことは？', 'C’est vrai ! Et tu as déjà nagé dans la mer ?'),
+      SceneLine('レオ', 'まだ ない。いつか およぎたい！', 'Pas encore. J’aimerais bien un jour !'),
+    ],
+    note:
+        'Passé court + ことが あります = avoir déjà fait, au moins une fois dans sa vie : にほんへ いった ことが あります.\n'
+        'Négatif : 〜た ことが ありません = je n’ai jamais… : すしを たべた ことが ありません.\n'
+        'Question : 〜た ことが ありますか. Réponse : はい、いちど あります.',
+    pitfall: 'Pour un fait précis et récent (hier, ce matin), on garde le passé simple : きのう すしを たべました. ことが ある parle d’expérience.',
+    exercises: [
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Je suis déjà allé au Japon :',
+        choices: ['にほんへ いった ことが あります', 'にほんへ いく ことが あります', 'にほんへ いきました ことが あります'],
+        explanation: 'Passé court + ことが あります.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'すしを たべた ことが ありますか。',
+        choices: ['Tu as déjà mangé des sushis ?', 'Tu manges des sushis ?', 'Tu veux manger des sushis ?'],
+        explanation: 'たべた ことが ある = avoir déjà mangé.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Je n’ai jamais nagé dans la mer :',
+        choices: ['うみで およいだ ことが ありません', 'うみで およぐ ことが ありません', 'うみで およいで いません'],
+        explanation: 'Jamais = 〜た ことが ありません.',
+      ),
+      OrderExercise(fr: 'J’ai déjà pris l’avion.', tiles: ['ひこうきに', 'のった', 'ことが', 'あります'], extra: ['のる'], explanation: 'のる → のった + ことが あります.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'いちど やまに のぼった ことが あります。',
+        choices: ['Je suis déjà monté une fois sur une montagne.', 'Je veux monter une fois sur une montagne.', 'Je ne suis jamais monté sur une montagne.'],
+        explanation: 'いちど = une fois.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Prendre le train :', jp: 'でんしゃ＿ のる', choices: ['に', 'を', 'で'], explanation: 'On monte « dans » : に.'),
+      WriteExercise(
+        fr: 'Je suis déjà allé au Japon.',
+        answers: ['にほんへ いった ことが あります', 'にほんに いった ことが あります', 'にほんへ いった ことが ある', 'にほんに いった ことが ある'],
+        explanation: 'いった + ことが あります.',
+      ),
+      WriteExercise(fr: 'Je n’ai jamais lu ce manga.', answers: ['この まんがを よんだ ことが ありません', 'この まんがを よんだ ことが ない'], explanation: 'よんだ + ことが ありません.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : qu’est-ce que Léo n’a jamais fait ?',
+        jp: 'レオさんは ひこうきに のった ことが あります。うみで およいだ ことは ありません。',
+        choices: ['Nager dans la mer.', 'Prendre l’avion.', 'Venir au Japon.'],
+        explanation: 'およいだ ことは ありません = n’a jamais nagé.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------------ 36
+  GrammarUnit(
+    number: 36,
+    title: 'よんだり ねたり した',
+    point: '〜たり 〜たり する (des choses comme…)',
+    canDo: 'Je peux raconter mon week-end.',
+    words: [
+      UnitWord('〜たり', '(citer des actions parmi d’autres)'),
+      UnitWord('そうじ', 'ménage'),
+      UnitWord('せんたく', 'lessive'),
+      UnitWord('さんぽ', 'promenade'),
+      UnitWord('おんがく', 'musique'),
+      UnitWord('ギター', 'guitare'),
+      UnitWord('ひく', 'jouer (d’un instrument)'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'やすみに なにを した？', 'Tu as fait quoi pendant les vacances ?'),
+      SceneLine('レオ', 'そうじしたり、せんたくしたり した。', 'Du ménage, de la lessive…'),
+      SceneLine('ユキ', 'たのしくないね…', 'Pas très drôle…'),
+      SceneLine('レオ', 'ギターを ひいたり、さんぽしたりも したよ！', 'J’ai aussi joué de la guitare et je me suis promené !'),
+    ],
+    note:
+        'Pour citer quelques actions parmi d’autres : passé court + り, puis する à la fin : よんだり ねたり します = je lis, je dors, ce genre de choses.\n'
+        'Le temps se met sur する : よんだり ねたり しました.\n'
+        'Une seule action marche aussi : さんぽしたり します = je fais, par exemple, des promenades.',
+    pitfall: 'N’oublie pas する à la fin : « よんだり ねたり » tout seul est incomplet.',
+    exercises: [
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Je lis, je dors, ce genre de choses :',
+        choices: ['よんだり ねたり します', 'よむたり ねるたり します', 'よんで ねて たり します'],
+        explanation: 'Passé court + り.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'おんがくを きいたり、ギターを ひいたり します。',
+        choices: [
+          'J’écoute de la musique, je joue de la guitare, ce genre de choses.',
+          'J’écoute de la musique en jouant de la guitare.',
+          'Je n’écoute pas de musique.',
+        ],
+        explanation: 'たり… たり = des choses comme.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Le passé se met :',
+        choices: ['sur する, à la fin', 'sur le premier verbe', 'nulle part'],
+        explanation: 'よんだり ねたり しました.',
+      ),
+      OrderExercise(fr: 'J’ai fait le ménage, la lessive…', tiles: ['そうじしたり', 'せんたくしたり', 'しました'], extra: ['そうじして'], explanation: 'たり, たり, puis しました.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'にちようびは さんぽしたり、えいがを みたり します。',
+        choices: ['Le dimanche, je me promène, je regarde des films…', 'Le dimanche, je me promène après le film.', 'Le dimanche, je ne fais rien.'],
+        explanation: 'Deux exemples d’activités du dimanche.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'ひく s’emploie pour :',
+        choices: ['jouer de la guitare', 'écouter de la musique', 'chanter'],
+        explanation: 'ギターを ひく.',
+      ),
+      WriteExercise(fr: 'J’ai lu, j’ai dormi… (forme courte)', answers: ['よんだり ねたり した'], explanation: 'よんだり + ねたり + した.'),
+      WriteExercise(fr: 'Je joue de la guitare.', answers: ['ギターを ひきます', 'ギターを ひく'], explanation: 'ギター + を + ひきます.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : qu’a fait Léo samedi ?',
+        jp: 'どようびに レオは そうじしたり、ギターを ひいたり しました。',
+        choices: ['Le ménage et de la guitare.', 'La lessive et une promenade.', 'Rien.'],
+        explanation: 'そうじしたり、ギターを ひいたり.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------------ 37
+  GrammarUnit(
+    number: 37,
+    title: 'ねる まえに',
+    point: 'とき, まえに, あとで',
+    canDo: 'Je peux dire quand ou dans quel ordre les choses se passent.',
+    words: [
+      UnitWord('〜とき', 'quand, au moment où'),
+      UnitWord('〜まえに', 'avant (de)'),
+      UnitWord('〜あとで', 'après'),
+      UnitWord('こども', 'enfant'),
+      UnitWord('わかい', 'jeune'),
+      UnitWord('おじいさん', 'grand-père ; vieux monsieur'),
+      UnitWord('おばあさん', 'grand-mère ; vieille dame'),
+      UnitWord('けす', 'éteindre'),
+    ],
+    scene: [
+      SceneLine('レオ', 'おじいさんは こどもの とき、なにを していましたか。', 'Grand-père, que faisais-tu quand tu étais enfant ?'),
+      SceneLine('おじいさん', 'まいにち うみで およいでいたよ。', 'Je nageais dans la mer tous les jours.'),
+      SceneLine('おじいさん', 'がっこうの あとで、ともだちと あそんでいた。', 'Après l’école, je jouais avec mes amis.'),
+      SceneLine('レオ', 'いいですね！', 'Génial !'),
+    ],
+    note:
+        'Forme du dictionnaire + まえに = avant de : ねる まえに、テレビを けす.\n'
+        'Passé court + あとで = après avoir : たべた あとで、さんぽする. Avec un nom : の まえに, の あとで (しけんの あとで).\n'
+        'とき = quand : こどもの とき (quand j’étais enfant), わかい とき, ひまな とき.',
+    pitfall: 'まえに prend toujours la forme du dictionnaire, même au passé : ねる まえに (jamais « ねた まえに »). あとで prend toujours le passé.',
+    exercises: [
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Avant de dormir :', choices: ['ねる まえに', 'ねた まえに', 'ねて まえに'], explanation: 'Forme du dictionnaire + まえに.'),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Après avoir mangé :', choices: ['たべた あとで', 'たべる あとで', 'たべて あとで'], explanation: 'Passé court + あとで.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'こどもの とき、いぬが いました。',
+        choices: ['Quand j’étais enfant, j’avais un chien.', 'Les enfants ont un chien.', 'Avant d’avoir des enfants, j’avais un chien.'],
+        explanation: 'こどもの とき = quand j’étais enfant.',
+      ),
+      OrderExercise(fr: 'Avant de dormir, j’éteins la télé.', tiles: ['ねる', 'まえに', 'テレビを', 'けす'], extra: ['ねた'], explanation: 'ねる まえに + la suite.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'しけんの あとで、カラオケへ いきましょう。',
+        choices: ['Allons au karaoké après l’examen.', 'Allons au karaoké avant l’examen.', 'Il y a un examen au karaoké.'],
+        explanation: 'しけんの あとで = après l’examen.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Quand j’étais jeune :', choices: ['わかい とき', 'わかいの とき', 'わかい まえに'], explanation: 'Adjectif en い + とき.'),
+      WriteExercise(fr: 'Avant de manger.', answers: ['たべる まえに'], explanation: 'たべる + まえに.'),
+      WriteExercise(fr: 'Quand j’étais enfant.', answers: ['こどもの とき'], explanation: 'Nom + の + とき.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : que faisait la grand-mère quand elle était jeune ?',
+        jp: 'おばあさんは わかい とき、にほんごの せんせいでした。',
+        choices: ['Professeur de japonais.', 'Étudiante en japonais.', 'Rien.'],
+        explanation: 'にほんごの せんせいでした.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------------ 38
+  GrammarUnit(
+    number: 38,
+    title: 'かぜなので、やすみます',
+    point: 'ので, 〜んです (expliquer)',
+    canDo: 'Je peux expliquer pourquoi, poliment.',
+    words: [
+      UnitWord('〜ので', 'comme, parce que (doux)'),
+      UnitWord('〜んです', 'c’est que… (explication)'),
+      UnitWord('どうして', 'pourquoi'),
+      UnitWord('かぜ', 'rhume'),
+      UnitWord('びょうき', 'maladie, malade'),
+      UnitWord('あたま', 'tête'),
+      UnitWord('いたい', 'avoir mal, douloureux'),
+      UnitWord('ねつ', 'fièvre'),
+    ],
+    scene: [
+      SceneLine('せんせい', 'レオさん、どうしたんですか。', 'Léo, qu’est-ce qui se passe ?'),
+      SceneLine('レオ', 'あたまが いたいんです。', 'C’est que j’ai mal à la tête.'),
+      SceneLine('せんせい', 'ねつが ありますか。', 'Tu as de la fièvre ?'),
+      SceneLine('レオ', 'はい。かぜなので、きょうは かえります。', 'Oui. Comme j’ai un rhume, je rentre aujourd’hui.'),
+    ],
+    note:
+        'ので = comme, parce que. Comme から, mais plus doux et plus poli : つかれたので、かえります.\n'
+        '〜んです explique, ou demande une explication : どうして たべないんですか (pourquoi tu ne manges pas ?) → あたまが いたいんです (c’est que j’ai mal à la tête). Entre amis : 〜んだ, ou 〜の ? pour une question.\n'
+        'On les colle à la forme courte : いたいので, いくんです.',
+    pitfall: 'Après un nom ou un adjectif en な : なので et なんです (かぜなので, びょうきなんです), jamais « かぜので ».',
+    exercises: [
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Comme j’ai un rhume :', choices: ['かぜなので', 'かぜので', 'かぜだので'], explanation: 'Nom + なので.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'あたまが いたいんです。',
+        choices: ['C’est que j’ai mal à la tête.', 'Ma tête est grosse.', 'Tu as mal à la tête ?'],
+        explanation: 'いたい + んです = explication.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Pourquoi ?', choices: ['どうして', 'どこで', 'だれが'], explanation: 'どうして = pourquoi.'),
+      OrderExercise(
+        fr: 'Comme je suis fatigué aujourd’hui, je rentre.',
+        tiles: ['きょうは', 'つかれたので', 'うちへ', 'かえります'],
+        extra: ['つかれるので'],
+        explanation: 'つかれた (passé) + ので.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'どうして こないんですか。',
+        choices: ['Pourquoi tu ne viens pas ?', 'Quand est-ce que tu viens ?', 'Pourquoi tu viens ?'],
+        explanation: 'こない + んですか = pourquoi… ?',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'J’ai de la fièvre :', choices: ['ねつが あります', 'ねつが います', 'ねつを します'], explanation: 'ねつが ある.'),
+      WriteExercise(fr: 'C’est que je suis malade.', answers: ['びょうきなんです'], explanation: 'Nom + なんです.'),
+      WriteExercise(fr: 'J’ai mal à la tête.', answers: ['あたまが いたいです', 'あたまが いたいんです'], explanation: 'あたま + が + いたいです.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : pourquoi Yuki n’est-elle pas venue ?',
+        jp: 'ユキさんは かぜなので、きょう がっこうへ きませんでした。',
+        choices: ['Elle a un rhume.', 'Elle était fatiguée.', 'Elle était au karaoké.'],
+        explanation: 'かぜなので = comme elle a un rhume.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------------ 39
+  GrammarUnit(
+    number: 39,
+    title: 'しなければ ならない',
+    point: '〜なければ ならない / 〜なくても いい',
+    canDo: 'Je peux dire ce que je dois faire, ou pas.',
+    words: [
+      UnitWord('〜なければ ならない', 'il faut, je dois'),
+      UnitWord('〜なくても いい', 'pas besoin de'),
+      UnitWord('くすり', 'médicament'),
+      UnitWord('びょういん', 'hôpital'),
+      UnitWord('はらう', 'payer'),
+      UnitWord('じかん', 'temps, heure'),
+      UnitWord('いそぐ', 'se dépêcher'),
+      UnitWord('はやく', 'tôt, vite'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'レオ、あそばない？', 'Léo, on va jouer ?'),
+      SceneLine('レオ', 'しゅくだいを しなければ ならないんだ。', 'C’est que je dois faire mes devoirs.'),
+      SceneLine('ユキ', 'あしたまで？', 'Pour demain ?'),
+      SceneLine('レオ', 'ううん、きんようびまで。', 'Non, pour vendredi.'),
+      SceneLine('ユキ', 'きょうは しなくても いいよ！', 'Alors pas besoin de les faire aujourd’hui !'),
+    ],
+    note:
+        'Forme en ない : ない → なければ ならない = il faut : いかなければ なりません = je dois y aller.\n'
+        'ない → なくても いい = pas besoin de : いかなくても いいです.\n'
+        'Dans les mangas, on raccourcit : いかなきゃ！ (il faut que j’y aille !).',
+    pitfall: 'Mot à mot : « si je n’y vais pas, ça ne va pas ». C’est long, d’où なきゃ à l’oral.',
+    exercises: [
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Je dois y aller :', choices: ['いかなければ なりません', 'いかなくても いいです', 'いきなければ なりません'], explanation: 'いかない → いかなければ.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'くすりを のまなければ なりません。',
+        choices: ['Je dois prendre un médicament.', 'Je n’ai pas besoin de prendre de médicament.', 'Je ne prends pas de médicament.'],
+        explanation: 'Un médicament se « boit » : くすりを のむ.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Pas besoin de payer :',
+        choices: ['はらわなくても いいです', 'はらわなければ なりません', 'はらっても いいです'],
+        explanation: 'はらわない → はらわなくても いい.',
+      ),
+      OrderExercise(fr: 'Je dois rentrer tôt.', tiles: ['はやく', 'かえらなければ', 'なりません'], extra: ['かえっても'], explanation: 'かえらない → かえらなければ なりません.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'じかんが ありますから、いそがなくても いいですよ。',
+        choices: ['On a le temps, pas besoin de se dépêcher.', 'On n’a pas le temps, dépêche-toi.', 'On a le temps, mais dépêche-toi.'],
+        explanation: 'いそがなくても いい = pas besoin de se dépêcher.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Dans les mangas, いかなければ devient :', choices: ['いかなきゃ', 'いかなくて', 'いかないで'], explanation: 'なければ → なきゃ.'),
+      WriteExercise(
+        fr: 'Je dois aller à l’hôpital.',
+        answers: ['びょういんへ いかなければ なりません', 'びょういんに いかなければ なりません', 'びょういんへ いかなければ ならない', 'びょういんに いかなければ ならない'],
+        explanation: 'いかなければ + なりません.',
+      ),
+      WriteExercise(fr: 'Pas besoin de venir.', answers: ['こなくても いいです', 'こなくても いい'], explanation: 'こない → こなくても いい.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : faut-il réviser ?',
+        jp: 'あしたは しけんが ありませんから、べんきょうしなくても いいです。',
+        choices: ['Non : pas d’examen demain.', 'Oui : il y a un examen.', 'Oui : tous les jours.'],
+        explanation: 'べんきょうしなくても いい = pas besoin de réviser.',
+      ),
+    ],
+  ),
+  // ------------------------------------------------------------------ 40
+  GrammarUnit(
+    number: 40,
+    title: 'おいしそう！',
+    point: '〜そう (avoir l’air), 〜みたい (on dirait)',
+    canDo: 'Je peux dire l’impression que donne une chose.',
+    words: [
+      UnitWord('〜そう', 'avoir l’air'),
+      UnitWord('〜みたい', 'on dirait'),
+      UnitWord('こわい', 'qui fait peur ; avoir peur'),
+      UnitWord('へん', 'bizarre'),
+      UnitWord('おもい', 'lourd'),
+      UnitWord('かるい', 'léger'),
+      UnitWord('つよい', 'fort'),
+      UnitWord('ゆうれい', 'fantôme'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'この ケーキ、おいしそう！', 'Ce gâteau a l’air bon !'),
+      SceneLine('レオ', 'うん。…ねえ、あの へや、こわそうだね。', 'Oui. Dis, cette pièce, là-bas, elle fait peur.'),
+      SceneLine('ユキ', 'ゆうれいが いるみたい…', 'On dirait qu’il y a un fantôme…'),
+      SceneLine('レオ', 'へんだね… はやく かえりたい！', 'C’est bizarre… Je veux vite rentrer !'),
+    ],
+    note:
+        'Adjectif sans い (ou en な) + そう = avoir l’air : おいしそう (ça a l’air bon), しずかそう. Exception : いい → よさそう.\n'
+        'Verbe en ます sans ます + そう = on dirait que ça va… : あめが ふりそう = on dirait qu’il va pleuvoir.\n'
+        'Forme courte ou nom + みたい = on dirait : ゆうれいみたい = on dirait un fantôme.',
+    pitfall: 'そう juge sur ce qu’on voit ; みたい donne une impression. Devant un nom, そう prend な : やさしそうな ひと.',
+    exercises: [
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Ça a l’air bon !', choices: ['おいしそう！', 'おいしいそう！', 'おいしみたい！'], explanation: 'おいし(い) + そう.'),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Ça a l’air bien (いい) :', choices: ['よさそう', 'いいそう', 'いさそう'], explanation: 'Exception : よさそう.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'あめが ふりそうです。',
+        choices: ['On dirait qu’il va pleuvoir.', 'Il pleut.', 'Il a plu.'],
+        explanation: 'ふり(ます) + そう.',
+      ),
+      OrderExercise(fr: 'Ce sac a l’air lourd.', tiles: ['この', 'かばんは', 'おもそうです'], extra: ['おもいそうです'], explanation: 'おも(い) + そう.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'あの ひとは ゆうれいみたいです。',
+        choices: ['Cette personne ressemble à un fantôme.', 'Cette personne a peur des fantômes.', 'Cette personne a vu un fantôme.'],
+        explanation: 'Nom + みたい = on dirait.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Le contraire de おもい :', choices: ['かるい', 'つよい', 'こわい'], explanation: 'おもい = lourd ; かるい = léger.'),
+      WriteExercise(fr: 'Ça a l’air effrayant.', answers: ['こわそう', 'こわそうです'], explanation: 'こわ(い) + そう.'),
+      WriteExercise(fr: 'On dirait un rhume.', answers: ['かぜみたい', 'かぜみたいです'], explanation: 'かぜ + みたい.'),
+      ChoiceExercise(
+        ChoiceMode.read,
+        prompt: 'Lis, puis réponds : de quoi Léo a-t-il peur ?',
+        jp: 'レオさんは つよそうですけど、ほんとうは ゆうれいが こわいです。',
+        choices: ['Des fantômes.', 'De Yuki.', 'Des chiens.'],
+        explanation: 'ゆうれいが こわい = avoir peur des fantômes.',
       ),
     ],
   ),

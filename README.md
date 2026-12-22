@@ -528,7 +528,7 @@ python scripts/build_catalog.py --offline  # sans réseau : histoires locales + 
 
 ### Cours de grammaire
 
-Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propose donc un parcours de **48 unités de 5 à 8 minutes en 6 paliers, de zéro à A2** (à peu près le JLPT N4). Les paliers 1 (« Se présenter »), 2 (« La journée » : verbes en ます, を, で, へ, heures, inviter, 〜たいです) 3 (« Décrire et comparer » : passé des adjectifs, は et が, できます, より, acheter, ね / よ, から / けど) et 4 (« Forme neutre et forme en て » : les 3 groupes de verbes, ない, た, parler entre amis, て, てください, ている, てもいい) sont écrits ; les paliers 5 et 6 suivront.
+Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propose donc un parcours de **48 unités de 5 à 8 minutes en 6 paliers, de zéro à A2** (à peu près le JLPT N4). Les paliers 1 (« Se présenter »), 2 (« La journée » : verbes en ます, を, で, へ, heures, inviter, 〜たいです) 3 (« Décrire et comparer » : passé des adjectifs, は et が, できます, より, acheter, ね / よ, から / けど) 4 (« Forme neutre et forme en て » : les 3 groupes de verbes, ない, た, parler entre amis, て, てください, ている, てもいい) et 5 (« Raconter et donner son avis » : décrire un nom, と おもう, た ことが ある, たり, とき / まえに / あとで, ので / んです, なければ ならない, そう / みたい) sont écrits ; le palier 6 suivra.
 
 **L'écran Cours** a quatre parties bien séparées : Débuter (kana), Grammaire, Kanji, Mini-cours. Chacune commence par une case « Premiers pas » qui explique en quelques lignes ce qu'on y fait et comment.
 
@@ -544,7 +544,7 @@ Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propos
 
 **Le vocabulaire.** `scripts/build_vocab.py` prend les listes JLPT N5 et N4 de Jonathan Waller (1 386 mots) et les trie par fréquence réelle (wordfreq : sous-titres, Wikipédia, web) dans `course/vocab_n5n4.tsv`. Les mots des unités en viennent ; un test vérifie qu'aucun mot ne sort de la liste sans raison écrite (formules comme はじめまして, nationalités en 〜じん).
 
-**Mesures.** Mots déjà vus dans les unités, mesuré par `app/test/grammar_test.dart` (cible 98 %) : histoire du palier 1 (« 新しい友達 ») 102 sur 103 (99 %) ; histoire du palier 2 (« 日曜日 ») 87 sur 87 (100 %) ; histoire du palier 3 (« 学校のパーティー ») 96 sur 96 (100 %) ; histoire du palier 4 (« 傘 », la première en langage courant) 70 sur 70 (100 %). Un verbe conjugué compte comme connu quand sa forme en ます l'est (行きました → いきます), un adjectif au passé quand sa forme simple l'est (楽しかった → たのしい) ; à partir du palier 4, les formes courtes (ない, た, て, ている) des verbes vus comptent aussi. À mesurer sur le téléphone : réussite au premier essai par unité (cible 75 à 90 %), durée d'une unité (cible 8 min ou moins).
+**Mesures.** Mots déjà vus dans les unités, mesuré par `app/test/grammar_test.dart` (cible 98 %) : histoire du palier 1 (« 新しい友達 ») 102 sur 103 (99 %) ; histoire du palier 2 (« 日曜日 ») 87 sur 87 (100 %) ; histoire du palier 3 (« 学校のパーティー ») 96 sur 96 (100 %) ; histoire du palier 4 (« 傘 », la première en langage courant) 70 sur 70 (100 %) ; histoire du palier 5 (« おじいさん ») 93 sur 93 (100 %). Un verbe conjugué compte comme connu quand sa forme en ます l'est (行きました → いきます), un adjectif au passé quand sa forme simple l'est (楽しかった → たのしい) ; à partir du palier 4, les formes courtes (ない, た, て, ている) des verbes vus comptent aussi. À mesurer sur le téléphone : réussite au premier essai par unité (cible 75 à 90 %), durée d'une unité (cible 8 min ou moins).
 
 ## Données, modèles et licences
 
