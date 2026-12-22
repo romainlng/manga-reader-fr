@@ -183,8 +183,6 @@ class _CourseScreenState extends State<CourseScreen> {
           onTap: () => _open(GrammarUnitScreen(data: widget.data, unit: m)),
         ),
       ],
-      const SizedBox(height: 12),
-      const _Lesson(glyph: '…', title: 'Bientôt', subtitle: 'L’heure et la date · la famille · les onomatopées des mangas', color: Pastel.flame, locked: true),
     ];
   }
 

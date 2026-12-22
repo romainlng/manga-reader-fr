@@ -532,7 +532,7 @@ Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propos
 
 **L'écran Cours** a quatre parties bien séparées : Débuter (kana), Grammaire, Kanji, Mini-cours. Chacune commence par une case « Premiers pas » qui explique en quelques lignes ce qu'on y fait et comment.
 
-**Les mini-cours.** Hors du parcours et ouverts dès le début, ils traitent un point propre au japonais en une seule séance, sur le même modèle qu'une unité. Le premier : les compteurs (〜ひき pour les petits animaux, 〜ほん pour les objets longs, 〜まい, 〜さつ, 〜だい, 〜こ, 〜にん, 〜つ). Prévus : l'heure et la date, la famille, les onomatopées des mangas.
+**Les mini-cours.** Hors du parcours et ouverts dès le début, ils traitent un point propre au japonais en une seule séance, sur le même modèle qu'une unité. Quatre pour l'instant : les compteurs (〜ひき pour les petits animaux, 〜ほん pour les objets longs, 〜まい, 〜さつ, 〜だい, 〜こ, 〜にん, 〜つ) ; l'heure et la date (minutes, mois, jours à part comme ついたち ou はつか) ; la famille (mots modestes pour la sienne, polis pour celle des autres) ; les onomatopées des mangas (ドキドキ, ザーザー, シーン…).
 
 **Comment une unité marche.** Toujours 5 étapes : les mots (8 au plus, avec la voix) ; une petite scène à écouter, traduction cachée ; la règle en 3 lignes de français simple et le piège courant ; 8 à 9 exercices dont l'effort monte (écouter et choisir, choisir la particule, remettre les mots dans l'ordre, écrire la phrase) ; le bilan. Une réponse fausse montre pourquoi et la question revient à la fin. Les mots de l'unité rejoignent la collection et sont révisés avec FSRS.
 
