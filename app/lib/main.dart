@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_data.dart';
 import 'app_prefs.dart';
 import 'screens/course_screen.dart';
+import 'screens/legal_screens.dart' show registerLicenses;
 import 'screens/library_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/revision_screen.dart';
@@ -17,6 +18,7 @@ import 'ui/snappy_physics.dart';
 Future<void> main() async {
   // Nécessaire avant d'utiliser un plugin (ici shared_preferences) dans main.
   WidgetsFlutterBinding.ensureInitialized();
+  registerLicenses();
 
   final deck = await loadDeck();
   deck.maybeIntroduceNewRow(DateTime.now().toUtc());

@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Clé de signature : android/key.properties (hors Git), créé une fois par
+// scripts/make_upload_key.ps1.
+val keyProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.reader().use { load(it) }
 }
 
 android {
@@ -15,8 +24,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "io.github.romainlng.kana_app"
+        // Identifiant public et DÉFINITIF : Google Play interdit de le changer après le premier envoi.
+        applicationId = "io.github.romainlng.yomu"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +38,33 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (keyProperties.containsKey("storeFile")) {
+            create("release") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sans clé (CI, autre PC), on signe avec la clé de débogage : l'appli
+            // se compile et s'installe, mais Google Play la refuse.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+        }
+    }
+}
+
+// Les versions de développement gardent l'ancien identifiant : elles
+// cohabitent avec celle de Google Play, et l'appli déjà installée par
+// « flutter run » garde ses données.
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType != "release") {
+            variant.applicationId.set("io.github.romainlng.kana_app")
         }
     }
 }

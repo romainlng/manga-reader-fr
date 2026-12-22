@@ -1,6 +1,6 @@
 // Écran Réglages (la roue en haut des onglets) : thème clair / sombre / auto,
 // furigana, traduction cachée ou visible, bulles entourées ou non, calcul sur le téléphone ou sur le
-// PC, et l'accès à l'écran du serveur.
+// PC, fichiers de lecture, confidentialité et crédits.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +9,8 @@ import '../local/model_files.dart';
 import '../settings.dart';
 import '../settings_screen.dart';
 import '../ui/cartoon.dart';
+import 'legal_screens.dart';
+import 'models_screen.dart';
 
 class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key, required this.data});
@@ -22,6 +24,9 @@ class AppSettingsScreen extends StatelessWidget {
       builder: (_) => SettingsScreen(initial: current),
     ));
   }
+
+  void _push(BuildContext context, Widget screen) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context) {
@@ -132,14 +137,15 @@ class AppSettingsScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                       child: Column(
                         children: [
-                          SwitchListTile(
-                            title: const Text('Calcul sur le téléphone',
-                                style: TextStyle(fontWeight: FontWeight.w800)),
-                            subtitle: const Text('Sans le PC. Sinon, le serveur du PC lit les bulles (v1)'),
-                            value: prefs.onDevice,
-                            onChanged: prefs.setOnDevice,
-                          ),
-                          if (prefs.onDevice) const _ModelStatus(),
+                          if (serverModeAvailable)
+                            SwitchListTile(
+                              title: const Text('Calcul sur le téléphone',
+                                  style: TextStyle(fontWeight: FontWeight.w800)),
+                              subtitle: const Text('Sans le PC. Sinon, le serveur du PC lit les bulles (v1)'),
+                              value: prefs.onDevice,
+                              onChanged: prefs.setOnDevice,
+                            ),
+                          if (prefs.onDevice) const _ModelsTile(),
                           SwitchListTile(
                             title: const Text('Temps de calcul', style: TextStyle(fontWeight: FontWeight.w800)),
                             subtitle: const Text('Affiché sous chaque bulle, pour mesurer la vitesse'),
@@ -150,25 +156,43 @@ class AppSettingsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SectionTitle('Serveur'),
+                  if (serverModeAvailable) ...[
+                    const SectionTitle('Serveur'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: CartoonBox(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        onTap: () => _openServer(context),
+                        child: const ListTile(
+                          leading: Icon(Icons.dns_outlined),
+                          title: Text('Adresse et clé d’accès', style: TextStyle(fontWeight: FontWeight.w800)),
+                          subtitle: Text('Le PC qui lit les bulles'),
+                          trailing: Icon(Icons.chevron_right),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SectionTitle('À propos'),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     child: CartoonBox(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                      onTap: () => _openServer(context),
-                      child: const ListTile(
-                        leading: Icon(Icons.dns_outlined),
-                        title: Text('Adresse et clé d’accès', style: TextStyle(fontWeight: FontWeight.w800)),
-                        subtitle: Text('Le PC qui lit les bulles'),
-                        trailing: Icon(Icons.chevron_right),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            title: const Text('Confidentialité', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Ce que Yomu fait de tes pages et de tes données'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => _push(context, const PrivacyScreen()),
+                          ),
+                          ListTile(
+                            title: const Text('Crédits et licences', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Dictionnaires, modèles, polices, histoires'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => _push(context, const CreditsScreen()),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 24, 18, 0),
-                    child: Text(
-                      'Polices : M PLUS Rounded 1c et Dela Gothic One (licence SIL OFL 1.1).',
-                      style: TextStyle(color: c.mute, fontSize: 12),
                     ),
                   ),
                 ],
@@ -181,28 +205,37 @@ class AppSettingsScreen extends StatelessWidget {
   }
 }
 
-/// Quels modèles sont présents sur le téléphone, et où les copier.
-class _ModelStatus extends StatelessWidget {
-  const _ModelStatus();
+/// Ligne « Fichiers de lecture » : dit s'il en manque, et ouvre leur écran.
+class _ModelsTile extends StatefulWidget {
+  const _ModelsTile();
+
+  @override
+  State<_ModelsTile> createState() => _ModelsTileState();
+}
+
+class _ModelsTileState extends State<_ModelsTile> {
+  Future<ModelDir> _dir = ModelDir.find();
+
+  Future<void> _open() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ModelsScreen()));
+    if (mounted) setState(() => _dir = ModelDir.find());
+  }
 
   @override
   Widget build(BuildContext context) {
-    final c = Cartoon.of(context);
     return FutureBuilder<ModelDir>(
-      future: ModelDir.find(),
+      future: _dir,
       builder: (context, snap) {
-        final dir = snap.data;
-        if (dir == null) return const SizedBox.shrink();
-        final missing = dir.missing();
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: Text(
-            missing.isEmpty
-                ? 'Modèles présents : tout tourne sur le téléphone.'
-                : 'Manquant : ${missing.join(', ')}. Sur le PC : python scripts/export_mobile.py '
-                    'puis scripts\\push_models.ps1 (dossier ${dir.path}).',
-            style: TextStyle(color: missing.isEmpty ? c.ink : c.mute, fontSize: 13),
-          ),
+        final missing = snap.data?.missing();
+        return ListTile(
+          title: const Text('Fichiers de lecture', style: TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text(switch (missing) {
+            null => 'Modèles et dictionnaire',
+            [] => 'Présents : Yomu lit les bulles sans internet',
+            _ => 'Il manque : ${missing.join(', ')}',
+          }),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: _open,
         );
       },
     );

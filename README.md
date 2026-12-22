@@ -476,8 +476,15 @@ Deux pièges trouvés en route, utiles si tu exportes d'autres modèles :
 `flutter test test/real_dict_test.dart`, puis
 `python scripts/compare_segment.py score` (résultat dans `data/mobile/segment.md`).
 
-Mise en route : `pip install -e ".[ocr,mobile,dev]"`, `python scripts/export_mobile.py`,
-installer l'appli (`flutter run`) et l'ouvrir une fois, puis `.\scripts\push_models.ps1`.
+**Installer les fichiers de lecture.** L'appli télécharge elle-même modèles et
+dictionnaire depuis une release GitHub (Réglages > Fichiers de lecture) : reprise
+après une coupure, empreinte SHA-256 vérifiée, et seuls les fichiers changés sont
+repris lors d'une mise à jour. Code : [`model_download.dart`](app/lib/local/model_download.dart).
+Pour essayer un nouvel export sans le publier : `pip install -e ".[ocr,mobile,dev]"`,
+`python scripts/export_mobile.py`, `flutter run`, puis `.\scripts\push_models.ps1`.
+
+**Publication** : signature, tests entre amis et règles de Google Play sont
+décrits dans [`docs/play-store.md`](docs/play-store.md).
 
 ### Catalogue de contenus gratuits
 
@@ -546,8 +553,10 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer) | Ordre des mots par fréquence | Données CC BY-SA 4.0 (code Apache-2.0) | `course/vocab_n5n4.tsv` est donc sous CC BY-SA 4.0 |
 | [flutter_tts](https://pub.dev/packages/flutter_tts) | Voix japonaise (synthèse du téléphone) | MIT | Garder l'avis de licence |
 
-Le dictionnaire fusionné `data/dict.sqlite` dérive de JMdict : s'il était un
-jour publié, ce serait sous CC BY-SA 4.0, avec attribution à l'EDRDG.
+Le dictionnaire fusionné dérive de JMdict : sa version publiée est sous CC BY-SA
+4.0, avec attribution à l'EDRDG. Elle se construit avec `--public`, qui laisse de
+côté les traductions françaises de JMdict (droits de projets tiers, non couverts
+par la licence de l'EDRDG) : son français vient de Jibiki seul.
 
 Ce tableau est complété à chaque brique intégrée, en vérifiant la licence à la source.
 

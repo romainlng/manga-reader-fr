@@ -1,6 +1,11 @@
 // Réglages de connexion au serveur, gardés sur le téléphone.
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// Le serveur du PC (v1) est un outil de développement : ses réglages
+/// n'apparaissent pas dans la version publiée, où le http:// est interdit.
+const serverModeAvailable = !kReleaseMode;
 
 class ServerSettings {
   const ServerSettings({required this.baseUrl, required this.apiKey});
