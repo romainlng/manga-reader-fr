@@ -398,6 +398,13 @@ sont calculés par `scripts/make_sounds.py` (timbre de marimba, gamme
 pentatonique) : aucun fichier à créditer. Tout se coupe et se règle dans les
 Réglages.
 
+**Sauvegarde.** Désinstaller l'appli efface tout. Les Réglages enregistrent donc
+la progression (cartes FSRS, mots, cours, badges, réglages) dans un fichier JSON,
+et la reprennent (`backup.dart`). Le fichier est relu en entier avant de
+remplacer quoi que ce soit, et l'ancien état revient en cas d'échec. Les pages de
+mangas n'y sont pas. Le sélecteur de fichiers est celui d'Android
+(`file_picker`, licence MIT) : aucune permission en plus.
+
 **Fond d'écran.** 6 motifs (uni, points, carreaux, étoiles, sakura, vagues) et
 5 couleurs par mode : du blanc au beige en clair, du noir au bleu nuit en sombre
 (`ui/backdrop.dart`). Les motifs sont calculés, pas des images. Un test vérifie

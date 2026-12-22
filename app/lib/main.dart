@@ -24,7 +24,15 @@ Future<void> main() async {
   // Nécessaire avant d'utiliser un plugin (ici shared_preferences) dans main.
   WidgetsFlutterBinding.ensureInitialized();
   registerLicenses();
+  await _open(intro: true);
+  // Pas d'await : l'appli s'ouvre tout de suite, les sons arrivent ensuite.
+  final player = DeviceSoundPlayer();
+  player.load().then((_) => sounds.player = player);
+}
 
+/// Charge les données et ouvre l'accueil. Relancé après la reprise d'une
+/// sauvegarde : la nouvelle clé jette les anciens écrans et leurs données.
+Future<void> _open({bool intro = false}) async {
   final prefs = await AppPrefs.load();
   final deck = await loadDeck();
   if (prefs.dailyKana) deck.maybeIntroduceNewRow(DateTime.now().toUtc());
@@ -37,11 +45,9 @@ Future<void> main() async {
     course: await loadCourse(),
     grammar: await loadGrammar(),
     achievements: await loadAchievements(),
+    reload: _open,
   );
-  // Pas d'await : l'appli s'ouvre tout de suite, les sons arrivent ensuite.
-  final player = DeviceSoundPlayer();
-  player.load().then((_) => sounds.player = player);
-  runApp(MangaApp(data: data, intro: true));
+  runApp(MangaApp(key: UniqueKey(), data: data, intro: intro));
 }
 
 /// Prévient l'accueil quand on y revient (voir _HomeShellState.didPopNext).

@@ -70,6 +70,7 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/ui/drawings.dart` | dessins peints en Dart : la flamme de la série, les médailles des badges |
 | `lib/ui/snappy_physics.dart` | glissement entre onglets plus nerveux |
 | `lib/screens/app_settings_screen.dart` | Réglages : thème, furigana, serveur |
+| `lib/backup.dart`, `lib/screens/backup_tiles.dart` | la progression dans un fichier : l'enregistrer, la reprendre |
 | `lib/screens/models_screen.dart`, `lib/local/model_download.dart` | téléchargement des modèles et du dictionnaire |
 | `lib/screens/legal_screens.dart` | confidentialité, crédits et licences |
 | `lib/app_data.dart` | les données partagées par les écrans (kana, mots, mangas, préférences) |
