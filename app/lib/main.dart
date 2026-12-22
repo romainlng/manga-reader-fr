@@ -16,6 +16,7 @@ import 'sounds.dart';
 import 'storage.dart';
 import 'ui/cartoon.dart';
 import 'ui/celebration.dart';
+import 'ui/intro.dart';
 import 'ui/pressable.dart' show animate;
 import 'ui/snappy_physics.dart';
 
@@ -40,16 +41,17 @@ Future<void> main() async {
   // Pas d'await : l'appli s'ouvre tout de suite, les sons arrivent ensuite.
   final player = DeviceSoundPlayer();
   player.load().then((_) => sounds.player = player);
-  runApp(MangaApp(data: data));
+  runApp(MangaApp(data: data, intro: true));
 }
 
 /// Prévient l'accueil quand on y revient (voir _HomeShellState.didPopNext).
 final _routes = RouteObserver<PageRoute<void>>();
 
 class MangaApp extends StatelessWidget {
-  const MangaApp({super.key, required this.data});
+  const MangaApp({super.key, required this.data, this.intro = false});
 
   final AppData data;
+  final bool intro; // dessiner le logo à l'ouverture
 
   @override
   Widget build(BuildContext context) {
@@ -64,16 +66,17 @@ class MangaApp extends StatelessWidget {
         darkTheme: buildTheme(Brightness.dark),
         themeMode: data.prefs.themeMode,
         navigatorObservers: [_routes],
-        home: HomeShell(data: data),
+        home: HomeShell(data: data, intro: intro),
       ),
     );
   }
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.data});
+  const HomeShell({super.key, required this.data, this.intro = false});
 
   final AppData data;
+  final bool intro;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -81,6 +84,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with RouteAware {
   int _tab = 0;
+  late bool _intro = widget.intro;
 
   // PageView : on change d'onglet en glissant le doigt vers la gauche ou la
   // droite. La lecture d'une page s'ouvre en plein écran par-dessus (route à
@@ -90,7 +94,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
+    if (!_intro) WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
   }
 
   @override
@@ -146,7 +150,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
     // Les onglets hors de l'écran ne sont pas gardés en mémoire : chacun est
     // reconstruit quand on y revient, et ses compteurs tiennent ainsi compte
     // des mots ajoutés pendant la lecture.
-    return Scaffold(
+    final home = Scaffold(
       body: Halftone(
         child: Stack(
           children: [
@@ -181,6 +185,20 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
           ],
         ),
       ),
+    );
+    return Stack(
+      children: [
+        home,
+        if (_intro)
+          Positioned.fill(
+            child: Intro(
+              onDone: () {
+                setState(() => _intro = false);
+                _welcome();
+              },
+            ),
+          ),
+      ],
     );
   }
 }

@@ -14,6 +14,7 @@ import 'package:kana_app/screens/kanji_screen.dart';
 import 'package:kana_app/screens/tutorial_screen.dart';
 import 'package:kana_app/sounds.dart';
 import 'package:kana_app/ui/celebration.dart';
+import 'package:kana_app/ui/intro.dart';
 import 'package:kana_app/ui/kanji_stamp.dart';
 import 'package:kana_app/vocab_deck.dart';
 import 'package:kana_app/vocab_screen.dart';
@@ -145,6 +146,32 @@ void main() {
     expect((await AppPrefs.load()).tutorialSeen, isTrue);
     SharedPreferences.setMockInitialValues({'deck_v1': '{}'}); // écrit dès le 1er lancement
     expect((await AppPrefs.load()).tutorialSeen, isFalse);
+  });
+
+  testWidgets('ouverture : le logo se dessine, puis l’accueil ; un toucher passe', (t) async {
+    await phone(t);
+    final d = emptyData()..prefs.tutorialSeen = false;
+    await t.pumpWidget(MangaApp(data: d, intro: true));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.byType(Intro), findsOneWidget);
+    expect(find.byType(TutorialScreen), findsNothing); // attend la fin du logo
+    await t.tapAt(const Offset(200, 400));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pumpAndSettle();
+    expect(find.byType(Intro), findsNothing);
+    expect(find.byType(TutorialScreen), findsOneWidget);
+  });
+
+  testWidgets('ouverture : rien si les animations du téléphone sont coupées', (t) async {
+    await phone(t);
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await t.pumpWidget(MangaApp(data: emptyData(), intro: true));
+    await t.pump();
+    await t.pump();
+    expect(find.byType(Intro), findsNothing);
   });
 
   group('fête', () {
