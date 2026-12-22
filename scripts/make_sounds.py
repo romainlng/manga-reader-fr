@@ -1,4 +1,4 @@
-"""Fabrique les bruitages de Yomu (app/assets/sounds/*.wav).
+"""Fabrique les bruitages de Yonde (app/assets/sounds/*.wav).
 
 Tout est calculé ici, note par note : aucun son enregistré ni téléchargé, donc
 aucune licence à citer. Le timbre imite une lame de bois (marimba) : une
@@ -70,6 +70,31 @@ SOUNDS = {
         (0.20, wood(B5, 0.2, 0.6)),
         (0.30, wood(D6, 0.5, 0.6)),
         (0.42, wood(G6, 0.7, 0.5)),
+    ),
+    # Série prolongée : trois marches qui montent, puis un accord.
+    "streak": mix(
+        (0, wood(D5, 0.25, 0.5)),
+        (0.13, wood(G5, 0.25, 0.5)),
+        (0.26, wood(B5, 0.25, 0.5)),
+        (0.44, wood(G5, 0.9, 0.35)),
+        (0.44, wood(B5, 0.9, 0.35)),
+        (0.44, wood(D6, 1.1, 0.4)),
+    ),
+    # Nouveau badge : la petite musique de victoire (2,5 s), avec une basse.
+    "badge": mix(
+        (0.00, wood(G5, 0.18, 0.45)),
+        (0.12, wood(G5, 0.18, 0.45)),
+        (0.24, wood(G5, 0.18, 0.45)),
+        (0.36, wood(B5, 0.45, 0.45)),
+        (0.36, wood(G4, 0.5, 0.35)),
+        (0.62, wood(A5, 0.2, 0.45)),
+        (0.76, wood(B5, 0.2, 0.45)),
+        (0.90, wood(D6, 0.5, 0.45)),
+        (0.90, wood(D5, 0.5, 0.35)),
+        (1.22, wood(G5, 1.3, 0.3)),
+        (1.22, wood(B5, 1.3, 0.3)),
+        (1.22, wood(D6, 1.3, 0.3)),
+        (1.34, wood(G6, 1.2, 0.3)),
     ),
 }
 

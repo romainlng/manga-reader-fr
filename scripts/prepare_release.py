@@ -30,7 +30,7 @@ MODELS = [
     "ocr_encoder.onnx", "ocr_decoder.onnx", "ocr.json",
     "mt_encoder.onnx", "mt_decoder.onnx", "mt.json",
 ]
-NOTICE = """Fichiers de lecture de Yomu (https://github.com/romainlng/manga-reader-fr)
+NOTICE = """Fichiers de lecture de Yonde (https://github.com/romainlng/manga-reader-fr)
 
 detector.onnx, detector.json
   comic-text-and-bubble-detector, par ogkalu. Apache License 2.0 (texte ci-dessous).

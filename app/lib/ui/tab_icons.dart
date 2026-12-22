@@ -1,4 +1,4 @@
-// Les icônes des 4 onglets, dessinées pour Yomu (d'après le croquis de Romain
+// Les icônes des 4 onglets, dessinées pour Yonde (d'après le croquis de Romain
 // du 22 déc) : livre ouvert, cartes de révision, crayon, personnage. Même
 // trait d'encre arrondi que le reste de l'appli.
 

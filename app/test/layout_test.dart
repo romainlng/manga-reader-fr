@@ -7,6 +7,13 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kana_app/achievements.dart';
+import 'package:kana_app/badges.dart';
+import 'package:kana_app/screens/badges_screen.dart';
+import 'package:kana_app/screens/collection_screen.dart';
+import 'package:kana_app/screens/kanji_screen.dart';
+import 'package:kana_app/screens/tutorial_screen.dart';
+import 'package:kana_app/ui/celebration.dart';
 import 'package:kana_app/app_data.dart';
 import 'package:kana_app/app_prefs.dart';
 import 'package:kana_app/deck.dart';
@@ -69,6 +76,26 @@ void main() {
         await t.pumpAndSettle();
         for (final i in ['Révision', 'Cours', 'Profil', 'Bibliothèque']) {
           await t.tap(find.byTooltip(i), warnIfMissed: false);
+          await t.pumpAndSettle();
+        }
+        // Écrans du 22 déc soir : tutoriel, fête, collection, fiche, badges.
+        final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+        data.course.done.addAll([for (var i = 0; i < 10; i++) i]);
+        for (final screen in <Widget>[
+          const TutorialScreen(),
+          CelebrationScreen(news: News(streak: 128, badges: allBadges), data: data),
+          CelebrationScreen(news: News(badges: allBadges), data: data),
+          CelebrationScreen(news: News(badges: allBadges.take(1).toList()), data: data),
+          CollectionScreen(data: data),
+          CollectionScreen(data: data, words: true),
+          KanjiScreen(data: data, kanji: '日'),
+          BadgesScreen(data: data),
+        ]) {
+          nav.push(MaterialPageRoute<void>(builder: (_) => screen));
+          await t.pumpAndSettle();
+          nav.pop();
+          await t.pumpAndSettle();
+          if (find.byType(CelebrationScreen).evaluate().isNotEmpty) nav.pop();
           await t.pumpAndSettle();
         }
         // Dossier, historique, puis choix de l'avatar.

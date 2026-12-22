@@ -1,15 +1,15 @@
-# Politique de confidentialité de Yomu
+# Politique de confidentialité de Yonde
 
-Appli concernée : Yomu, pour Android. Éditeur : Romain Langlois.
+Appli concernée : Yonde, pour Android. Éditeur : Romain Langlois.
 Dernière mise à jour : 22 décembre 2026.
 
 ## En bref
 
-Yomu ne demande pas de compte, n'affiche pas de publicité, ne mesure pas ton utilisation et n'envoie à l'éditeur aucune donnée te concernant.
+Yonde ne demande pas de compte, n'affiche pas de publicité, ne mesure pas ton utilisation et n'envoie à l'éditeur aucune donnée te concernant.
 
 ## Ce qui reste sur ton téléphone
 
-- Les pages et les couvertures que tu photographies ou importes. Yomu n'accède qu'aux images que tu choisis.
+- Les pages et les couvertures que tu photographies ou importes. Yonde n'accède qu'aux images que tu choisis.
 - Le texte lu dans les bulles et sa traduction : tout le calcul se fait sur le téléphone.
 - Ton pseudo, ton avatar, tes réglages, ta bibliothèque, tes mots et ta progression.
 
@@ -19,13 +19,13 @@ Ces données sont rangées dans l'espace privé de l'appli. Elles ne sont ni par
 
 - Pour télécharger les fichiers de lecture (modèles et dictionnaire) depuis GitHub, quand tu ouvres l'écran « Fichiers de lecture » (vérification) ou que tu y touches « Télécharger ».
 
-Comme pour toute visite d'un site web, GitHub reçoit alors ton adresse IP et la traite selon ses propres règles. Yomu ne lui envoie ni tes pages, ni tes textes, ni ta progression. Les échanges passent par une connexion chiffrée (HTTPS).
+Comme pour toute visite d'un site web, GitHub reçoit alors ton adresse IP et la traite selon ses propres règles. Yonde ne lui envoie ni tes pages, ni tes textes, ni ta progression. Les échanges passent par une connexion chiffrée (HTTPS).
 
 La voix japonaise est celle du moteur de synthèse vocale de ton téléphone. Selon le moteur et la voix choisis dans les réglages Android, le texte à lire peut être traité par l'éditeur de ce moteur.
 
 ## Conservation et suppression
 
-Tes données sont conservées tant que l'appli est installée. Tu peux supprimer un manga et ses pages depuis la Bibliothèque. Désinstaller Yomu, ou effacer ses données dans les réglages Android, supprime tout.
+Tes données sont conservées tant que l'appli est installée. Tu peux supprimer un manga et ses pages depuis la Bibliothèque. Désinstaller Yonde, ou effacer ses données dans les réglages Android, supprime tout.
 
 ## Contact
 

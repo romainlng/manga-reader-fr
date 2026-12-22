@@ -95,9 +95,10 @@ void main() {
   });
 
   group('badges', () {
-    test('20 badges, aucun gagné au départ, gagnés avec les leçons', () {
+    test('39 badges, aucun gagné au départ, gagnés avec les leçons', () {
       final data = AppData(deck: Deck(), vocab: VocabDeck(), library: Library(), prefs: AppPrefs());
-      expect(allBadges.length, 20);
+      expect(allBadges.length, 39);
+      expect(allBadges.map((b) => b.id).toSet().length, 39); // identifiants enregistrés : tous différents
       expect(allBadges.where((b) => b.earned(data)), isEmpty);
       data.course.done.addAll([0, 1, 2, 3, 4]);
       final earned = allBadges.where((b) => b.earned(data)).map((b) => b.name);

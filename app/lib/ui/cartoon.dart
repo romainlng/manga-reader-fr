@@ -597,14 +597,16 @@ class CartoonButton extends StatelessWidget {
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.drawing,
     required this.tooltip,
     required this.onPressed,
     this.color,
     this.size = 46,
   });
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? drawing; // un dessin de l'appli, à la place de [icon]
   final String tooltip;
   final VoidCallback? onPressed;
   final Color? color;
@@ -638,13 +640,7 @@ class SquareIconButton extends StatelessWidget {
                   onTap: onPressed,
                   onHighlightChanged: onHighlight,
                   enableFeedback: false,
-                  child: Center(
-                    child: Icon(
-                      icon,
-                      size: 22,
-                      color: color == null ? c.ink : Pastel.ink,
-                    ),
-                  ),
+                  child: Center(child: drawing ?? Icon(icon, size: 22, color: color == null ? c.ink : Pastel.ink)),
                 ),
               ),
             ),
@@ -772,7 +768,7 @@ class SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 24, 18, 10),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         // spaceBetween : le titre à gauche, la mention à droite ; les deux
         // peuvent rétrécir (Flexible) si le texte du téléphone est agrandi.
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -33,7 +33,7 @@ void main() {
     await tester.runAsync(() => pumpScreen(tester, const PrivacyScreen()));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
-    expect(find.text('Politique de confidentialité de Yomu'), findsOneWidget);
+    expect(find.text('Politique de confidentialité de Yonde'), findsOneWidget);
     expect(find.text('En bref'), findsOneWidget);
   });
 

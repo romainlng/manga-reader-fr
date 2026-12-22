@@ -1,113 +1,110 @@
-"""Génère l'icône de Yomu (style v9) et toutes ses tailles Android.
+"""Génère l'icône de Yonde et toutes ses tailles Android.
 
-Style v9 : papier à petits carreaux, une bulle au trait d'encre fin et à
-peine irrégulier, あ en M PLUS Rounded 1c, et le petit trait de couleur sous
-le titre (comme sous les titres des onglets de l'appli).
+Un seul trait rose sur le bleu de l'appli, d'après un croquis de Romain : la
+boucle et la barre de よ (よんで, « lis ! ») fondues dans la forme arrondie de
+l'anneau de révision. Le même tracé est dans lib/ui/logo.dart.
 
-Usage (depuis app/) :  python icon/make_icon.py [--preview DOSSIER] [--bg SKY --accent PINK]
+Usage (depuis app/) :  python icon/make_icon.py [--preview DOSSIER]
 Dépendance : Pillow. Tout est dessiné à 4x puis réduit (anti-crénelage).
 """
 
 import argparse
 import math
-import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 APP = Path(__file__).resolve().parent.parent
-FONT = APP / "assets/fonts/MPLUSRounded1c-ExtraBold.ttf"
 RES = APP / "android/app/src/main/res"
 
-INK = (42, 42, 53)
-PAPER = (255, 253, 246)
-GRID = (46, 58, 89, 26)  # carreaux du fond, très pâles
-PINK = (255, 179, 204)
-YELLOW = (255, 229, 143)
-SKY = (168, 221, 245)
 WHITE = (255, 255, 255)
-
-# Fond et accent retenus (piste « papier »).
-BG = SKY
-ACCENT = PINK
+BG = (168, 221, 245)  # Pastel.sky
+# Léger dégradé, du haut à droite (clair) au bas à gauche (vif).
+LIGHT = (255, 194, 214)
+DEEP = (255, 122, 168)
 
 SS = 4  # sur-échantillonnage
 
+# Le tracé : un départ, puis des courbes de Bézier (2 points de contrôle, arrivée).
+BODY = [
+    (27, 60),
+    ((27, 46), (20, 34), (22, 18)),
+    ((24, 2), (41, -2), (47, 14)),
+    ((51, 26), (48, 38), (62, 41)),
+    ((73, 43), (84, 41), (93, 51)),
+    ((105, 65), (94, 84), (72, 86)),
+    ((50, 88), (42, 72), (30, 62)),
+    ((20, 54), (-5, 50), (-5, 69)),
+    ((-5, 80), (4, 86), (12, 84)),
+    ((23, 81), (27, 72), (27, 60)),
+]
+BAR = [(48, 18), ((59, 21), (70, 16), (80, 3))]
+WIDTH = 14.4  # épaisseur du trait, dans la même unité
 
-def bubble_points(cx, cy, rx, ry, seed=7, n=48, wobble=0.025):
-    """Ellipse à peine bosselée (comme sketchEllipse dans cartoon.dart)."""
-    r = random.Random(seed)
-    ph = r.random() * 2 * math.pi
-    pts = []
-    for i in range(n):
-        a = i * 2 * math.pi / n
-        s = 1 + wobble * math.sin(2 * a + ph) + wobble * 0.6 * math.sin(3 * a + ph * 1.7)
-        pts.append((cx + rx * s * math.cos(a), cy + ry * s * math.sin(a)))
+
+def curve(path, n=60):
+    """Les points du tracé [path]."""
+    p0 = path[0]
+    pts = [p0]
+    for a, b, c in path[1:]:
+        for i in range(1, n + 1):
+            t = i / n
+            m = 1 - t
+            pts.append(tuple(m**3 * p0[k] + 3 * m * m * t * a[k] + 3 * m * t * t * b[k] + t**3 * c[k] for k in (0, 1)))
+        p0 = c
     return pts
 
 
-def with_tail(pts, cx, cy, tip):
-    """Insère une queue de bulle (vers [tip]) entre les deux points les plus
-    proches de la direction de la pointe."""
-    ang = math.atan2(tip[1] - cy, tip[0] - cx)
-    n = len(pts)
-    best = min(range(n), key=lambda i: abs(math.atan2(pts[i][1] - cy, pts[i][0] - cx) - ang))
-    a, b = (best - 2) % n, (best + 2) % n
-    out = []
-    i = b
-    while True:  # de b à a en faisant le tour, sans les points du milieu
-        out.append(pts[i])
-        if i == a:
-            break
-        i = (i + 1) % n
-    out.append(tip)
-    return out
+def stroke(d, pts, width, fill):
+    """Trait épais à bouts ronds : un disque tous les petits pas (les
+    raccords de ImageDraw.line laissent des fentes dans les courbes)."""
+    r = width / 2
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / (width * 0.06)))
+        for i in range(n + 1):
+            x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+            d.ellipse([x - r, y - r, x + r, y + r], fill=fill)
 
 
-def draw_foreground(size, scale=0.78, mono=False):
-    """La bulle et あ, centrées, réduites à [scale] (zone sûre de l'icône
-    adaptative : le centre 66/108 est toujours visible)."""
+def gradient(size, span):
+    """Le dégradé en diagonale, étalé sur la partie centrale [span] de l'image."""
+    n = 256  # calculé en petit puis agrandi : un dégradé n'a pas de détail
+    img = Image.new("RGB", (n, n))
+    for y in range(n):
+        for x in range(n):
+            t = 0.5 + ((y - x) / n) / (2 * span)
+            t = min(1, max(0, t))
+            img.putpixel((x, y), tuple(round(a + (b - a) * t) for a, b in zip(LIGHT, DEEP)))
+    return img.resize((size, size), Image.BICUBIC)
+
+
+def draw_foreground(size, span=46, mono=False):
+    """Le symbole, centré, large de [span] sur 108 (zone sûre de l'icône
+    adaptative : Android peut couper tout ce qui dépasse le centre 72/108)."""
     S = size * SS
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    u = S / 108 * scale  # une unité de la grille 108 x 108
-    cx, cy = S / 2, S / 2 - 3 * u
-    pts = bubble_points(cx, cy, 33 * u, 27 * u)
-    tip = (cx - 24 * u, cy + 33 * u)
-    shape = with_tail(pts, cx, cy, tip)
-    line = WHITE if mono else INK
-    fill = (0, 0, 0, 0) if mono else WHITE
-    d.polygon(shape, fill=fill)
-    d.line(shape + [shape[0]], fill=line, width=round(2.5 * u), joint="curve")
-    # あ
-    font = ImageFont.truetype(str(FONT), round(34 * u))
-    d.text((cx, cy - 2 * u), "あ", font=font, fill=line, anchor="mm")
-    # Le petit trait de couleur sous le signe (signature des titres v9).
-    if not mono:
-        y = cy + 17 * u
-        d.rounded_rectangle([cx - 10 * u, y - 1.9 * u, cx + 10 * u, y + 1.9 * u], radius=1.9 * u, fill=ACCENT)
+    shape = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(shape)
+    lines = [curve(BODY), curve(BAR)]
+    xs, ys = zip(*(p for line in lines for p in line))
+    k = S / 108 * span / (max(xs) - min(xs))
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    for line in lines:
+        pts = [(S / 2 + (x - cx) * k, S / 2 + (y - cy) * k) for x, y in line]
+        stroke(d, pts, WIDTH * k, 255)
+    img = Image.new("RGB", (S, S), WHITE) if mono else gradient(S, span / 108)
+    img.putalpha(shape)
     return img.resize((size, size), Image.LANCZOS)
 
 
 def draw_background(size):
-    S = size * SS
-    img = Image.new("RGBA", (S, S), BG + (255,))
-    grid = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    g = ImageDraw.Draw(grid)
-    step = S / 18  # 6 unités sur 108
-    for i in range(1, 18):
-        x = round(i * step)
-        g.line([(x, 0), (x, S)], fill=GRID, width=max(1, SS))
-        g.line([(0, x), (S, x)], fill=GRID, width=max(1, SS))
-    img.alpha_composite(grid)
-    return img.resize((size, size), Image.LANCZOS).convert("RGB")
+    return Image.new("RGB", (size, size), BG)
 
 
 def legacy(size):
-    """Icône classique (avant Android 8) : fond + bulle, coins arrondis."""
+    """Icône classique (avant Android 8) : fond + symbole, coins arrondis."""
     big = 432
     bg = draw_background(big).convert("RGBA")
-    bg.alpha_composite(draw_foreground(big, scale=0.95))
+    bg.alpha_composite(draw_foreground(big, span=66))
     mask = Image.new("L", (big * SS, big * SS), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, big * SS - 1, big * SS - 1], radius=big * SS * 0.22, fill=255)
     bg.putalpha(mask.resize((big, big), Image.LANCZOS))
@@ -120,14 +117,7 @@ DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", help="écrit seulement un aperçu 512 px dans ce dossier")
-    ap.add_argument("--bg", help="couleur du fond, pour essayer : PAPER, SKY, PINK, YELLOW")
-    ap.add_argument("--accent", help="couleur du petit trait : PINK, YELLOW, SKY")
     args = ap.parse_args()
-    global BG, ACCENT
-    if args.bg:
-        BG = globals()[args.bg]
-    if args.accent:
-        ACCENT = globals()[args.accent]
     if args.preview:
         legacy(512).save(Path(args.preview) / "icone-512.png")
         return

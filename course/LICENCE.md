@@ -12,4 +12,4 @@
 Le fichier est donc sous **CC BY-SA 4.0**, séparément du code du dépôt (MIT).
 
 Les textes du cours (unités, dialogues, histoires de palier, dans
-`app/lib/course/` et `app/assets/catalog/`) sont écrits pour Yomu.
+`app/lib/course/` et `app/assets/catalog/`) sont écrits pour Yonde.

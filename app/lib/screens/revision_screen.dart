@@ -1,6 +1,6 @@
 // Onglet Révision : la série de jours (flamme dessinée ; toucher l'agenda ouvre
-// l'historique par mois), les cartes du jour (mots puis kana)
-// et ta collection (kanji connus, mots, kana).
+// l'historique par mois), les cartes du jour (une case pour les kanji trouvés en
+// lisant, une pour les cours) et ta collection (voir collection_screen.dart).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,8 +10,11 @@ import '../review_screen.dart';
 import '../ui/cartoon.dart';
 import '../ui/blob_ring.dart';
 import '../ui/drawings.dart';
+import '../ui/kanji_stamp.dart';
 import '../vocab_screen.dart';
+import 'collection_screen.dart';
 import 'history_screen.dart';
+import 'kanji_screen.dart';
 
 class RevisionScreen extends StatefulWidget {
   const RevisionScreen({super.key, required this.data});
@@ -28,26 +31,38 @@ class _RevisionScreenState extends State<RevisionScreen> {
     if (mounted) setState(() {}); // compteurs et série à jour
   }
 
-  /// Les mots d'abord (ils viennent de tes mangas), puis les kana.
-  void _start() {
+  /// Case « Cours » : les mots des leçons, puis les kana.
+  void _startCourse() {
+    final data = widget.data;
     final now = DateTime.now().toUtc();
-    if (widget.data.wordsDue(now) > 0) {
-      _push(VocabScreen(vocab: widget.data.vocab));
-    } else {
-      _push(ReviewScreen(deck: widget.data.deck));
+    Widget kana(BuildContext _) => ReviewScreen(deck: data.deck);
+    if (data.vocab.dueNow(now, fromCourse: true).isEmpty) {
+      _push(Builder(builder: kana));
+      return;
     }
+    final more = data.kanaDue(now) > 0;
+    _push(
+      VocabScreen(
+        vocab: data.vocab,
+        fromCourse: true,
+        nextLabel: more ? 'Continuer avec les kana' : null,
+        next: more ? kana : null,
+      ),
+    );
   }
+
+  /// Case « Kanji » : les mots trouvés en lisant.
+  void _startReading() => _push(VocabScreen(vocab: widget.data.vocab, fromCourse: false));
+
+  void _openCollection({bool words = false}) => _push(CollectionScreen(data: widget.data, words: words));
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
     final data = widget.data;
     final now = DateTime.now();
-    final nowUtc = now.toUtc();
-    final words = data.wordsDue(nowUtc), kana = data.kanaDue(nowUtc);
-    final due = words + kana;
-    final done = data.doneToday(now);
-    final recent = data.vocab.words.values.toList().reversed.take(8).toList();
+    final reading = data.readingCards(now), course = data.courseCards(now);
+    final recent = data.recentKanji.take(8).toList();
 
     return ListView(
       padding: const EdgeInsets.only(bottom: FloatingTabBar.reservedHeight),
@@ -71,38 +86,34 @@ class _RevisionScreenState extends State<RevisionScreen> {
         const SectionTitle('Cartes du jour'),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: CartoonBox(
-            child: Column(
+          child: IntrinsicHeight(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    BlobRing(done: done, total: done + due),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            due == 0 ? 'Tout est fait !' : '$due carte${due > 1 ? 's' : ''} à revoir',
-                            style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(spacing: 6, runSpacing: 6, children: [
-                            _Pill('Mots · $words', Pastel.pink),
-                            _Pill('Kana · $kana', Pastel.sky),
-                          ]),
-                        ],
-                      ),
-                    ),
-                  ],
+                Expanded(
+                  child: _DueCard(
+                    title: 'Kanji',
+                    detail: 'trouvés en lisant',
+                    cards: reading,
+                    color: Pastel.pink,
+                    empty: data.vocab.words.values.any((w) => !w.fromCourse)
+                        ? null
+                        : 'Ajoute des mots en lisant un manga',
+                    onStart: _startReading,
+                  ),
                 ),
-                const SizedBox(height: 14),
-                CartoonButton(
-                  label: due == 0 ? 'Revoir les kana' : "C'est parti ! $due carte${due > 1 ? 's' : ''}",
-                  icon: Icons.play_arrow_rounded,
-                  color: due == 0 ? Pastel.sky : Pastel.yellow,
-                  onPressed: _start,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _DueCard(
+                    title: 'Cours',
+                    detail: 'kana et kanji de base',
+                    cards: course,
+                    color: Pastel.mint,
+                    empty: data.deck.cards.isNotEmpty || data.vocab.words.values.any((w) => w.fromCourse)
+                        ? null
+                        : 'Commence une leçon dans l’onglet Cours',
+                    onStart: _startCourse,
+                  ),
                 ),
               ],
             ),
@@ -110,10 +121,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
         ),
         SectionTitle(
           'Ma collection',
-          trailing: TextButton(
-            onPressed: () => _push(VocabScreen(vocab: data.vocab)),
-            child: const Text('Tout voir →'),
-          ),
+          trailing: TextButton(onPressed: _openCollection, child: const Text('Tout voir →')),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -123,32 +131,29 @@ class _RevisionScreenState extends State<RevisionScreen> {
               children: [
                 if (recent.isEmpty)
                   Text(
-                    'Touche une bulle en lisant, puis « Ajouter » : tes mots arrivent ici.',
+                    'Tes kanji arrivent ici : termine une leçon, ou touche une bulle en lisant puis « Ajouter ».',
                     style: TextStyle(color: c.mute),
                   )
                 else
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  GridView.count(
+                    crossAxisCount: 4,
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    physics: const NeverScrollableScrollPhysics(),
                     children: [
-                      for (final w in recent)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: c.soft,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: c.line, width: 1.3),
-                          ),
-                          child: Text(w.word, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.ink)),
+                      for (final k in recent)
+                        KanjiStamp(
+                          k,
+                          onTap: () => _push(KanjiScreen(data: data, kanji: k)),
                         ),
                     ],
                   ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    _Count(data.knownKanjiSet.length, 'kanji connus', Pastel.mint),
+                    _Count(data.knownKanjiSet.length, 'kanji connus', Pastel.mint, onTap: _openCollection),
                     const SizedBox(width: 8),
-                    _Count(data.vocab.words.length, 'mots', Pastel.pink),
+                    _Count(data.vocab.words.length, 'mots', Pastel.pink, onTap: () => _openCollection(words: true)),
                     const SizedBox(width: 8),
                     _Count(data.deck.cards.length, 'kana', Pastel.sky),
                   ],
@@ -248,29 +253,73 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
-  const _Pill(this.text, this.color);
+/// Une case des cartes du jour : l'avancée, ce qu'elle contient et le bouton.
+class _DueCard extends StatelessWidget {
+  const _DueCard({
+    required this.title,
+    required this.detail,
+    required this.cards,
+    required this.color,
+    required this.empty,
+    required this.onStart,
+  });
 
-  final String text;
+  final String title, detail;
+  final ({int due, int done}) cards;
   final Color color;
+  final String? empty; // aucune carte pour l'instant : comment en avoir
+  final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Pastel.ink, width: 1.3),
+    final c = Cartoon.of(context);
+    final (:due, :done) = cards;
+    return CartoonBox(
+      seed: title.hashCode,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        children: [
+          Text(
+            title,
+            style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 19, color: c.ink),
+          ),
+          Text(
+            detail,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: c.mute, fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          const Spacer(),
+          if (empty == null)
+            BlobRing(done: done, total: due + done, color: color)
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                empty!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: c.ink, height: 1.35),
+              ),
+            ),
+          const Spacer(),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: CartoonButton(
+              label: due > 0 ? 'Réviser · $due' : (empty == null ? 'Tout est fait' : 'Rien à revoir'),
+              onPressed: due > 0 ? onStart : null,
+            ),
+          ),
+        ],
       ),
-      child: Text(text, style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w800, fontSize: 13)),
     );
   }
 }
 
 class _Count extends StatelessWidget {
-  const _Count(this.value, this.label, this.color);
+  const _Count(this.value, this.label, this.color, {this.onTap});
 
+  final VoidCallback? onTap;
   final int value;
   final String label;
   final Color color;
@@ -278,18 +327,36 @@ class _Count extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: color,
+      child: Material(
+        color: color,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Pastel.ink, width: 1.3),
+          side: const BorderSide(color: Pastel.ink, width: 1.3),
         ),
-        child: Column(
-          children: [
-            Text('$value', style: const TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 20, color: Pastel.ink)),
-            Text(label, style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w700, fontSize: 12)),
-          ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          enableFeedback: false,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              children: [
+                Text(
+                  '$value',
+                  style: const TextStyle(
+                    fontFamily: titleFont,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                    color: Pastel.ink,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(color: Pastel.ink, fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

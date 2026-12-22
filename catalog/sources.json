@@ -5,70 +5,70 @@
    "file": "histoires/mike.txt",
    "level": "debutant",
    "titleFr": "La journée de Mike",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+   "credit": "Écrit pour Yonde par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
   },
   {
    "id": "ame",
    "file": "histoires/ame.txt",
    "level": "debutant",
    "titleFr": "Un jour de pluie",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+   "credit": "Écrit pour Yonde par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
   },
   {
    "id": "panya",
    "file": "histoires/panya.txt",
    "level": "debutant",
    "titleFr": "La boulangerie",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+   "credit": "Écrit pour Yonde par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
   },
   {
    "id": "kazoku",
    "file": "histoires/kazoku.txt",
    "level": "debutant",
    "titleFr": "Ma famille",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+   "credit": "Écrit pour Yonde par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
   },
   {
    "id": "tsuki",
    "file": "histoires/tsuki.txt",
    "level": "debutant",
    "titleFr": "Le lapin qui regarde la lune",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+   "credit": "Écrit pour Yonde par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
   },
   {
    "id": "momotaro",
    "file": "histoires/momotaro.txt",
    "level": "debutant",
    "titleFr": "Momotarō (conte, version simple)",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+   "credit": "Écrit pour Yonde par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
   },
   {
    "id": "kasajizo",
    "file": "histoires/kasajizo.txt",
    "level": "debutant",
    "titleFr": "Les chapeaux des jizō (conte, version simple)",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Écrit pour Yomu par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
+   "credit": "Écrit pour Yonde par une IA (Claude), relu automatiquement (découpage + dictionnaire). Licence CC BY 4.0."
   },
   {
    "id": "tebukuro",
@@ -215,10 +215,10 @@
    "file": "histoires/palier1.txt",
    "level": "debutant",
    "titleFr": "Le nouvel ami (cours, palier 1)",
-   "author": "Yomu",
+   "author": "Yonde",
    "license": "CC BY 4.0",
    "ai": true,
-   "credit": "Histoire de fin du palier 1 du cours de grammaire. Écrite pour Yomu par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 8. Licence CC BY 4.0."
+   "credit": "Histoire de fin du palier 1 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 8. Licence CC BY 4.0."
   },
   {
    "id": "palier2",

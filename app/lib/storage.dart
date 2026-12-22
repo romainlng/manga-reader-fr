@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'achievements.dart';
 import 'course/course_progress.dart';
 import 'course/grammar.dart';
 import 'deck.dart';
@@ -110,4 +111,23 @@ Future<GrammarProgress> loadGrammar() async {
 Future<void> saveGrammar(GrammarProgress grammar) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(_grammarKey, jsonEncode(grammar.toJson()));
+}
+
+const String _achievementsKey = 'achievements_v1';
+
+Future<Achievements> loadAchievements() async {
+  final prefs = await SharedPreferences.getInstance();
+  final text = prefs.getString(_achievementsKey);
+  if (text == null) return Achievements();
+  try {
+    return Achievements.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  } catch (e) {
+    debugPrint('Badges illisibles, on les recompte : $e');
+    return Achievements();
+  }
+}
+
+Future<void> saveAchievements(Achievements achievements) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_achievementsKey, jsonEncode(achievements.toJson()));
 }

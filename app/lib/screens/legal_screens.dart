@@ -60,7 +60,7 @@ const credits = [
     'https://github.com/rspeer/wordfreq',
   ),
   Credit(
-    'Histoires de Yomu',
+    'Histoires de Yonde',
     'Écrites avec une IA pour l’appli.',
     'CC BY 4.0',
     'https://github.com/romainlng/manga-reader-fr',
@@ -94,7 +94,7 @@ class CreditsScreen extends StatelessWidget {
       title: 'Crédits',
       children: [
         Text(
-          'Yomu existe grâce à ces dictionnaires, modèles et textes libres.',
+          'Yonde existe grâce à ces dictionnaires, modèles et textes libres.',
           style: TextStyle(color: c.ink, fontSize: 15, height: 1.4),
         ),
         const SizedBox(height: 18),
@@ -109,7 +109,7 @@ class CreditsScreen extends StatelessWidget {
           label: 'Textes des licences',
           icon: Icons.description_outlined,
           color: Pastel.sky,
-          onPressed: () => showLicensePage(context: context, applicationName: 'Yomu'),
+          onPressed: () => showLicensePage(context: context, applicationName: 'Yonde'),
         ),
       ],
     );

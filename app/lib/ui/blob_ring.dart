@@ -10,10 +10,11 @@ import 'cartoon.dart';
 import 'pressable.dart' show animate;
 
 class BlobRing extends StatelessWidget {
-  const BlobRing({super.key, required this.done, required this.total, this.size = 92});
+  const BlobRing({super.key, required this.done, required this.total, this.size = 92, this.color = Pastel.mint});
 
   final int done, total;
   final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class BlobRing extends StatelessWidget {
           duration: animate(context) ? const Duration(milliseconds: 700) : Duration.zero,
           curve: Curves.easeOutCubic,
           builder: (context, v, child) => CustomPaint(
-            painter: _BlobPainter(value: v, line: c.line, empty: c.soft, fill: Pastel.mint),
+            painter: _BlobPainter(value: v, line: c.line, empty: c.soft, fill: color),
             child: child,
           ),
           child: Center(

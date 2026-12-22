@@ -1,5 +1,5 @@
 // Écran Réglages (la roue du Profil) : thème clair / sombre / auto, animations,
-// bruitages et volumes,
+// fêtes, vibrations, bruitages, volumes et vitesse de la voix, rythme des kana,
 // furigana, traduction cachée ou visible, bulles entourées ou non, calcul sur le téléphone ou sur le
 // PC, fichiers de lecture, confidentialité et crédits.
 
@@ -14,6 +14,7 @@ import '../speech.dart';
 import '../ui/cartoon.dart';
 import 'legal_screens.dart';
 import 'models_screen.dart';
+import 'tutorial_screen.dart';
 
 class AppSettingsScreen extends StatelessWidget {
   const AppSettingsScreen({super.key, required this.data});
@@ -110,6 +111,18 @@ class AppSettingsScreen extends StatelessWidget {
                             },
                           ),
                           SwitchListTile(
+                            title: const Text('Fêtes plein écran', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Quand tu gagnes un badge ou prolonges ta série'),
+                            value: prefs.celebrations,
+                            onChanged: prefs.setCelebrations,
+                          ),
+                          SwitchListTile(
+                            title: const Text('Vibrations', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Une courte vibration à chaque réponse'),
+                            value: prefs.haptics,
+                            onChanged: prefs.setHaptics,
+                          ),
+                          SwitchListTile(
                             title: const Text('Bruitages', style: TextStyle(fontWeight: FontWeight.w800)),
                             subtitle: const Text('Un petit son de bois quand tu touches un bouton'),
                             value: prefs.sfx,
@@ -137,7 +150,49 @@ class AppSettingsScreen extends StatelessWidget {
                               speech.say('こんにちは');
                             },
                           ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const Text('Vitesse de la voix', style: TextStyle(fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final s in VoiceSpeed.values)
+                                      FilterPill(
+                                        label: s.label,
+                                        selected: prefs.voiceSpeed == s,
+                                        color: Pastel.yellow,
+                                        onTap: () {
+                                          prefs.setVoiceSpeed(s);
+                                          speech.say('はじめまして');
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
+                      ),
+                    ),
+                  ),
+                  const SectionTitle('Apprentissage'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: CartoonBox(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: SwitchListTile(
+                        title: const Text('Nouveaux kana chaque jour', style: TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: const Text(
+                          'Une rangée arrive toute seule dans tes révisions. Sinon, tu les ajoutes '
+                          'depuis l’onglet Cours, à ton rythme',
+                        ),
+                        value: prefs.dailyKana,
+                        onChanged: prefs.setDailyKana,
                       ),
                     ),
                   ),
@@ -231,8 +286,14 @@ class AppSettingsScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           ListTile(
+                            title: const Text('Revoir le tutoriel', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Les 4 pages de la première ouverture'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => _push(context, const TutorialScreen()),
+                          ),
+                          ListTile(
                             title: const Text('Confidentialité', style: TextStyle(fontWeight: FontWeight.w800)),
-                            subtitle: const Text('Ce que Yomu fait de tes pages et de tes données'),
+                            subtitle: const Text('Ce que Yonde fait de tes pages et de tes données'),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => _push(context, const PrivacyScreen()),
                           ),
@@ -318,7 +379,7 @@ class _ModelsTileState extends State<_ModelsTile> {
           title: const Text('Fichiers de lecture', style: TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text(switch (missing) {
             null => 'Modèles et dictionnaire',
-            [] => 'Présents : Yomu lit les bulles sans internet',
+            [] => 'Présents : Yonde lit les bulles sans internet',
             _ => 'Il manque : ${missing.join(', ')}',
           }),
           trailing: const Icon(Icons.chevron_right),

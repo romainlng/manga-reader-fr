@@ -1,4 +1,4 @@
-# manga-reader-fr · Yomu (読む, « lire »)
+# manga-reader-fr · Yonde (読んで, « lis ! »)
 
 > Un lecteur de manga japonais pour francophones : on photographie une page de **son propre manga**, et l'appli affiche, bulle par bulle, la lecture des kanji, le découpage en mots, leur sens en français et la traduction de la bulle (cachée, pour chercher d'abord). Les mots inconnus rejoignent un paquet de révision espacée.
 
@@ -386,7 +386,7 @@ dossiers pour regrouper les tomes, photos de couverture),
 **Révision** (série de jours, historique par mois, mots et kana, FSRS-6 avec le
 paquet Dart `fsrs`), **Cours** (premiers pas, leçons de kana, paliers de
 grammaire repliables, 80 kanji en 10 leçons) et
-**Profil** (12 avatars et 20 badges dessinés). Toucher un
+**Profil** (12 avatars et 39 badges dessinés). Toucher un
 manga ouvre la **lecture** : bulles numérotées, panneau Mots / Kanji /
 Grammaire, traduction cachée. Les pages restent sur le téléphone.
 
@@ -563,7 +563,7 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) + [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Modèles sur le téléphone (v2) | MIT | Garder l'avis de licence |
 | [sqflite](https://pub.dev/packages/sqflite) | Dictionnaire SQLite sur le téléphone (v2) | BSD-2 | Garder l'avis de licence |
 | [Aozora Bunko](https://www.aozora.gr.jp) | Contes du domaine public (catalogue) | Domaine public | On garde la notice de fin (édition source, bénévoles), visible dans « Crédits » |
-| Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yomu » |
+| Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yonde » |
 | Listes JLPT N5/N4 de [Jonathan Waller](https://www.tanos.co.uk/jlpt/) (version CSV [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list)) | Mots du cours de grammaire | CC BY | Créditer l'auteur (`course/LICENCE.md`) |
 | [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer) | Ordre des mots par fréquence | Données CC BY-SA 4.0 (code Apache-2.0) | `course/vocab_n5n4.tsv` est donc sous CC BY-SA 4.0 |
 | [audioplayers](https://pub.dev/packages/audioplayers) | Jouer les bruitages | MIT | Garder l'avis de licence |

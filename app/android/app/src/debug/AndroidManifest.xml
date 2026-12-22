@@ -10,6 +10,6 @@
          distinguer de la version installée depuis Google Play. -->
     <application
         android:usesCleartextTraffic="true"
-        android:label="Yomu dev"
+        android:label="Yonde dev"
         tools:replace="android:label"/>
 </manifest>
