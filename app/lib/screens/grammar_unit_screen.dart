@@ -106,7 +106,7 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
       _Step.end => _buildEnd(context),
     };
     return Scaffold(
-      appBar: AppBar(title: Text('Unité ${widget.unit.number} · ${widget.unit.point}')),
+      appBar: AppBar(title: Text(widget.unit.isMini ? 'Mini-cours · ${widget.unit.point}' : 'Unité ${widget.unit.number} · ${widget.unit.point}')),
       body: Halftone(child: SafeArea(top: false, child: body)),
     );
   }
@@ -302,7 +302,7 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
       children: [
         const SizedBox(height: 20),
         Text(
-          'Unité terminée !',
+          widget.unit.isMini ? 'Mini-cours terminé !' : 'Unité terminée !',
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: titleFont, fontSize: 28, fontWeight: FontWeight.w800, color: c.ink),
         ),

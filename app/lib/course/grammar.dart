@@ -111,6 +111,9 @@ class GrammarUnit {
   final String note; // la règle, en quelques lignes
   final String pitfall; // le piège courant
   final List<Exercise> exercises;
+
+  /// Un mini-cours (hors du parcours) plutôt qu'une unité : numéros 101 et plus.
+  bool get isMini => number > 100;
 }
 
 /// Un palier : 8 unités, puis une histoire du catalogue à lire.
