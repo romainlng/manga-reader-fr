@@ -59,6 +59,12 @@ const notInJlptList = {
   'にほんご': 'にほん + ご (langue)',
   'りんご': 'N5 (林檎), écrit en kana dans la liste',
   'ラーメン': 'emprunt, très courant',
+  'ううん': 'うん (oui) au négatif, familier',
+  'おれ': 'pronom familier des mangas (俺)',
+  'ねえ': 'interjection (ね allongé)',
+  'もういちど': 'もう + いちど (一度)',
+  'ゆっくり': 'N4 (ゆっくり(と))',
+  'けっこん': 'N4 (結婚(する))',
 };
 
 /// Petits mots de grammaire et noms des personnages, connus sans être des
@@ -96,6 +102,38 @@ List<String> dictionaryForms(String masu) {
     if (stem.endsWith('し')) ...[head, '$headする'],
     if (stem == 'き') 'くる',
   ];
+}
+
+/// Formes d'un verbe donné en forme du dictionnaire (unités 25 à 32) :
+/// たべる -> たべない, たべた, たべて, たべている… Les verbes du groupe 1 qui
+/// finissent en る sont listés à part (はいる, かえる, しる…).
+const _godanRu = {'はいる', 'かえる', 'しる', 'はしる', 'とる', 'すわる', 'おわる', 'ふる', 'のぼる', 'わかる', 'ある', 'つくる'};
+Set<String> plainForms(String dict) {
+  final forms = <String>{dict};
+  if (dict.length < 2) return forms;
+  void add(String stem, String nai, String ta, String te) {
+    forms.addAll([nai, '${nai.substring(0, nai.length - 1)}かった', ta, te, '$teいる', '$teる', '$teいた', '$teいます', '$teも', '$teは', '$stemます', '$naiで']);
+  }
+
+  if (dict.endsWith('する')) {
+    final h = dict.substring(0, dict.length - 2);
+    add('$hし', '$hしない', '$hした', '$hして');
+  } else if (dict == 'くる') {
+    add('き', 'こない', 'きた', 'きて');
+  } else if (dict.endsWith('る') && !_godanRu.contains(dict) && 'いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ'.contains(dict[dict.length - 2])) {
+    final st = dict.substring(0, dict.length - 1);
+    add(st, '$stない', '$stた', '$stて');
+  } else {
+    final h = dict.substring(0, dict.length - 1), u = dict[dict.length - 1];
+    const toA = {'う': 'わ', 'く': 'か', 'ぐ': 'が', 'す': 'さ', 'つ': 'た', 'ぬ': 'な', 'ぶ': 'ば', 'む': 'ま', 'る': 'ら'};
+    const toI = {'う': 'い', 'く': 'き', 'ぐ': 'ぎ', 'す': 'し', 'つ': 'ち', 'ぬ': 'に', 'ぶ': 'び', 'む': 'み', 'る': 'り'};
+    const ta = {'う': 'った', 'つ': 'った', 'る': 'った', 'む': 'んだ', 'ぶ': 'んだ', 'ぬ': 'んだ', 'く': 'いた', 'ぐ': 'いだ', 'す': 'した'};
+    if (!toA.containsKey(u)) return forms;
+    final past = dict == 'いく' ? 'いった' : '$h${ta[u]}';
+    final nai = dict == 'ある' ? 'ない' : '$h${toA[u]}ない';
+    add('$h${toI[u]}', nai, past, '${past.substring(0, past.length - 1)}${past.endsWith('だ') ? 'で' : 'て'}');
+  }
+  return forms;
 }
 
 void main() {
@@ -180,6 +218,12 @@ void main() {
           for (final w in u.words) {
             known.addAll(w.kana.replaceAll('〜', '').split(' '));
             if (w.kana.endsWith('します')) known.add(w.kana.substring(0, w.kana.length - 3)); // べんきょう(します)
+            // À partir du palier 4, les formes courtes des verbes déjà vus.
+            if (palier.number >= 4) {
+              for (final d in [w.kana, ...dictionaryForms(w.kana)]) {
+                known.addAll(plainForms(d));
+              }
+            }
           }
         }
       }

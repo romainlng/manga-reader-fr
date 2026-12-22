@@ -34,6 +34,17 @@
    "chars": 275
   },
   {
+   "id": "palier4",
+   "level": "debutant",
+   "titleFr": "Le parapluie (cours, palier 4)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 4 du cours de grammaire, la première en langage courant, comme dans un manga. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 32. Licence CC BY 4.0.",
+   "title": "傘",
+   "chars": 165
+  },
+  {
    "id": "mike",
    "level": "debutant",
    "titleFr": "La journée de Mike",
