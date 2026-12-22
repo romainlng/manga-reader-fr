@@ -57,6 +57,8 @@ void main() {
         ]);
         lib.mangas.first.lastPage = 1;
         lib.add('ワンピース', volume: 104, now: DateTime.now().toUtc());
+        final folder = lib.addFolder('Shingeki no Kyojin édition colossale');
+        lib.add(folder.name, volume: 13, now: DateTime.now().toUtc()).folderId = folder.id;
         final data = AppData(
           deck: deck,
           vocab: vocab,
@@ -69,6 +71,26 @@ void main() {
           await t.tap(find.byTooltip(i), warnIfMissed: false);
           await t.pumpAndSettle();
         }
+        // Dossier, historique, puis choix de l'avatar.
+        await t.ensureVisible(find.textContaining('1 tome').first);
+        await t.pumpAndSettle();
+        await t.tap(find.textContaining('1 tome').first);
+        await t.pumpAndSettle();
+        expect(find.text('Tome 13'), findsOneWidget);
+        await t.tap(find.byTooltip('Retour'));
+        await t.pumpAndSettle();
+        await t.tap(find.byTooltip('Révision'), warnIfMissed: false);
+        await t.pumpAndSettle();
+        await t.tap(find.byTooltip('Historique'));
+        await t.pumpAndSettle();
+        await t.tap(find.byTooltip('Retour'));
+        await t.pumpAndSettle();
+        await t.tap(find.byTooltip('Profil'), warnIfMissed: false);
+        await t.pumpAndSettle();
+        await t.tap(find.byTooltip('Choisir un avatar'));
+        await t.pumpAndSettle();
+        await t.tapAt(const Offset(180, 30));
+        await t.pumpAndSettle();
         // Les réglages ne sont plus que sur le Profil.
         await t.tap(find.byTooltip('Profil'), warnIfMissed: false);
         await t.pumpAndSettle();

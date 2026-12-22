@@ -1,4 +1,5 @@
-// Onglet Révision : la série de jours (flamme dessinée), les cartes du jour (mots puis kana)
+// Onglet Révision : la série de jours (flamme dessinée ; toucher l'agenda ouvre
+// l'historique par mois), les cartes du jour (mots puis kana)
 // et ta collection (kanji connus, mots, kana).
 
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +8,10 @@ import '../app_data.dart';
 import '../progress.dart';
 import '../review_screen.dart';
 import '../ui/cartoon.dart';
+import '../ui/blob_ring.dart';
 import '../ui/drawings.dart';
 import '../vocab_screen.dart';
+import 'history_screen.dart';
 
 class RevisionScreen extends StatefulWidget {
   const RevisionScreen({super.key, required this.data});
@@ -56,7 +59,14 @@ class _RevisionScreenState extends State<RevisionScreen> {
         const SizedBox(height: 18),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: _StreakCard(days: data.days, streak: data.streak(now), record: data.record, now: now),
+          child: _StreakCard(
+            days: data.days,
+            byDay: data.reviewsByDay,
+            streak: data.streak(now),
+            record: data.record,
+            now: now,
+            onTap: () => _push(HistoryScreen(byDay: data.reviewsByDay, now: now)),
+          ),
         ),
         const SectionTitle('Cartes du jour'),
         Padding(
@@ -67,7 +77,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
               children: [
                 Row(
                   children: [
-                    _Ring(done: done, total: done + due),
+                    BlobRing(done: done, total: done + due),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
@@ -153,9 +163,18 @@ class _RevisionScreenState extends State<RevisionScreen> {
 }
 
 class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.days, required this.streak, required this.record, required this.now});
+  const _StreakCard({
+    required this.days,
+    required this.byDay,
+    required this.streak,
+    required this.record,
+    required this.now,
+    required this.onTap,
+  });
 
   final Set<DateTime> days;
+  final Map<DateTime, int> byDay;
+  final VoidCallback onTap;
   final int streak, record;
   final DateTime now;
 
@@ -164,8 +183,12 @@ class _StreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final week = weekStatus(days, now);
+    final today = localDay(now);
+    // Même couleur que dans l'historique : plus vive si la journée est chargée.
+    int level(int i) => intensity(byDay[DateTime(today.year, today.month, today.day - today.weekday + 1 + i)] ?? 0);
     final c = Cartoon.of(context);
     return CartoonBox(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -188,6 +211,7 @@ class _StreakCard extends StatelessWidget {
                   ],
                 ),
               ),
+              Tooltip(message: 'Historique', child: Icon(Icons.calendar_month_outlined, color: c.mute)),
             ],
           ),
           const SizedBox(height: 12),
@@ -202,14 +226,14 @@ class _StreakCard extends StatelessWidget {
                       height: 32,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: week[i] == true ? Pastel.flame : c.card,
+                        color: week[i] == true ? intensityColors[level(i)] : c.card,
                         shape: BoxShape.circle,
                         border: Border.all(color: c.line, width: 1.3, style: week[i] == null ? BorderStyle.none : BorderStyle.solid),
                       ),
                       child: week[i] == true
                           ? const Icon(Icons.check, size: 18, color: Pastel.ink)
                           : week[i] == null
-                              ? const Icon(Icons.circle, size: 6, color: Colors.black26)
+                              ? Icon(Icons.circle, size: 6, color: c.mute.withValues(alpha: 0.4))
                               : null,
                     ),
                     const SizedBox(height: 4),
@@ -217,39 +241,6 @@ class _StreakCard extends StatelessWidget {
                   ],
                 ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Anneau de progression : cartes faites / cartes du jour.
-class _Ring extends StatelessWidget {
-  const _Ring({required this.done, required this.total});
-
-  final int done, total;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Cartoon.of(context);
-    return SizedBox(
-      width: 74,
-      height: 74,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CircularProgressIndicator(
-            value: total == 0 ? 1 : done / total,
-            strokeWidth: 9,
-            color: Pastel.mint,
-            backgroundColor: c.soft,
-          ),
-          Center(
-            child: Text(
-              total == 0 ? '✓' : '$done/$total',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: c.ink),
-            ),
           ),
         ],
       ),

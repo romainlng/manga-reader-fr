@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_data.dart';
 import '../course/grammar.dart';
 import '../course/romaji.dart';
+import '../sounds.dart';
 import '../speech.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
@@ -56,6 +57,7 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
 
   /// Appelé par un exercice une fois la réponse vérifiée.
   void _answered(bool correct) {
+    sounds.play(correct ? Sfx.good : Sfx.wrong);
     final ex = _queue[_i];
     if (correct) {
       if (!_missed.contains(ex)) _firstTry++;
@@ -86,6 +88,7 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
     }
     await saveVocab(data.vocab);
     if (mounted) {
+      sounds.play(Sfx.win);
       setState(() {
         _wordsAdded = added;
         _step = _Step.end;

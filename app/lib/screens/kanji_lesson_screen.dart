@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
 import '../course/kanji_lessons.dart';
+import '../sounds.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
 
@@ -51,6 +52,7 @@ class _KanjiLessonScreenState extends State<KanjiLessonScreen> {
   void _answer(String choice) {
     if (_picked != null) return;
     final q = _quiz![_q];
+    sounds.play(choice == q.answer ? Sfx.good : Sfx.wrong);
     setState(() {
       _picked = choice;
       if (choice == q.answer) {
@@ -92,6 +94,7 @@ class _KanjiLessonScreenState extends State<KanjiLessonScreen> {
     }
     await saveVocab(data.vocab);
     if (mounted) {
+      sounds.play(Sfx.win);
       setState(() {
         _finished = true;
         _wordsAdded = added;

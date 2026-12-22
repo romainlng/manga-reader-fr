@@ -1,0 +1,151 @@
+// Les bruitages de l'appli (fabriqués par scripts/make_sounds.py), joués par
+// le paquet audioplayers (licence MIT).
+//
+// Un seul endroit déclenche le son des boutons : [SoundSplash], l'onde que
+// Flutter dessine quand on touche un élément cliquable. Tout ce qui se touche
+// (boutons, cartes, lignes de liste) fait donc le même petit bruit, sans rien
+// ajouter dans les écrans. Un écran ne demande un son que s'il a un sens
+// particulier : `sounds.play(Sfx.good)` pour une réponse juste, par exemple.
+
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Le nom de chaque valeur est celui de son fichier dans assets/sounds/.
+enum Sfx { tap, tab1, tab2, tab3, tab4, on, off, good, wrong, win }
+
+/// Qui joue vraiment le son (remplacé dans les tests).
+abstract class SoundPlayer {
+  void play(Sfx sound, double volume);
+}
+
+class Sounds {
+  /// null : aucun son (tests, ou lecteur indisponible).
+  SoundPlayer? player;
+  bool enabled = true;
+  double volume = 0.6; // 0 à 1
+
+  bool _tapPending = false;
+
+  /// Le bruit d'un bouton. Il attend la fin du geste en cours : si l'action du
+  /// bouton demande elle-même un son (réponse juste…), elle passe devant et on
+  /// n'entend pas les deux à la fois.
+  void tap() {
+    if (_tapPending) return;
+    _tapPending = true;
+    scheduleMicrotask(() {
+      if (_tapPending) play(Sfx.tap);
+    });
+  }
+
+  void play(Sfx sound) {
+    _tapPending = false;
+    if (enabled && volume > 0) player?.play(sound, volume);
+  }
+}
+
+/// Les bruitages de l'appli.
+final Sounds sounds = Sounds();
+
+/// Lecteur du téléphone : un lecteur prêt par son, en mode « faible latence »
+/// (le son est déjà en mémoire quand on touche le bouton).
+class DeviceSoundPlayer implements SoundPlayer {
+  final _players = <Sfx, AudioPlayer>{};
+
+  Future<void> load() async {
+    // Pas de « focus audio » : un clic ne doit pas couper la musique que tu
+    // écoutes en même temps. Usage « jeu » = volume multimédia du téléphone.
+    final context = AudioContext(
+      android: const AudioContextAndroid(
+        contentType: AndroidContentType.sonification,
+        usageType: AndroidUsageType.game,
+        audioFocus: AndroidAudioFocus.none,
+      ),
+    );
+    for (final s in Sfx.values) {
+      try {
+        final p = AudioPlayer();
+        await p.setPlayerMode(PlayerMode.lowLatency);
+        await p.setAudioContext(context);
+        await p.setReleaseMode(ReleaseMode.stop);
+        await p.setSource(AssetSource('sounds/${s.name}.wav'));
+        _players[s] = p;
+      } catch (e) {
+        debugPrint('Bruitage ${s.name} indisponible : $e');
+      }
+    }
+  }
+
+  @override
+  void play(Sfx sound, double volume) => unawaited(_play(sound, volume));
+
+  Future<void> _play(Sfx sound, double volume) async {
+    final p = _players[sound];
+    if (p == null) return;
+    try {
+      await p.stop(); // deux touchers rapprochés : on repart du début
+      await p.setVolume(volume);
+      await p.resume();
+    } catch (e) {
+      debugPrint('Bruitage ${sound.name} impossible : $e');
+    }
+  }
+}
+
+/// L'onde habituelle de Flutter (InkRipple), qui fait aussi le bruit du
+/// bouton quand le toucher est confirmé (pas quand le doigt défile).
+class SoundSplash extends InkRipple {
+  SoundSplash._({
+    required super.controller,
+    required super.referenceBox,
+    required super.position,
+    required super.color,
+    required super.textDirection,
+    super.containedInkWell,
+    super.rectCallback,
+    super.borderRadius,
+    super.customBorder,
+    super.radius,
+    super.onRemoved,
+  });
+
+  static const InteractiveInkFeatureFactory factory = _SoundSplashFactory();
+
+  @override
+  void confirm() {
+    super.confirm();
+    sounds.tap();
+  }
+}
+
+class _SoundSplashFactory extends InteractiveInkFeatureFactory {
+  const _SoundSplashFactory();
+
+  @override
+  InteractiveInkFeature create({
+    required MaterialInkController controller,
+    required RenderBox referenceBox,
+    required Offset position,
+    required Color color,
+    required TextDirection textDirection,
+    bool containedInkWell = false,
+    RectCallback? rectCallback,
+    BorderRadius? borderRadius,
+    ShapeBorder? customBorder,
+    double? radius,
+    VoidCallback? onRemoved,
+  }) => SoundSplash._(
+    controller: controller,
+    referenceBox: referenceBox,
+    position: position,
+    color: color,
+    textDirection: textDirection,
+    containedInkWell: containedInkWell,
+    rectCallback: rectCallback,
+    borderRadius: borderRadius,
+    customBorder: customBorder,
+    radius: radius,
+    onRemoved: onRemoved,
+  );
+}

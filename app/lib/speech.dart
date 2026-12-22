@@ -55,12 +55,16 @@ class TtsSpeech implements Speech {
     if (tts == null || _ok != true) return;
     try {
       await tts.stop();
+      await tts.setVolume(speechVolume);
       await tts.speak(jp.replaceAll(' ', ''));
     } catch (e) {
       debugPrint('Lecture impossible : $e');
     }
   }
 }
+
+/// Volume de la voix, de 0 à 1 (réglage de l'appli, voir AppPrefs.apply).
+double speechVolume = 1;
 
 /// La voix utilisée par l'appli (remplaçable dans les tests).
 Speech speech = TtsSpeech();

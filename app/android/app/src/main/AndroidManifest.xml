@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Télécharger les fichiers de lecture et les BD du catalogue (HTTPS). -->
+    <!-- Télécharger les fichiers de lecture (HTTPS). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- allowBackup=false : pages et modèles dépassent de loin les 25 Mo de la
          sauvegarde Google, et la bibliothèque sans ses pages serait cassée. -->

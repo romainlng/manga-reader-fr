@@ -223,17 +223,6 @@
  ],
  "comics": [
   {
-   "id": "peppercarrot",
-   "kind": "peppercarrot",
-   "title": "Pepper&Carrot",
-   "titleFr": "Pepper&Carrot (BD, ~40 épisodes)",
-   "level": "debutant_avance",
-   "author": "David Revoy",
-   "license": "CC BY 4.0",
-   "credit": "Pepper&Carrot, David Revoy et les traducteurs bénévoles, www.peppercarrot.com, licence CC BY 4.0.",
-   "sourceUrl": "https://www.peppercarrot.com/ja/"
-  },
-  {
    "id": "globalstorybooks",
    "kind": "soon",
    "title": "Global Storybooks",
@@ -243,17 +232,6 @@
    "license": "CC BY 3.0",
    "credit": "Global Storybooks (global-asp.github.io), licence CC BY 3.0.",
    "sourceUrl": "https://global-asp.github.io/storybooks-english/"
-  },
-  {
-   "id": "blackjack",
-   "kind": "soon",
-   "title": "ブラックジャックによろしく",
-   "titleFr": "Blackjack ni Yoroshiku (13 tomes, avancé)",
-   "level": "avance",
-   "author": "佐藤秀峰 (Shuho Sato)",
-   "license": "Réutilisation libre",
-   "credit": "ブラックジャックによろしく　佐藤秀峰",
-   "sourceUrl": "https://densho810.com/free/"
   }
  ]
 }

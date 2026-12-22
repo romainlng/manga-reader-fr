@@ -13,6 +13,27 @@ DateTime localDay(DateTime t) {
 Set<DateTime> activeDays(Iterable<ReviewLog> logs) =>
     {for (final l in logs) localDay(l.reviewDateTime)};
 
+/// Nombre de révisions faites chaque jour (local). Les jours sans rien n'y
+/// sont pas.
+Map<DateTime, int> reviewsPerDay(Iterable<ReviewLog> logs) {
+  final out = <DateTime, int>{};
+  for (final l in logs) {
+    out.update(localDay(l.reviewDateTime), (n) => n + 1, ifAbsent: () => 1);
+  }
+  return out;
+}
+
+/// Seuils (en cartes par jour) des niveaux 2 et 3 du calendrier.
+const mediumDay = 15, bigDay = 40;
+
+/// Intensité d'une journée : 0 (rien), 1 (léger), 2 (moyen) ou 3 (intense).
+int intensity(int reviews) => switch (reviews) {
+  <= 0 => 0,
+  < mediumDay => 1,
+  < bigDay => 2,
+  _ => 3,
+};
+
 /// Série en cours : nombre de jours d'affilée avec au moins une révision,
 /// en finissant aujourd'hui ou hier (la série n'est pas perdue tant que la
 /// journée n'est pas finie).

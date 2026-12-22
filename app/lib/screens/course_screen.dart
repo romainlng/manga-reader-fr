@@ -1,5 +1,6 @@
 // Onglet Cours : les premiers pas (les trois écritures), les leçons de
-// hiragana et de katakana (rangée par rangée), la grammaire (unités courtes
+// hiragana et de katakana côte à côte (rangée par rangée), puis des sections
+// repliables en touchant leur titre : la grammaire (unités courtes
 // en 6 paliers, chacun fini par une histoire) et les 80 premiers kanji (ceux
 // de 1re année d'école) en 10 leçons.
 
@@ -9,6 +10,7 @@ import '../app_data.dart';
 import '../course/grammar_units.dart';
 import '../course/kanji_lessons.dart';
 import '../ui/cartoon.dart';
+import '../ui/pressable.dart' show animate;
 import 'catalog_screen.dart' show loadCatalog;
 import 'grammar_unit_screen.dart';
 import 'kana_course_screen.dart';
@@ -37,49 +39,87 @@ class _CourseScreenState extends State<CourseScreen> {
     await _open(StoryScreen(data: widget.data, entry: entry));
   }
 
+  /// Sections dépliées. Au départ, seulement le palier en cours ; ensuite, ce
+  /// que l'utilisateur a laissé ouvert.
+  Set<String> get _openSections {
+    final saved = widget.data.prefs.openSections;
+    if (saved != null) return saved;
+    final grammar = widget.data.grammar;
+    final current = paliers.where((p) => p.available && !grammar.isPalierDone(p)).firstOrNull;
+    return {if (current != null) 'palier${current.number}'};
+  }
+
+  void _toggle(String id) {
+    final open = {..._openSections};
+    if (!open.remove(id)) open.add(id);
+    widget.data.prefs.setOpenSections(open);
+    setState(() {});
+  }
+
+  Widget _section({
+    required String id,
+    required String title,
+    required String count,
+    required double progress,
+    required Color color,
+    required List<Widget> children,
+  }) => _Section(
+    title: title,
+    count: count,
+    progress: progress,
+    color: color,
+    open: _openSections.contains(id),
+    onToggle: () => _toggle(id),
+    children: children,
+  );
+
   List<Widget> _grammar() {
     final grammar = widget.data.grammar;
-    final mute = TextStyle(color: Cartoon.of(context).mute, fontWeight: FontWeight.w800);
-    final ready = paliers.where((p) => p.available).toList();
     final later = paliers.where((p) => !p.available).toList();
     return [
-      for (final p in ready) ...[
-        SectionTitle(
-          'Palier ${p.number} · ${p.title}',
-          trailing: Text('${p.units.where((u) => grammar.done.contains(u.number)).length} / ${p.units.length} · ${p.level}', style: mute),
-        ),
-        for (final u in p.units) ...[
-          _Lesson(
-            glyph: '${u.number}',
-            title: u.title,
-            subtitle: '${u.point} · ${u.canDo}',
+      for (final p in paliers.where((p) => p.available))
+        () {
+          final done = p.units.where((u) => grammar.done.contains(u.number)).length;
+          return _section(
+            id: 'palier${p.number}',
+            title: 'Palier ${p.number} · ${p.title}',
+            count: '$done / ${p.units.length} · ${p.level}',
+            progress: done / p.units.length,
             color: Pastel.lavender,
-            done: grammar.done.contains(u.number),
-            locked: !grammar.isUnlocked(u.number),
-            onTap: grammar.isUnlocked(u.number) ? () => _open(GrammarUnitScreen(data: widget.data, unit: u)) : null,
+            children: [
+              for (final u in p.units)
+                _Lesson(
+                  glyph: '${u.number}',
+                  title: u.title,
+                  subtitle: '${u.point} · ${u.canDo}',
+                  color: Pastel.lavender,
+                  done: grammar.done.contains(u.number),
+                  locked: !grammar.isUnlocked(u.number),
+                  onTap: grammar.isUnlocked(u.number) ? () => _open(GrammarUnitScreen(data: widget.data, unit: u)) : null,
+                ),
+              if (p.storyId != null)
+                _Lesson(
+                  glyph: '読',
+                  title: 'Histoire du palier ${p.number}',
+                  subtitle: grammar.isPalierDone(p) ? 'Tout ce qu’il faut pour la lire, tu l’as appris.' : 'Après les ${p.units.length} unités.',
+                  color: Pastel.yellow,
+                  locked: !grammar.isPalierDone(p),
+                  onTap: grammar.isPalierDone(p) ? () => _openStory(p.storyId!) : null,
+                ),
+            ],
+          );
+        }(),
+      if (later.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: _Lesson(
+            glyph: '…',
+            title: 'Paliers ${later.first.number} à ${later.last.number} : bientôt',
+            subtitle: later.map((p) => p.title).join(' · '),
+            color: Pastel.lavender,
+            locked: true,
           ),
-          const SizedBox(height: 12),
-        ],
-        if (p.storyId != null)
-          _Lesson(
-            glyph: '読',
-            title: 'Histoire du palier ${p.number}',
-            subtitle: grammar.isPalierDone(p) ? 'Tout ce qu’il faut pour la lire, tu l’as appris.' : 'Après les ${p.units.length} unités.',
-            color: Pastel.yellow,
-            locked: !grammar.isPalierDone(p),
-            onTap: grammar.isPalierDone(p) ? () => _openStory(p.storyId!) : null,
-          ),
-      ],
-      if (later.isNotEmpty) ...[
-        const SizedBox(height: 12),
-        _Lesson(
-          glyph: '…',
-          title: 'Paliers ${later.first.number} à ${later.last.number} : bientôt',
-          subtitle: later.map((p) => p.title).join(' · '),
-          color: Pastel.lavender,
-          locked: true,
         ),
-      ],
     ];
   }
 
@@ -111,7 +151,6 @@ class _CourseScreenState extends State<CourseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = Cartoon.of(context);
     final data = widget.data;
     final hira = data.hiraganaIntroduced, kata = data.katakanaIntroduced;
     final course = data.course;
@@ -130,44 +169,191 @@ class _CourseScreenState extends State<CourseScreen> {
           color: Pastel.yellow,
           onTap: _firstSteps,
         ),
-        const SectionTitle('Les kana'),
-        _Lesson(
-          glyph: 'あ',
-          title: 'Hiragana',
-          subtitle: '$hira / ${AppData.hiraganaTotal} · 15 rangées',
-          color: Pastel.pink,
-          progress: hira / AppData.hiraganaTotal,
-          onTap: () => _open(KanaCourseScreen(data: data, katakana: false)),
-        ),
-        const SizedBox(height: 12),
-        _Lesson(
-          glyph: 'ア',
-          title: 'Katakana',
-          subtitle: kata == 0 ? 'Après les hiragana · 15 rangées' : '$kata / ${AppData.katakanaTotal} · 15 rangées',
-          color: Pastel.sky,
-          progress: kata / AppData.katakanaTotal,
-          onTap: () => _open(KanaCourseScreen(data: data, katakana: true)),
+        const SizedBox(height: 14),
+        // Hiragana et katakana : deux carrés alignés (croquis du 22 déc).
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _KanaSquare(
+                    glyph: 'あ',
+                    title: 'Hiragana',
+                    known: hira,
+                    total: AppData.hiraganaTotal,
+                    color: Pastel.pink,
+                    onTap: () => _open(KanaCourseScreen(data: data, katakana: false)),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: _KanaSquare(
+                    glyph: 'ア',
+                    title: 'Katakana',
+                    known: kata,
+                    total: AppData.katakanaTotal,
+                    color: Pastel.sky,
+                    onTap: () => _open(KanaCourseScreen(data: data, katakana: true)),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         ..._grammar(),
-        SectionTitle(
-          'Premiers kanji',
-          trailing: Text(
-            '${course.learnedKanji.length} / 80',
-            style: TextStyle(color: c.mute, fontWeight: FontWeight.w800),
+        _section(
+          id: 'kanji',
+          title: 'Premiers kanji',
+          count: '${course.learnedKanji.length} / 80',
+          progress: course.learnedKanji.length / 80,
+          color: Pastel.mint,
+          children: [
+            for (final (i, lesson) in kanjiLessons.indexed)
+              _Lesson(
+                glyph: lesson.kanji.first.kanji,
+                title: '${i + 1}. ${lesson.title}',
+                subtitle: lesson.chars.split('').join(' '),
+                color: Pastel.mint,
+                done: course.done.contains(i),
+                locked: !course.isUnlocked(i),
+                onTap: course.isUnlocked(i) ? () => _open(KanjiLessonScreen(data: data, lesson: i)) : null,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Une carte carrée : le signe en grand, le nom et l'avancée.
+class _KanaSquare extends StatelessWidget {
+  const _KanaSquare({
+    required this.glyph,
+    required this.title,
+    required this.known,
+    required this.total,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String glyph, title;
+  final int known, total;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
+    return CartoonBox(
+      seed: glyph.hashCode,
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: c.line, width: 1.5),
+            ),
+            child: Text(
+              glyph,
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(fontFamily: japaneseFont, fontSize: 40, height: 1.1, fontWeight: FontWeight.w800, color: Pastel.ink),
+            ),
+          ),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(title, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink)),
+          ),
+          Text('$known / $total', style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          CartoonProgress(value: known / total, color: color),
+        ],
+      ),
+    );
+  }
+}
+
+/// Une section repliable : toucher le titre montre ou cache les leçons.
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    required this.count,
+    required this.progress,
+    required this.color,
+    required this.open,
+    required this.onToggle,
+    required this.children,
+  });
+
+  final String title, count;
+  final double progress;
+  final Color color;
+  final bool open;
+  final VoidCallback onToggle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
+    final duration = animate(context) ? const Duration(milliseconds: 220) : Duration.zero;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+          child: Semantics(
+            button: true,
+            expanded: open,
+            child: CartoonBox(
+              seed: title.hashCode,
+              onTap: onToggle,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink)),
+                        Text(count, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 8),
+                        CartoonProgress(value: progress, color: color),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: duration,
+                    child: Icon(Icons.expand_more, color: c.ink, size: 28),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        for (final (i, lesson) in kanjiLessons.indexed) ...[
-          _Lesson(
-            glyph: lesson.kanji.first.kanji,
-            title: '${i + 1}. ${lesson.title}',
-            subtitle: lesson.chars.split('').join(' '),
-            color: Pastel.mint,
-            done: course.done.contains(i),
-            locked: !course.isUnlocked(i),
-            onTap: course.isUnlocked(i) ? () => _open(KanjiLessonScreen(data: data, lesson: i)) : null,
+        AnimatedSize(
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          // Repliée, la section ne construit pas ses leçons.
+          child: SizedBox(
+            width: double.infinity,
+            child: open
+                ? Column(
+                    children: [
+                      for (final child in children) Padding(padding: const EdgeInsets.only(top: 12), child: child),
+                    ],
+                  )
+                : null,
           ),
-          const SizedBox(height: 12),
-        ],
+        ),
       ],
     );
   }
@@ -179,7 +365,6 @@ class _Lesson extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.color,
-    this.progress,
     this.locked = false,
     this.done = false,
     this.onTap,
@@ -187,7 +372,6 @@ class _Lesson extends StatelessWidget {
 
   final String glyph, title, subtitle;
   final Color color;
-  final double? progress;
   final bool locked; // pas encore disponible : contour pointillé
   final bool done; // leçon terminée : coche verte
   final VoidCallback? onTap;
@@ -229,10 +413,6 @@ class _Lesson extends StatelessWidget {
                   Text(title, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 17, color: locked ? c.mute : c.ink)),
                   const SizedBox(height: 2),
                   Text(subtitle, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
-                  if (progress != null) ...[
-                    const SizedBox(height: 8),
-                    CartoonProgress(value: progress!, color: color),
-                  ],
                 ],
               ),
             ),

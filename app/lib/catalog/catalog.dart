@@ -2,8 +2,8 @@
 //
 // Les histoires sont dans l'appli (assets/catalog/, produites par
 // scripts/build_catalog.py) : textes écrits pour le projet ou du domaine
-// public. Les BD, elles, sont téléchargées depuis leur site officiel au moment
-// de les lire (aucune page de BD ou de manga dans le dépôt).
+// public. Les « comics » sont pour l'instant des contenus à venir, seulement
+// annoncés (aucune page de BD ou de manga dans le dépôt).
 //
 // Dart pur (pas de Flutter) : testé par test/catalog_test.dart.
 
@@ -66,11 +66,10 @@ class CatalogStory {
   );
 }
 
-/// Une BD du catalogue. [kind] : « peppercarrot » (disponible) ou « soon ».
+/// Un contenu à venir (albums audio…), annoncé mais pas encore lisible.
 class CatalogComic {
   const CatalogComic({
     required this.id,
-    required this.kind,
     required this.title,
     required this.titleFr,
     required this.level,
@@ -81,7 +80,6 @@ class CatalogComic {
   });
 
   final String id;
-  final String kind;
   final String title;
   final String titleFr;
   final Level level;
@@ -90,11 +88,8 @@ class CatalogComic {
   final String credit;
   final String sourceUrl;
 
-  bool get available => kind != 'soon';
-
   factory CatalogComic.fromJson(Map<String, dynamic> json) => CatalogComic(
     id: json['id'] as String,
-    kind: json['kind'] as String,
     title: json['title'] as String,
     titleFr: json['titleFr'] as String,
     level: Level.parse(json['level'] as String),

@@ -1,4 +1,5 @@
-// Écran Réglages (la roue en haut des onglets) : thème clair / sombre / auto,
+// Écran Réglages (la roue du Profil) : thème clair / sombre / auto, animations,
+// bruitages et volumes,
 // furigana, traduction cachée ou visible, bulles entourées ou non, calcul sur le téléphone ou sur le
 // PC, fichiers de lecture, confidentialité et crédits.
 
@@ -8,6 +9,8 @@ import '../app_data.dart';
 import '../local/model_files.dart';
 import '../settings.dart';
 import '../settings_screen.dart';
+import '../sounds.dart';
+import '../speech.dart';
 import '../ui/cartoon.dart';
 import 'legal_screens.dart';
 import 'models_screen.dart';
@@ -88,6 +91,54 @@ class AppSettingsScreen extends StatelessWidget {
                           ),
                         ],
                       ],
+                    ),
+                  ),
+                  const SectionTitle('Sons et animations'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: CartoonBox(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            title: const Text('Animations', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Les boutons s’enfoncent et se redessinent'),
+                            value: prefs.animations,
+                            onChanged: (v) {
+                              sounds.play(v ? Sfx.on : Sfx.off);
+                              prefs.setAnimations(v);
+                            },
+                          ),
+                          SwitchListTile(
+                            title: const Text('Bruitages', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('Un petit son de bois quand tu touches un bouton'),
+                            value: prefs.sfx,
+                            onChanged: (v) {
+                              if (!v) sounds.play(Sfx.off); // avant de couper
+                              prefs.setSfx(v);
+                              if (v) sounds.play(Sfx.on);
+                            },
+                          ),
+                          _VolumeRow(
+                            label: 'Volume des bruitages',
+                            value: prefs.sfxVolume,
+                            onChanged: prefs.sfx ? (v) => prefs.setSfxVolume(v, save: false) : null,
+                            onChangeEnd: (v) {
+                              prefs.setSfxVolume(v);
+                              sounds.play(Sfx.good); // pour entendre le réglage
+                            },
+                          ),
+                          _VolumeRow(
+                            label: 'Volume de la voix des cours',
+                            value: prefs.voiceVolume,
+                            onChanged: (v) => prefs.setVoiceVolume(v, save: false),
+                            onChangeEnd: (v) {
+                              prefs.setVoiceVolume(v);
+                              speech.say('こんにちは');
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SectionTitle('Lecture'),
@@ -200,6 +251,42 @@ class AppSettingsScreen extends StatelessWidget {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Un volume : son nom, sa valeur en % et un curseur. [onChanged] null = grisé.
+class _VolumeRow extends StatelessWidget {
+  const _VolumeRow({required this.label, required this.value, required this.onChanged, required this.onChangeEnd});
+
+  final String label;
+  final double value;
+  final ValueChanged<double>? onChanged;
+  final ValueChanged<double> onChangeEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Cartoon.of(context);
+    final percent = '${(value * 100).round()} %';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800))),
+              Text(percent, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+            ],
+          ),
+          Slider(
+            value: value,
+            divisions: 20,
+            semanticFormatterCallback: (v) => '$label, ${(v * 100).round()} %',
+            onChanged: onChanged,
+            onChangeEnd: onChangeEnd,
+          ),
+        ],
       ),
     );
   }

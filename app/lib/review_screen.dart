@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'answer_check.dart';
 import 'deck.dart';
 import 'kana_data.dart';
+import 'sounds.dart';
 import 'storage.dart';
 
 class ReviewScreen extends StatefulWidget {
@@ -56,6 +57,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final kana = _current!;
     final correct = isCorrect(kana, typed);
     widget.deck.review(kana, correct, _now());
+    sounds.play(correct ? Sfx.good : Sfx.wrong);
     // setState : change l'état ET redessine l'écran (affiche la correction).
     setState(() => _lastAnswerCorrect = correct);
     saveDeck(widget.deck);
@@ -65,6 +67,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     setState(() {
       _queue.removeAt(0);
       if (_queue.isEmpty) _refreshQueue();
+      if (_queue.isEmpty) sounds.play(Sfx.win); // série terminée
       _lastAnswerCorrect = null;
       _controller.clear();
     });

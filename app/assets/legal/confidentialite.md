@@ -9,18 +9,17 @@ Yomu ne demande pas de compte, n'affiche pas de publicité, ne mesure pas ton ut
 
 ## Ce qui reste sur ton téléphone
 
-- Les pages que tu photographies ou importes. Yomu n'accède qu'aux images que tu choisis.
+- Les pages et les couvertures que tu photographies ou importes. Yomu n'accède qu'aux images que tu choisis.
 - Le texte lu dans les bulles et sa traduction : tout le calcul se fait sur le téléphone.
-- Ton pseudo, tes réglages, ta bibliothèque, tes mots et ta progression.
+- Ton pseudo, ton avatar, tes réglages, ta bibliothèque, tes mots et ta progression.
 
 Ces données sont rangées dans l'espace privé de l'appli. Elles ne sont ni partagées ni vendues, et ne sont pas incluses dans la sauvegarde Google du téléphone.
 
 ## Quand l'appli utilise internet
 
 - Pour télécharger les fichiers de lecture (modèles et dictionnaire) depuis GitHub, quand tu ouvres l'écran « Fichiers de lecture » (vérification) ou que tu y touches « Télécharger ».
-- Pour afficher la liste et télécharger les épisodes de Pepper&Carrot depuis peppercarrot.com, quand tu ouvres cette partie du catalogue.
 
-Comme pour toute visite d'un site web, GitHub et peppercarrot.com reçoivent alors ton adresse IP et la traitent selon leurs propres règles. Yomu ne leur envoie ni tes pages, ni tes textes, ni ta progression. Les échanges passent par une connexion chiffrée (HTTPS).
+Comme pour toute visite d'un site web, GitHub reçoit alors ton adresse IP et la traite selon ses propres règles. Yomu ne lui envoie ni tes pages, ni tes textes, ni ta progression. Les échanges passent par une connexion chiffrée (HTTPS).
 
 La voix japonaise est celle du moteur de synthèse vocale de ton téléphone. Selon le moteur et la voix choisis dans les réglages Android, le texte à lire peut être traité par l'éditeur de ce moteur.
 

@@ -60,12 +60,6 @@ const credits = [
     'https://github.com/rspeer/wordfreq',
   ),
   Credit(
-    'Pepper&Carrot',
-    'Bande dessinée de David Revoy, traduite en japonais par des bénévoles.',
-    'CC BY 4.0',
-    'https://www.peppercarrot.com',
-  ),
-  Credit(
     'Histoires de Yomu',
     'Écrites avec une IA pour l’appli.',
     'CC BY 4.0',
