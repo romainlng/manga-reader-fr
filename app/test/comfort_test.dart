@@ -16,10 +16,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens_test.dart' show emptyData;
 
 class FakePlayer implements SoundPlayer {
-  final played = <Sfx>[];
+  final played = <Sfx>[], stopped = <Sfx>[];
 
   @override
   void play(Sfx sound, double volume) => played.add(sound);
+
+  @override
+  void stop(Sfx sound) => stopped.add(sound);
 }
 
 ReviewLog log(DateTime day) => ReviewLog(cardId: 1, rating: Rating.good, reviewDateTime: day.toUtc());

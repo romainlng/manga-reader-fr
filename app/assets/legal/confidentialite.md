@@ -15,6 +15,10 @@ Yonde ne demande pas de compte, n'affiche pas de publicité, ne mesure pas ton u
 
 Ces données sont rangées dans l'espace privé de l'appli. Elles ne sont ni partagées ni vendues, et ne sont pas incluses dans la sauvegarde Google du téléphone.
 
+## Le fichier de sauvegarde
+
+Dans les Réglages, tu peux enregistrer ta progression dans un fichier. Il contient ton pseudo, tes réglages, tes mots (avec la phrase où tu les as trouvés), tes révisions, tes cours et tes badges, mais pas tes pages. Yonde le crée seulement quand tu le demandes, à l'endroit que tu choisis, et ne l'envoie à personne d'autre. Si tu choisis un service en ligne comme Google Drive, ce service le garde selon ses propres règles.
+
 ## Quand l'appli utilise internet
 
 - Pour télécharger les fichiers de lecture (modèles et dictionnaire) depuis GitHub, quand tu ouvres l'écran « Fichiers de lecture » (vérification) ou que tu y touches « Télécharger ».
@@ -25,7 +29,7 @@ La voix japonaise est celle du moteur de synthèse vocale de ton téléphone. Se
 
 ## Conservation et suppression
 
-Tes données sont conservées tant que l'appli est installée. Tu peux supprimer un manga et ses pages depuis la Bibliothèque. Désinstaller Yonde, ou effacer ses données dans les réglages Android, supprime tout.
+Tes données sont conservées tant que l'appli est installée. Tu peux supprimer un manga et ses pages depuis la Bibliothèque. Désinstaller Yonde, ou effacer ses données dans les réglages Android, supprime tout, sauf les fichiers de sauvegarde que tu as enregistrés toi-même.
 
 ## Contact
 

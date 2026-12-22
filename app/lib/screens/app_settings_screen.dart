@@ -1,7 +1,7 @@
 // Écran Réglages (la roue du Profil) : thème clair / sombre / auto, animations,
 // fêtes, vibrations, bruitages, volumes et vitesse de la voix, rythme des kana,
 // furigana, traduction cachée ou visible, bulles entourées ou non, calcul sur le téléphone ou sur le
-// PC, fichiers de lecture, confidentialité et crédits.
+// PC, fichiers de lecture, sauvegarde, confidentialité et crédits.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +12,7 @@ import '../settings_screen.dart';
 import '../sounds.dart';
 import '../speech.dart';
 import '../ui/cartoon.dart';
+import 'backup_tiles.dart';
 import 'legal_screens.dart';
 import 'models_screen.dart';
 import 'tutorial_screen.dart';
@@ -131,6 +132,12 @@ class AppSettingsScreen extends StatelessWidget {
                               prefs.setSfx(v);
                               if (v) sounds.play(Sfx.on);
                             },
+                          ),
+                          SwitchListTile(
+                            title: const Text('Son d’ouverture', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('« Yonde » avec le logo, sauf si le téléphone est en silencieux'),
+                            value: prefs.sfx && prefs.introSound,
+                            onChanged: prefs.sfx ? prefs.setIntroSound : null,
                           ),
                           _VolumeRow(
                             label: 'Volume des bruitages',
@@ -278,6 +285,14 @@ class AppSettingsScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                  const SectionTitle('Sauvegarde'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: CartoonBox(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      child: BackupTiles(data: data),
+                    ),
+                  ),
                   const SectionTitle('À propos'),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),

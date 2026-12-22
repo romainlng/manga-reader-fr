@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ montre d'office l'icône au lancement. Ici, rien : le logo se
+     dessine ensuite tout seul (lib/ui/intro.dart). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@android:color/transparent" />
+</shape>

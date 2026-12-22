@@ -395,8 +395,18 @@ avec une autre graine, comme deux images d'un dessin animé au crayon
 (`ui/pressable.dart`). Le bruit vient d'un seul endroit, l'onde que Flutter crée
 sous le doigt (`sounds.dart`) : aucun écran n'a à y penser. Les 10 bruitages
 sont calculés par `scripts/make_sounds.py` (timbre de marimba, gamme
-pentatonique) : aucun fichier à créditer. Tout se coupe et se règle dans les
+pentatonique). Seul le son d'ouverture contient une voix humaine, le « yonde »
+assemblé par `scripts/make_intro_sound.py` à partir de deux mots enregistrés par
+Tofugu et WaniKani (CC BY-SA 4.0). Il se tait quand le téléphone est en
+silencieux. Tout se coupe et se règle dans les
 Réglages.
+
+**Sauvegarde.** Désinstaller l'appli efface tout. Les Réglages enregistrent donc
+la progression (cartes FSRS, mots, cours, badges, réglages) dans un fichier JSON,
+et la reprennent (`backup.dart`). Le fichier est relu en entier avant de
+remplacer quoi que ce soit, et l'ancien état revient en cas d'échec. Les pages de
+mangas n'y sont pas. Le sélecteur de fichiers est celui d'Android
+(`file_picker`, licence MIT) : aucune permission en plus.
 
 **Historique.** Chaque jour prend une des 3 couleurs selon le nombre de cartes
 revues : moins de 15, de 15 à 39, 40 et plus (`progress.dart`).
@@ -566,6 +576,7 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yonde » |
 | Listes JLPT N5/N4 de [Jonathan Waller](https://www.tanos.co.uk/jlpt/) (version CSV [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list)) | Mots du cours de grammaire | CC BY | Créditer l'auteur (`course/LICENCE.md`) |
 | [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer) | Ordre des mots par fréquence | Données CC BY-SA 4.0 (code Apache-2.0) | `course/vocab_n5n4.tsv` est donc sous CC BY-SA 4.0 |
+| [Enregistrements Tofugu / WaniKani](https://github.com/tofugu/japanese-vocabulary-pronunciation-audio) | La voix de `assets/sounds/intro.wav` | CC BY-SA 4.0 | Créditer Tofugu et WaniKani ; le son obtenu est sous la même licence |
 | [audioplayers](https://pub.dev/packages/audioplayers) | Jouer les bruitages | MIT | Garder l'avis de licence |
 | [flutter_tts](https://pub.dev/packages/flutter_tts) | Voix japonaise (synthèse du téléphone) | MIT | Garder l'avis de licence |
 

@@ -23,6 +23,7 @@ class AppPrefs extends ChangeNotifier {
     this.avatar = '',
     this.animations = true,
     this.sfx = true,
+    this.introSound = true,
     this.sfxVolume = 0.6,
     this.voiceVolume = 1,
     this.openSections,
@@ -51,6 +52,7 @@ class AppPrefs extends ChangeNotifier {
   String avatar;
   bool animations; // boutons qui s'enfoncent, anneau qui se remplit…
   bool sfx; // bruitages
+  bool introSound; // « yonde » à l'ouverture (si les bruitages sont actifs)
   double sfxVolume, voiceVolume; // 0 à 1
   // Sections dépliées dans l'onglet Cours ; null = jamais touché, l'écran
   // déplie seulement le palier en cours.
@@ -77,6 +79,7 @@ class AppPrefs extends ChangeNotifier {
       avatar: p.getString('avatar') ?? '',
       animations: p.getBool('animations') ?? true,
       sfx: p.getBool('sfx') ?? true,
+      introSound: p.getBool('intro_sound') ?? true,
       sfxVolume: p.getDouble('sfx_volume') ?? 0.6,
       voiceVolume: p.getDouble('voice_volume') ?? 1,
       openSections: p.getStringList('open_sections')?.toSet(),
@@ -118,6 +121,7 @@ class AppPrefs extends ChangeNotifier {
     await p.setString('avatar', avatar);
     await p.setBool('animations', animations);
     await p.setBool('sfx', sfx);
+    await p.setBool('intro_sound', introSound);
     await p.setDouble('sfx_volume', sfxVolume);
     await p.setDouble('voice_volume', voiceVolume);
     await p.setString('voice_speed', voiceSpeed.name);
@@ -186,6 +190,12 @@ class AppPrefs extends ChangeNotifier {
   void setSfx(bool v) {
     sfx = v;
     apply();
+    notifyListeners();
+    _save();
+  }
+
+  void setIntroSound(bool v) {
+    introSound = v;
     notifyListeners();
     _save();
   }

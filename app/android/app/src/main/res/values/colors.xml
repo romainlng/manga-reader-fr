@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le bleu de l'icône (Pastel.sky) : fond du lancement, avant le logo animé. -->
+    <color name="launch">#A8DDF5</color>
+</resources>

@@ -1,5 +1,6 @@
-// Les bruitages de l'appli (fabriqués par scripts/make_sounds.py), joués par
-// le paquet audioplayers (licence MIT).
+// Les bruitages de l'appli (fabriqués par scripts/make_sounds.py, et par
+// make_intro_sound.py pour l'ouverture), joués par le paquet audioplayers
+// (licence MIT).
 //
 // Un seul endroit déclenche le son des boutons : [SoundSplash], l'onde que
 // Flutter dessine quand on touche un élément cliquable. Tout ce qui se touche
@@ -14,11 +15,13 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 /// Le nom de chaque valeur est celui de son fichier dans assets/sounds/.
-enum Sfx { tap, tab1, tab2, tab3, tab4, on, off, good, wrong, win, streak, badge }
+enum Sfx { tap, tab1, tab2, tab3, tab4, on, off, good, wrong, win, streak, badge, intro }
 
 /// Qui joue vraiment le son (remplacé dans les tests).
 abstract class SoundPlayer {
   void play(Sfx sound, double volume);
+
+  void stop(Sfx sound) {}
 }
 
 class Sounds {
@@ -46,6 +49,8 @@ class Sounds {
     if (haptics) _vibrate(sound);
     if (enabled && volume > 0) player?.play(sound, volume);
   }
+
+  void stop(Sfx sound) => player?.stop(sound);
 }
 
 /// Une vibration courte pour ce qui compte, rien pour un simple bouton. Ne
@@ -65,32 +70,43 @@ final Sounds sounds = Sounds();
 class DeviceSoundPlayer implements SoundPlayer {
   final _players = <Sfx, AudioPlayer>{};
 
-  Future<void> load() async {
+  /// Prépare un son. À attendre pour [Sfx.intro], joué dès l'ouverture.
+  Future<void> prepare(Sfx s) async {
     // Pas de « focus audio » : un clic ne doit pas couper la musique que tu
     // écoutes en même temps. Usage « jeu » = volume multimédia du téléphone.
+    // L'ouverture parle toute seule : usage « système », donc muette quand le
+    // téléphone est en silencieux ou en vibreur.
     final context = AudioContext(
-      android: const AudioContextAndroid(
+      android: AudioContextAndroid(
         contentType: AndroidContentType.sonification,
-        usageType: AndroidUsageType.game,
+        usageType: s == Sfx.intro ? AndroidUsageType.assistanceSonification : AndroidUsageType.game,
         audioFocus: AndroidAudioFocus.none,
       ),
     );
+    try {
+      final p = AudioPlayer();
+      await p.setPlayerMode(PlayerMode.lowLatency);
+      await p.setAudioContext(context);
+      await p.setReleaseMode(ReleaseMode.stop);
+      await p.setSource(AssetSource('sounds/${s.name}.wav'));
+      _players[s] = p;
+    } catch (e) {
+      debugPrint('Bruitage ${s.name} indisponible : $e');
+    }
+  }
+
+  /// Prépare tous les autres sons.
+  Future<void> load() async {
     for (final s in Sfx.values) {
-      try {
-        final p = AudioPlayer();
-        await p.setPlayerMode(PlayerMode.lowLatency);
-        await p.setAudioContext(context);
-        await p.setReleaseMode(ReleaseMode.stop);
-        await p.setSource(AssetSource('sounds/${s.name}.wav'));
-        _players[s] = p;
-      } catch (e) {
-        debugPrint('Bruitage ${s.name} indisponible : $e');
-      }
+      if (!_players.containsKey(s) && s != Sfx.intro) await prepare(s);
     }
   }
 
   @override
   void play(Sfx sound, double volume) => unawaited(_play(sound, volume));
+
+  @override
+  void stop(Sfx sound) => _players[sound]?.stop().ignore();
 
   Future<void> _play(Sfx sound, double volume) async {
     final p = _players[sound];

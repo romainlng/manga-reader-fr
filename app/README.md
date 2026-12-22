@@ -69,6 +69,7 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/ui/drawings.dart` | dessins peints en Dart : la flamme de la série, les médailles des badges |
 | `lib/ui/snappy_physics.dart` | glissement entre onglets plus nerveux |
 | `lib/screens/app_settings_screen.dart` | Réglages : thème, furigana, serveur |
+| `lib/backup.dart`, `lib/screens/backup_tiles.dart` | la progression dans un fichier : l'enregistrer, la reprendre |
 | `lib/screens/models_screen.dart`, `lib/local/model_download.dart` | téléchargement des modèles et du dictionnaire |
 | `lib/screens/legal_screens.dart` | confidentialité, crédits et licences |
 | `lib/app_data.dart` | les données partagées par les écrans (kana, mots, mangas, préférences) |
@@ -165,7 +166,10 @@ autres, il est déduit de tes mots et du dictionnaire, donc plus général.
 
 Un seul trait, en léger dégradé de rose sur bleu ciel, d'après un croquis : la
 boucle et la barre de よ (よんで, « lis ! ») fondues dans la forme arrondie de
-l'anneau de révision. Le même tracé sert dans l'appli (`lib/ui/logo.dart`). Générée par
+l'anneau de révision. Le même tracé sert dans l'appli (`lib/ui/logo.dart`). À l'ouverture,
+le logo se dessine tout seul en 1,2 s (`lib/ui/intro.dart`) pendant que l'accueil se
+prépare dessous ; un toucher le passe, et il n'apparaît pas si les animations du
+téléphone sont coupées. Générée par
 `icon/make_icon.py` (Pillow) : `python icon/make_icon.py`
 depuis `app/` refait toutes les tailles. Android l'affiche comme icône adaptative
 (`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`) : un fond, un

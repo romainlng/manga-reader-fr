@@ -60,6 +60,13 @@ const credits = [
     'https://github.com/rspeer/wordfreq',
   ),
   Credit(
+    'Tofugu et WaniKani',
+    'La voix du son d’ouverture : deux mots de leurs enregistrements, assemblés et modifiés. '
+        'Le son d’ouverture est sous la même licence.',
+    'CC BY-SA 4.0',
+    'https://github.com/tofugu/japanese-vocabulary-pronunciation-audio',
+  ),
+  Credit(
     'Histoires de Yonde',
     'Écrites avec une IA pour l’appli.',
     'CC BY 4.0',

@@ -16,6 +16,7 @@ import 'sounds.dart';
 import 'storage.dart';
 import 'ui/cartoon.dart';
 import 'ui/celebration.dart';
+import 'ui/intro.dart';
 import 'ui/pressable.dart' show animate;
 import 'ui/snappy_physics.dart';
 
@@ -23,7 +24,18 @@ Future<void> main() async {
   // Nécessaire avant d'utiliser un plugin (ici shared_preferences) dans main.
   WidgetsFlutterBinding.ensureInitialized();
   registerLicenses();
+  // Le son d'ouverture doit être prêt avec le logo. On ne l'attend jamais plus
+  // d'une demi-seconde : mieux vaut une ouverture muette qu'une appli lente.
+  final player = sounds.player = DeviceSoundPlayer();
+  await player.prepare(Sfx.intro).timeout(const Duration(milliseconds: 500), onTimeout: () {});
+  await _open(intro: true);
+  // Pas d'await : les autres sons arrivent une fois l'appli ouverte.
+  player.load();
+}
 
+/// Charge les données et ouvre l'accueil. Relancé après la reprise d'une
+/// sauvegarde : la nouvelle clé jette les anciens écrans et leurs données.
+Future<void> _open({bool intro = false}) async {
   final prefs = await AppPrefs.load();
   final deck = await loadDeck();
   if (prefs.dailyKana) deck.maybeIntroduceNewRow(DateTime.now().toUtc());
@@ -36,20 +48,19 @@ Future<void> main() async {
     course: await loadCourse(),
     grammar: await loadGrammar(),
     achievements: await loadAchievements(),
+    reload: _open,
   );
-  // Pas d'await : l'appli s'ouvre tout de suite, les sons arrivent ensuite.
-  final player = DeviceSoundPlayer();
-  player.load().then((_) => sounds.player = player);
-  runApp(MangaApp(data: data));
+  runApp(MangaApp(key: UniqueKey(), data: data, intro: intro));
 }
 
 /// Prévient l'accueil quand on y revient (voir _HomeShellState.didPopNext).
 final _routes = RouteObserver<PageRoute<void>>();
 
 class MangaApp extends StatelessWidget {
-  const MangaApp({super.key, required this.data});
+  const MangaApp({super.key, required this.data, this.intro = false});
 
   final AppData data;
+  final bool intro; // dessiner le logo à l'ouverture
 
   @override
   Widget build(BuildContext context) {
@@ -64,16 +75,17 @@ class MangaApp extends StatelessWidget {
         darkTheme: buildTheme(Brightness.dark),
         themeMode: data.prefs.themeMode,
         navigatorObservers: [_routes],
-        home: HomeShell(data: data),
+        home: HomeShell(data: data, intro: intro),
       ),
     );
   }
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.data});
+  const HomeShell({super.key, required this.data, this.intro = false});
 
   final AppData data;
+  final bool intro;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -81,6 +93,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with RouteAware {
   int _tab = 0;
+  late bool _intro = widget.intro;
 
   // PageView : on change d'onglet en glissant le doigt vers la gauche ou la
   // droite. La lecture d'une page s'ouvre en plein écran par-dessus (route à
@@ -90,7 +103,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
+    if (!_intro) WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
   }
 
   @override
@@ -146,7 +159,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
     // Les onglets hors de l'écran ne sont pas gardés en mémoire : chacun est
     // reconstruit quand on y revient, et ses compteurs tiennent ainsi compte
     // des mots ajoutés pendant la lecture.
-    return Scaffold(
+    final home = Scaffold(
       body: Halftone(
         child: Stack(
           children: [
@@ -181,6 +194,21 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
           ],
         ),
       ),
+    );
+    return Stack(
+      children: [
+        home,
+        if (_intro)
+          Positioned.fill(
+            child: Intro(
+              sound: widget.data.prefs.introSound,
+              onDone: () {
+                setState(() => _intro = false);
+                _welcome();
+              },
+            ),
+          ),
+      ],
     );
   }
 }

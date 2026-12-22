@@ -21,6 +21,7 @@ class AppData {
     CourseProgress? course,
     GrammarProgress? grammar,
     Achievements? achievements,
+    this.reload,
   }) : course = course ?? CourseProgress(),
        grammar = grammar ?? GrammarProgress(),
        achievements = achievements ?? Achievements();
@@ -32,6 +33,9 @@ class AppData {
   final CourseProgress course; // les leçons de kanji terminées
   final GrammarProgress grammar; // les unités de grammaire terminées
   final Achievements achievements; // badges et kanji gagnés, dans l'ordre
+
+  /// Relit tout et rouvre l'accueil, après la reprise d'une sauvegarde.
+  final Future<void> Function()? reload;
 
   Set<DateTime> get days => activeDays([...deck.logs, ...vocab.logs]);
 
