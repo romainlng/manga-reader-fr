@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings.dart' show serverModeAvailable;
 import 'sounds.dart';
-import 'speech.dart' show speechVolume;
+import 'speech.dart' show VoiceSpeed, speechSpeed, speechVolume;
 import 'ui/pressable.dart' show animationsEnabled;
 
 class AppPrefs extends ChangeNotifier {
@@ -26,6 +26,11 @@ class AppPrefs extends ChangeNotifier {
     this.sfxVolume = 0.6,
     this.voiceVolume = 1,
     this.openSections,
+    this.voiceSpeed = VoiceSpeed.normal,
+    this.celebrations = true,
+    this.haptics = true,
+    this.dailyKana = true,
+    this.tutorialSeen = true,
   });
 
   ThemeMode themeMode;
@@ -50,6 +55,11 @@ class AppPrefs extends ChangeNotifier {
   // Sections dépliées dans l'onglet Cours ; null = jamais touché, l'écran
   // déplie seulement le palier en cours.
   Set<String>? openSections;
+  VoiceSpeed voiceSpeed; // vitesse de la voix japonaise
+  bool celebrations; // fête plein écran (badge, série)
+  bool haptics; // petite vibration sur une réponse ou une fête
+  bool dailyKana; // une nouvelle rangée de kana chaque jour, sans la demander
+  bool tutorialSeen;
 
   static Future<AppPrefs> load() async {
     final p = await SharedPreferences.getInstance();
@@ -70,6 +80,17 @@ class AppPrefs extends ChangeNotifier {
       sfxVolume: p.getDouble('sfx_volume') ?? 0.6,
       voiceVolume: p.getDouble('voice_volume') ?? 1,
       openSections: p.getStringList('open_sections')?.toSet(),
+      voiceSpeed: VoiceSpeed.values.firstWhere(
+        (s) => s.name == p.getString('voice_speed'),
+        orElse: () => VoiceSpeed.normal,
+      ),
+      celebrations: p.getBool('celebrations') ?? true,
+      haptics: p.getBool('haptics') ?? true,
+      dailyKana: p.getBool('daily_kana') ?? true,
+      // Déjà une sauvegarde : l'appli servait avant l'arrivée du tutoriel.
+      tutorialSeen:
+          p.getBool('tutorial_seen') ??
+          p.containsKey('vocab_v1') || p.containsKey('library_v1') || p.containsKey('pseudo'),
     )..apply();
   }
 
@@ -79,8 +100,10 @@ class AppPrefs extends ChangeNotifier {
     animationsEnabled = animations;
     sounds
       ..enabled = sfx
-      ..volume = sfxVolume;
+      ..volume = sfxVolume
+      ..haptics = haptics;
     speechVolume = voiceVolume;
+    speechSpeed = voiceSpeed;
   }
 
   Future<void> _save() async {
@@ -97,6 +120,11 @@ class AppPrefs extends ChangeNotifier {
     await p.setBool('sfx', sfx);
     await p.setDouble('sfx_volume', sfxVolume);
     await p.setDouble('voice_volume', voiceVolume);
+    await p.setString('voice_speed', voiceSpeed.name);
+    await p.setBool('celebrations', celebrations);
+    await p.setBool('haptics', haptics);
+    await p.setBool('daily_kana', dailyKana);
+    await p.setBool('tutorial_seen', tutorialSeen);
     if (openSections != null) await p.setStringList('open_sections', openSections!.toList());
   }
 
@@ -175,6 +203,38 @@ class AppPrefs extends ChangeNotifier {
     apply();
     notifyListeners();
     if (save) _save();
+  }
+
+  void setVoiceSpeed(VoiceSpeed v) {
+    voiceSpeed = v;
+    apply();
+    notifyListeners();
+    _save();
+  }
+
+  void setCelebrations(bool v) {
+    celebrations = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setHaptics(bool v) {
+    haptics = v;
+    apply();
+    notifyListeners();
+    _save();
+  }
+
+  void setDailyKana(bool v) {
+    dailyKana = v;
+    notifyListeners();
+    _save();
+  }
+
+  void setTutorialSeen(bool v) {
+    tutorialSeen = v;
+    notifyListeners();
+    _save();
   }
 
   void setOpenSections(Set<String> v) {

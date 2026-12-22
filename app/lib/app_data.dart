@@ -1,7 +1,9 @@
 // Tout ce que l'appli garde en mémoire, chargé une fois au démarrage et
 // partagé par les écrans.
 
+import 'achievements.dart';
 import 'app_prefs.dart';
+import 'badges.dart';
 import 'course/course_progress.dart';
 import 'course/grammar.dart';
 import 'deck.dart';
@@ -18,8 +20,10 @@ class AppData {
     required this.prefs,
     CourseProgress? course,
     GrammarProgress? grammar,
+    Achievements? achievements,
   }) : course = course ?? CourseProgress(),
-       grammar = grammar ?? GrammarProgress();
+       grammar = grammar ?? GrammarProgress(),
+       achievements = achievements ?? Achievements();
 
   final Deck deck; // les kana
   final VocabDeck vocab; // les mots ajoutés depuis les bulles
@@ -27,6 +31,7 @@ class AppData {
   final AppPrefs prefs;
   final CourseProgress course; // les leçons de kanji terminées
   final GrammarProgress grammar; // les unités de grammaire terminées
+  final Achievements achievements; // badges et kanji gagnés, dans l'ordre
 
   Set<DateTime> get days => activeDays([...deck.logs, ...vocab.logs]);
 
@@ -36,15 +41,47 @@ class AppData {
 
   int get record => bestStreak(days);
 
-  int doneToday(DateTime now) => reviewsToday([...deck.logs, ...vocab.logs], now);
-
   int kanaDue(DateTime nowUtc) => deck.dueNow(nowUtc).length;
 
-  int wordsDue(DateTime nowUtc) => vocab.dueNow(nowUtc).length;
+  /// Cartes du jour, case « Kanji » : les mots trouvés en lisant.
+  ({int due, int done}) readingCards(DateTime now) =>
+      (due: vocab.dueNow(now.toUtc(), fromCourse: false).length, done: _wordsDone(now, fromCourse: false));
+
+  /// Cartes du jour, case « Cours » : les kana et les mots des leçons.
+  ({int due, int done}) courseCards(DateTime now) => (
+    due: kanaDue(now.toUtc()) + vocab.dueNow(now.toUtc(), fromCourse: true).length,
+    done: reviewsToday(deck.logs, now) + _wordsDone(now, fromCourse: true),
+  );
+
+  int _wordsDone(DateTime now, {required bool fromCourse}) =>
+      reviewsToday(vocab.logs.where((l) => vocab.words[l.cardId]?.fromCourse == fromCourse), now);
 
   /// Kanji connus : appris dans une leçon, ou présents dans au moins un mot
   /// de la collection.
   Set<String> get knownKanjiSet => {...course.learnedKanji, ...knownKanji(vocab.words.values.map((w) => w.word))};
+
+  /// Les mêmes, du plus récent au plus ancien.
+  List<String> get recentKanji {
+    final known = knownKanjiSet;
+    final ordered = achievements.kanji.where(known.contains).toList();
+    // Ceux appris depuis la dernière comparaison (Achievements.sync) à la fin.
+    return [...ordered, ...known.difference(ordered.toSet())].reversed.toList();
+  }
+
+  /// Les mots de la collection qui contiennent [kanji], du plus récent au plus
+  /// ancien.
+  List<VocabWord> wordsWith(String kanji) =>
+      vocab.words.values.where((w) => w.word.contains(kanji)).toList().reversed.toList();
+
+  /// Badges gagnés, du plus récent au plus ancien.
+  List<BadgeDef> get earnedBadges {
+    final order = achievements.badges;
+    return allBadges.where((b) => b.earned(this)).toList()
+      ..sort((a, b) => order.indexOf(b.id).compareTo(order.indexOf(a.id)));
+  }
+
+  /// Le plus de cartes révisées en une seule journée.
+  int get bestDay => reviewsByDay.values.fold(0, (a, b) => a > b ? a : b);
 
   int get hiraganaIntroduced => deck.cards.keys.where((id) => !allKana[id].isKatakana).length;
 

@@ -1,15 +1,21 @@
-// Onglet Profil : avatar (voir ui/avatars.dart), pseudo, chiffres clés et badges (dessinés, voir badges.dart).
+// Onglet Profil : avatar (voir ui/avatars.dart), pseudo, chiffres
+// clés, derniers kanji appris et derniers badges (dessinés, voir badges.dart).
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
 import '../badges.dart';
 import '../ui/avatars.dart';
+import '../ui/badge_tile.dart';
 import '../ui/cartoon.dart';
 import '../ui/drawings.dart';
+import '../ui/kanji_stamp.dart';
 import '../ui/pressable.dart';
 import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
+import 'badges_screen.dart';
+import 'collection_screen.dart';
+import 'kanji_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.data});
@@ -21,6 +27,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  Future<void> _push(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) setState(() {});
+  }
+
   Future<void> _editPseudo() async {
     final values = await showTextPrompt(
       context,
@@ -90,7 +101,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final c = Cartoon.of(context);
     final data = widget.data;
     final pseudo = data.prefs.pseudo.isEmpty ? 'Lecteur' : data.prefs.pseudo;
-    final earned = allBadges.where((b) => b.earned(data)).length;
+    final earned = data.earnedBadges;
+    // Les 6 derniers gagnés ; s'il en manque, les plus proches d'être gagnés.
+    final next = allBadges.where((b) => !b.earned(data)).toList()
+      ..sort((a, b) => b.progress(data).compareTo(a.progress(data)));
+    final shown = [...earned, ...next].take(6).toList();
+    final kanji = data.recentKanji.take(8).toList();
     // Texte agrandi dans les réglages du téléphone : cases plus hautes.
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     return ListView(
@@ -103,12 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             SquareIconButton(
               icon: Icons.settings_outlined,
               tooltip: 'Réglages',
-              onPressed: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => AppSettingsScreen(data: data)),
-                );
-                if (mounted) setState(() {});
-              },
+              onPressed: () => _push(AppSettingsScreen(data: data)),
             ),
           ],
         ),
@@ -171,25 +182,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
+        if (kanji.isNotEmpty) ...[
+          SectionTitle(
+            'Derniers kanji appris',
+            trailing: TextButton(
+              onPressed: () => _push(CollectionScreen(data: data)),
+              child: const Text('Tout voir →'),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: GridView.count(
+              crossAxisCount: 4,
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                for (final (i, k) in kanji.indexed)
+                  KanjiStamp(
+                    k,
+                    delay: i,
+                    onTap: () => _push(KanjiScreen(data: data, kanji: k)),
+                  ),
+              ],
+            ),
+          ),
+        ],
         SectionTitle(
-          'Badges',
-          trailing: Text(
-            '$earned / ${allBadges.length}',
-            style: TextStyle(color: c.mute, fontWeight: FontWeight.w800),
+          'Badges · ${earned.length} / ${allBadges.length}',
+          trailing: TextButton(
+            onPressed: () => _push(BadgesScreen(data: data)),
+            child: const Text('Tout voir →'),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 0.74 / textScale,
-            children: [for (final b in allBadges) _BadgeTile(b, data)],
-          ),
-        ),
+        BadgeGrid(shown, data),
       ],
     );
   }
@@ -244,80 +270,6 @@ class _Stat extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Un badge : la médaille dessinée et son nom ; toucher = comment le gagner.
-class _BadgeTile extends StatelessWidget {
-  const _BadgeTile(this.badge, this.data);
-
-  final BadgeDef badge;
-  final AppData data;
-
-  void _details(BuildContext context) {
-    final on = badge.earned(data);
-    final value = badge.value(data).clamp(0, badge.target);
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: _medal(110),
-        title: Text(badge.name, textAlign: TextAlign.center),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(badge.howTo, textAlign: TextAlign.center),
-            const SizedBox(height: 14),
-            if (on)
-              const Text('Gagné !', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))
-            else ...[
-              CartoonProgress(value: badge.progress(data), color: badge.color),
-              const SizedBox(height: 6),
-              Text('$value / ${badge.target}', style: const TextStyle(fontWeight: FontWeight.w800)),
-            ],
-          ],
-        ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fermer'))],
-      ),
-    );
-  }
-
-  Widget _medal(double size) => BadgeMedal(
-    shape: badge.shape,
-    color: badge.color,
-    ribbon: badge.ribbon,
-    glyph: badge.glyph,
-    caption: badge.caption,
-    flame: badge.flame,
-    earned: badge.earned(data),
-    size: size,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Cartoon.of(context);
-    final on = badge.earned(data);
-    return Semantics(
-      label: '${badge.name}, ${on ? 'gagné' : 'pas encore gagné'}',
-      button: true,
-      excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _details(context),
-        child: Column(
-          children: [
-            Expanded(child: FittedBox(child: _medal(84))),
-            const SizedBox(height: 2),
-            Text(
-              badge.name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: on ? c.ink : c.mute),
-            ),
-          ],
-        ),
       ),
     );
   }

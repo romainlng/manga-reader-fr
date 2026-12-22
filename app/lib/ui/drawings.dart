@@ -1,6 +1,7 @@
 // Les petits dessins de l'appli, peints à la main (CustomPainter) dans le
 // style v9 : un trait d'encre fin, des aplats pastel.
 //   - FlameIcon : la flamme de la série de jours (remplace l'emoji 🔥) ;
+//   - ShelfIcon : l'étagère du bouton Catalogue ;
 //   - BadgeMedal : un badge en forme de médaille (rosette, hexagone,
 //     écusson, étoile, rond), avec deux rubans et un signe au centre.
 
@@ -8,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../badges.dart' show BadgeDef;
 import 'cartoon.dart';
 
 /// Orange de la flamme (plus franc que Pastel.flame, qui reste pour les fonds).
@@ -88,6 +90,53 @@ class FlamePainter extends CustomPainter {
   bool shouldRepaint(FlamePainter old) => old.line != line || old.outer != outer || old.inner != inner;
 }
 
+// ---------------------------------------------------------------- étagère
+
+/// Le bouton du catalogue : trois livres debout, dont un penché, sur une
+/// planche. Bien différent du livre ouvert de l'onglet Bibliothèque.
+class ShelfIcon extends StatelessWidget {
+  const ShelfIcon({super.key, this.size = 27});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: const _ShelfPainter());
+}
+
+class _ShelfPainter extends CustomPainter {
+  const _ShelfPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    final line = Paint()
+      ..color = Pastel.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    void book(double x, double top, double width, Color color) {
+      final r = RRect.fromLTRBR(x, top, x + width, 19.4, const Radius.circular(0.9));
+      canvas.drawRRect(r, Paint()..color = color);
+      canvas.drawRRect(r, line);
+      canvas.drawLine(Offset(x, top + 3.4), Offset(x + width, top + 3.4), line);
+    }
+
+    book(3.2, 5, 4.4, Colors.white);
+    book(7.6, 7.4, 4.2, Pastel.yellow);
+    canvas.save();
+    canvas.translate(16.4, 19.4);
+    canvas.rotate(-0.26); // penché sur ses voisins
+    canvas.translate(-2, -19.9);
+    book(0, 6, 4.2, Pastel.pink);
+    canvas.restore();
+    canvas.drawLine(const Offset(1.8, 20.2), const Offset(22.2, 20.2), line..strokeWidth = 1.8);
+  }
+
+  @override
+  bool shouldRepaint(_ShelfPainter old) => false;
+}
+
 // ------------------------------------------------------------------ badges
 
 enum MedalShape { rosette, hexagon, shield, star, circle }
@@ -107,6 +156,15 @@ class BadgeMedal extends StatelessWidget {
     this.earned = true,
     this.size = 72,
   });
+
+  /// La médaille d'un badge du Profil.
+  BadgeMedal.of(BadgeDef badge, {super.key, this.earned = true, this.size = 72})
+    : shape = badge.shape,
+      color = badge.color,
+      ribbon = badge.ribbon,
+      glyph = badge.glyph,
+      caption = badge.caption,
+      flame = badge.flame;
 
   final MedalShape shape;
   final Color color, ribbon;

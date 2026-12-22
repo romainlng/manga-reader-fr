@@ -26,6 +26,10 @@ class VocabWord {
   /// Deux mots sont le même s'ils ont la même écriture et la même lecture.
   String get key => '$word|$reading';
 
+  /// Appris dans un cours (les leçons n'enregistrent pas de phrase), et non
+  /// trouvé en lisant un manga ou une histoire.
+  bool get fromCourse => sentence.isEmpty;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'word': word,
@@ -82,11 +86,14 @@ class VocabDeck {
     return v;
   }
 
-  /// Les mots à réviser maintenant, les plus en retard d'abord.
-  List<VocabWord> dueNow(DateTime now) {
-    final due = cards.values.where((c) => !c.due.isAfter(now)).toList()
-      ..sort((a, b) => a.due.compareTo(b.due));
-    return [for (final c in due) words[c.cardId]!];
+  /// Les mots à réviser maintenant, les plus en retard d'abord. [fromCourse] :
+  /// seulement ceux des cours (true) ou seulement ceux de tes lectures (false).
+  List<VocabWord> dueNow(DateTime now, {bool? fromCourse}) {
+    final due = cards.values.where((c) => !c.due.isAfter(now)).toList()..sort((a, b) => a.due.compareTo(b.due));
+    return [
+      for (final c in due)
+        if (fromCourse == null || words[c.cardId]!.fromCourse == fromCourse) words[c.cardId]!,
+    ];
   }
 
   void review(VocabWord w, bool remembered, DateTime now) {

@@ -43,8 +43,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Badges'), findsOneWidget);
-    expect(find.text('0 / 20'), findsOneWidget);
+    expect(find.textContaining('Badges ·'), findsOneWidget);
+    expect(find.text('Badges · 0 / 39'), findsOneWidget);
   });
 
   testWidgets('Réglages : passer en mode sombre', (tester) async {
@@ -73,6 +73,8 @@ void main() {
     await tester.tap(find.byTooltip('Profil')); // la roue n'est que sur le Profil
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Traduction visible'), 200);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Traduction visible'));
     await tester.pumpAndSettle();
@@ -240,6 +242,6 @@ void swipeTests() {
     // La barre suit : toucher Profil saute directement au dernier onglet.
     await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Badges'), findsOneWidget);
+    expect(find.textContaining('Badges ·'), findsOneWidget);
   });
 }

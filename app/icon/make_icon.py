@@ -1,16 +1,14 @@
-"""Génère l'icône de Yonde (style v9) et toutes ses tailles Android.
+"""Génère l'icône de Yonde et toutes ses tailles Android.
 
-Style v9 : papier à petits carreaux, une bulle au trait d'encre fin et à
-peine irrégulier, あ en M PLUS Rounded 1c, et le petit trait de couleur sous
-le titre (comme sous les titres des onglets de l'appli).
+L'anneau de révision de l'appli, aux trois quarts plein (idée de Romain), et
+よ, la première lettre de よんで (« lis ! »).
 
-Usage (depuis app/) :  python icon/make_icon.py [--preview DOSSIER] [--bg SKY --accent PINK]
+Usage (depuis app/) :  python icon/make_icon.py [--preview DOSSIER] 
 Dépendance : Pillow. Tout est dessiné à 4x puis réduit (anti-crénelage).
 """
 
 import argparse
 import math
-import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -20,94 +18,71 @@ FONT = APP / "assets/fonts/MPLUSRounded1c-ExtraBold.ttf"
 RES = APP / "android/app/src/main/res"
 
 INK = (42, 42, 53)
-PAPER = (255, 253, 246)
-GRID = (46, 58, 89, 26)  # carreaux du fond, très pâles
-PINK = (255, 179, 204)
-YELLOW = (255, 229, 143)
-SKY = (168, 221, 245)
 WHITE = (255, 255, 255)
-
-# Fond et accent retenus (piste « papier »).
-BG = SKY
-ACCENT = PINK
+BG = (168, 221, 245)  # Pastel.sky
+ACCENT = (255, 150, 185)  # le rose de l'appli, un peu plus vif pour un petit format
+SHADE = (61, 155, 209)
+PROGRESS = 0.72  # part de l'anneau déjà remplie
 
 SS = 4  # sur-échantillonnage
 
 
-def bubble_points(cx, cy, rx, ry, seed=7, n=48, wobble=0.025):
-    """Ellipse à peine bosselée (comme sketchEllipse dans cartoon.dart)."""
-    r = random.Random(seed)
-    ph = r.random() * 2 * math.pi
+def blob_points(cx, cy, r, until=1.0, n=240):
+    """La forme de l'anneau de révision (même formule que blobPath dans
+    lib/ui/blob_ring.dart), depuis le haut, jusqu'à la fraction [until]."""
     pts = []
-    for i in range(n):
-        a = i * 2 * math.pi / n
-        s = 1 + wobble * math.sin(2 * a + ph) + wobble * 0.6 * math.sin(3 * a + ph * 1.7)
-        pts.append((cx + rx * s * math.cos(a), cy + ry * s * math.sin(a)))
+    for i in range(int(n * until) + 1):
+        a = -math.pi / 2 + 2 * math.pi * i / n
+        k = 0.9 + 0.09 * math.sin(2 * a + 0.6) + 0.07 * math.sin(3 * a + 2.1) + 0.03 * math.sin(5 * a)
+        pts.append((cx + r * k * math.cos(a), cy + r * k * math.sin(a)))
     return pts
 
 
-def with_tail(pts, cx, cy, tip):
-    """Insère une queue de bulle (vers [tip]) entre les deux points les plus
-    proches de la direction de la pointe."""
-    ang = math.atan2(tip[1] - cy, tip[0] - cx)
-    n = len(pts)
-    best = min(range(n), key=lambda i: abs(math.atan2(pts[i][1] - cy, pts[i][0] - cx) - ang))
-    a, b = (best - 2) % n, (best + 2) % n
-    out = []
-    i = b
-    while True:  # de b à a en faisant le tour, sans les points du milieu
-        out.append(pts[i])
-        if i == a:
-            break
-        i = (i + 1) % n
-    out.append(tip)
-    return out
+def stroke(d, pts, width, fill):
+    """Trait épais à bouts ronds : un disque tous les petits pas (les
+    raccords de ImageDraw.line laissent des fentes dans les courbes)."""
+    r = width / 2
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / (width * 0.06)))
+        for i in range(n + 1):
+            x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+            d.ellipse([x - r, y - r, x + r, y + r], fill=fill)
 
 
-def draw_foreground(size, scale=0.78, mono=False):
-    """La bulle et あ, centrées, réduites à [scale] (zone sûre de l'icône
-    adaptative : le centre 66/108 est toujours visible)."""
+def draw_foreground(size, scale=0.65, mono=False):
+    """L'anneau et よ, centrés, réduits à [scale] (zone sûre de l'icône
+    adaptative : Android peut couper tout ce qui dépasse le centre 72/108)."""
     S = size * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     u = S / 108 * scale  # une unité de la grille 108 x 108
-    cx, cy = S / 2, S / 2 - 3 * u
-    pts = bubble_points(cx, cy, 33 * u, 27 * u)
-    tip = (cx - 24 * u, cy + 33 * u)
-    shape = with_tail(pts, cx, cy, tip)
+    c = S / 2
+    ring = blob_points(c, c, 38 * u)
+    done = blob_points(c, c, 38 * u, until=PROGRESS)
+    clear = (0, 0, 0, 0)
     line = WHITE if mono else INK
-    fill = (0, 0, 0, 0) if mono else WHITE
-    d.polygon(shape, fill=fill)
-    d.line(shape + [shape[0]], fill=line, width=round(2.5 * u), joint="curve")
-    # あ
-    font = ImageFont.truetype(str(FONT), round(34 * u))
-    d.text((cx, cy - 2 * u), "あ", font=font, fill=line, anchor="mm")
-    # Le petit trait de couleur sous le signe (signature des titres v9).
+    d.polygon(ring, fill=clear if mono else WHITE)
+    stroke(d, ring, 13 * u, line)
+    stroke(d, ring, 8.6 * u, clear if mono else WHITE)
+    stroke(d, done, 8.6 * u, line if mono else ACCENT)
+    # よ, imprimé comme les kanji de la collection : couleur décalée, puis encre.
+    font = ImageFont.truetype(str(FONT), round(37 * u))
+    x, y = c + u, c - u
     if not mono:
-        y = cy + 17 * u
-        d.rounded_rectangle([cx - 10 * u, y - 1.9 * u, cx + 10 * u, y + 1.9 * u], radius=1.9 * u, fill=ACCENT)
+        d.text((x + 2 * u, y + 1.7 * u), "よ", font=font, fill=SHADE, anchor="mm")
+    d.text((x, y), "よ", font=font, fill=line, anchor="mm")
     return img.resize((size, size), Image.LANCZOS)
 
 
 def draw_background(size):
-    S = size * SS
-    img = Image.new("RGBA", (S, S), BG + (255,))
-    grid = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    g = ImageDraw.Draw(grid)
-    step = S / 18  # 6 unités sur 108
-    for i in range(1, 18):
-        x = round(i * step)
-        g.line([(x, 0), (x, S)], fill=GRID, width=max(1, SS))
-        g.line([(0, x), (S, x)], fill=GRID, width=max(1, SS))
-    img.alpha_composite(grid)
-    return img.resize((size, size), Image.LANCZOS).convert("RGB")
+    return Image.new("RGB", (size, size), BG)
 
 
 def legacy(size):
-    """Icône classique (avant Android 8) : fond + bulle, coins arrondis."""
+    """Icône classique (avant Android 8) : fond + anneau, coins arrondis."""
     big = 432
     bg = draw_background(big).convert("RGBA")
-    bg.alpha_composite(draw_foreground(big, scale=0.95))
+    bg.alpha_composite(draw_foreground(big, scale=0.94))
     mask = Image.new("L", (big * SS, big * SS), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, big * SS - 1, big * SS - 1], radius=big * SS * 0.22, fill=255)
     bg.putalpha(mask.resize((big, big), Image.LANCZOS))
@@ -120,14 +95,7 @@ DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", help="écrit seulement un aperçu 512 px dans ce dossier")
-    ap.add_argument("--bg", help="couleur du fond, pour essayer : PAPER, SKY, PINK, YELLOW")
-    ap.add_argument("--accent", help="couleur du petit trait : PINK, YELLOW, SKY")
     args = ap.parse_args()
-    global BG, ACCENT
-    if args.bg:
-        BG = globals()[args.bg]
-    if args.accent:
-        ACCENT = globals()[args.accent]
     if args.preview:
         legacy(512).save(Path(args.preview) / "icone-512.png")
         return

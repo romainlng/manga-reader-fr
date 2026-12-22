@@ -9,11 +9,12 @@ L'appli a 4 onglets, dans une barre qui flotte en bas de l'écran :
   traduction française (cachée : « Voir la traduction » la révèle) et trois
   onglets : Mots, Kanji (vert = déjà dans ta collection, rouge = nouveau)
   et Grammaire.
-- **Révision** : la série de jours (flamme dessinée), les cartes du jour (mots
-  puis kana) et ta collection.
+- **Révision** : la série de jours (flamme dessinée), les cartes du jour en
+  deux cases (« Kanji » : les mots trouvés en lisant ; « Cours » : mots des
+  leçons, puis kana) et ta collection (voir « Ma collection »).
 - **Cours** : premiers pas, leçons de hiragana et de katakana (rangée par
   rangée), et les 80 premiers kanji en 10 leçons (voir « Les cours »).
-- **Profil** : pseudo, chiffres, 20 badges dessinés. La roue ⚙ ouvre les Réglages (thème
+- **Profil** : pseudo, chiffres, derniers kanji appris, 6 derniers badges (sur 39). La roue ⚙ ouvre les Réglages (thème
   clair / sombre / auto, furigana, traduction visible ou cachée, serveur).
 
 Les pages restent sur le téléphone (dossier privé de l'appli), jamais sur
@@ -59,7 +60,12 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/course/kana_examples.dart` | un mot d'exemple pour chacun des 142 kana |
 | `lib/course/course_progress.dart` | les leçons de kanji terminées |
 | `lib/screens/profile_screen.dart` | onglet Profil (chiffres, badges) |
-| `lib/badges.dart` | les 20 badges : comment les gagner, leur dessin |
+| `lib/badges.dart` | les 39 badges : comment les gagner, leur dessin |
+| `lib/achievements.dart` | badges et kanji dans l'ordre où tu les as eus, et ce qui reste à fêter |
+| `lib/ui/celebration.dart` | la fête plein écran (série prolongée, badges) |
+| `lib/screens/collection_screen.dart`, `kanji_screen.dart` | tous tes kanji et tes mots ; la fiche d'un kanji |
+| `lib/course/kanji_notes.dart` | mode d'emploi et 2 mots de plus pour chacun des 80 kanji du cours |
+| `lib/screens/tutorial_screen.dart` | les 4 pages de la première ouverture |
 | `lib/ui/drawings.dart` | dessins peints en Dart : la flamme de la série, les médailles des badges |
 | `lib/ui/snappy_physics.dart` | glissement entre onglets plus nerveux |
 | `lib/screens/app_settings_screen.dart` | Réglages : thème, furigana, serveur |
@@ -135,18 +141,31 @@ réponses justes du premier coup au quiz (affichées en fin de leçon).
 
 ## Badges
 
-20 badges en 7 familles, chacune avec sa forme de médaille : lecture
+39 badges en 8 familles, chacune avec sa forme de médaille : lecture
 (hexagone bleu), kana (rosette), kanji (hexagone vert), mots (rond jaune),
 série de jours (sceau orange avec la flamme), révisions (écusson) et « Bases
 complètes ». Les médailles sont peintes en Dart (`lib/ui/drawings.dart`), pas
 des images : elles restent nettes à toutes les tailles et suivent le thème
 sombre. Toucher un badge dit comment le gagner et où tu en es.
 
+Un badge gagné le reste, même si tu retires des mots ensuite. Au retour à
+l'accueil, une fête plein écran annonce la série prolongée puis les nouveaux
+badges : deux pages au plus, un toucher suffit pour passer, et le réglage
+« Fêtes plein écran » la désactive.
+
+## Ma collection
+
+Tous tes kanji (cours et lectures), du plus récent au plus ancien. Toucher un
+kanji ouvre sa fiche : comment l'utiliser, des mots d'exemple, et tes cartes
+qui le contiennent. Les 80 kanji du cours ont un mode d'emploi écrit à la main
+(`lib/course/kanji_notes.dart`, lectures comparées à celles de Sudachi) ; pour les
+autres, il est déduit de tes mots et du dictionnaire, donc plus général.
+
 ## Icône
 
-Bulle blanche au trait d'encre fin avec あ, petit trait rose dessous (comme
-sous les titres des onglets), sur fond bleu ciel à carreaux : le style v9 de
-l'appli. Générée par `icon/make_icon.py` (Pillow) : `python icon/make_icon.py`
+L'anneau de révision de l'appli, aux trois quarts plein, avec よ, la première
+lettre de よんで (« lis ! »), sur fond bleu ciel. Générée par
+`icon/make_icon.py` (Pillow) : `python icon/make_icon.py`
 depuis `app/` refait toutes les tailles. Android l'affiche comme icône adaptative
 (`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`) : un fond, un
 dessin réduit pour rester dans la zone visible quelle que soit la forme

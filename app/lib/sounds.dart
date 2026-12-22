@@ -10,10 +10,11 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 /// Le nom de chaque valeur est celui de son fichier dans assets/sounds/.
-enum Sfx { tap, tab1, tab2, tab3, tab4, on, off, good, wrong, win }
+enum Sfx { tap, tab1, tab2, tab3, tab4, on, off, good, wrong, win, streak, badge }
 
 /// Qui joue vraiment le son (remplacé dans les tests).
 abstract class SoundPlayer {
@@ -25,6 +26,7 @@ class Sounds {
   SoundPlayer? player;
   bool enabled = true;
   double volume = 0.6; // 0 à 1
+  bool haptics = true; // vibrations
 
   bool _tapPending = false;
 
@@ -41,9 +43,19 @@ class Sounds {
 
   void play(Sfx sound) {
     _tapPending = false;
+    if (haptics) _vibrate(sound);
     if (enabled && volume > 0) player?.play(sound, volume);
   }
 }
+
+/// Une vibration courte pour ce qui compte, rien pour un simple bouton. Ne
+/// demande aucune permission à Android.
+void _vibrate(Sfx sound) => switch (sound) {
+  Sfx.good => HapticFeedback.lightImpact(),
+  Sfx.wrong || Sfx.win => HapticFeedback.mediumImpact(),
+  Sfx.streak || Sfx.badge => HapticFeedback.heavyImpact(),
+  _ => null,
+};
 
 /// Les bruitages de l'appli.
 final Sounds sounds = Sounds();

@@ -11,9 +11,11 @@ import 'screens/legal_screens.dart' show registerLicenses;
 import 'screens/library_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/revision_screen.dart';
+import 'screens/tutorial_screen.dart';
 import 'sounds.dart';
 import 'storage.dart';
 import 'ui/cartoon.dart';
+import 'ui/celebration.dart';
 import 'ui/pressable.dart' show animate;
 import 'ui/snappy_physics.dart';
 
@@ -22,22 +24,27 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerLicenses();
 
+  final prefs = await AppPrefs.load();
   final deck = await loadDeck();
-  deck.maybeIntroduceNewRow(DateTime.now().toUtc());
+  if (prefs.dailyKana) deck.maybeIntroduceNewRow(DateTime.now().toUtc());
   await saveDeck(deck);
   final data = AppData(
     deck: deck,
     vocab: await loadVocab(),
     library: await loadLibrary(),
-    prefs: await AppPrefs.load(),
+    prefs: prefs,
     course: await loadCourse(),
     grammar: await loadGrammar(),
+    achievements: await loadAchievements(),
   );
   // Pas d'await : l'appli s'ouvre tout de suite, les sons arrivent ensuite.
   final player = DeviceSoundPlayer();
   player.load().then((_) => sounds.player = player);
   runApp(MangaApp(data: data));
 }
+
+/// Prévient l'accueil quand on y revient (voir _HomeShellState.didPopNext).
+final _routes = RouteObserver<PageRoute<void>>();
 
 class MangaApp extends StatelessWidget {
   const MangaApp({super.key, required this.data});
@@ -56,6 +63,7 @@ class MangaApp extends StatelessWidget {
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
         themeMode: data.prefs.themeMode,
+        navigatorObservers: [_routes],
         home: HomeShell(data: data),
       ),
     );
@@ -71,7 +79,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with RouteAware {
   int _tab = 0;
 
   // PageView : on change d'onglet en glissant le doigt vers la gauche ou la
@@ -80,7 +88,45 @@ class _HomeShellState extends State<HomeShell> {
   final _pages = PageController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context) case final PageRoute<void> route) _routes.subscribe(this, route);
+  }
+
+  /// Première ouverture : le tutoriel. Sinon, ce qui reste à fêter.
+  Future<void> _welcome() async {
+    if (!mounted) return;
+    final prefs = widget.data.prefs;
+    if (prefs.tutorialSeen) return _celebrate();
+    prefs.setTutorialSeen(true);
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TutorialScreen()));
+  }
+
+  /// On revient à l'accueil : une révision ou une leçon vient peut-être de
+  /// finir. C'est le bon moment pour fêter, sans interrompre personne, et
+  /// aucun écran n'a à s'en occuper.
+  @override
+  void didPopNext() => WidgetsBinding.instance.addPostFrameCallback((_) => _celebrate());
+
+  void _celebrate() {
+    if (!mounted) return;
+    setState(() {}); // compteurs et série à jour, quel que soit l'écran quitté
+    final data = widget.data;
+    final news = data.achievements.sync(data, DateTime.now());
+    saveAchievements(data.achievements);
+    if (news.isEmpty || !data.prefs.celebrations) return;
+    Navigator.of(context).push(celebrationRoute(news, data));
+  }
+
+  @override
   void dispose() {
+    _routes.unsubscribe(this);
     _pages.dispose();
     super.dispose();
   }

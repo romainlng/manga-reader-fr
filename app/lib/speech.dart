@@ -33,7 +33,6 @@ class TtsSpeech implements Speech {
       _ok = (await tts.isLanguageAvailable('ja-JP')) == true;
       if (_ok!) {
         await tts.setLanguage('ja-JP');
-        await tts.setSpeechRate(0.42); // 0,5 = vitesse normale ; un peu plus lent pour apprendre
       }
       _tts = tts;
     } catch (e) {
@@ -56,6 +55,7 @@ class TtsSpeech implements Speech {
     try {
       await tts.stop();
       await tts.setVolume(speechVolume);
+      await tts.setSpeechRate(speechSpeed.rate);
       await tts.speak(jp.replaceAll(' ', ''));
     } catch (e) {
       debugPrint('Lecture impossible : $e');
@@ -65,6 +65,21 @@ class TtsSpeech implements Speech {
 
 /// Volume de la voix, de 0 à 1 (réglage de l'appli, voir AppPrefs.apply).
 double speechVolume = 1;
+
+/// Vitesse de la voix : 0,5 est la vitesse normale du moteur d'Android ; par
+/// défaut, un peu plus lent, pour apprendre.
+enum VoiceSpeed {
+  slow('Lente', 0.3),
+  normal('Normale', 0.42),
+  fast('Rapide', 0.55);
+
+  const VoiceSpeed(this.label, this.rate);
+
+  final String label;
+  final double rate;
+}
+
+VoiceSpeed speechSpeed = VoiceSpeed.normal;
 
 /// La voix utilisée par l'appli (remplaçable dans les tests).
 Speech speech = TtsSpeech();

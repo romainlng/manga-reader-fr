@@ -11,6 +11,7 @@ import '../app_data.dart';
 import '../library.dart';
 import '../ui/cartoon.dart';
 import '../ui/covers.dart';
+import '../ui/drawings.dart' show ShelfIcon;
 import 'catalog_screen.dart';
 import 'folder_screen.dart';
 import 'manga_actions.dart';
@@ -136,7 +137,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
           // Les réglages ne sont plus que sur le Profil (choix du 20 déc).
           actions: [
             SquareIconButton(
-              icon: Icons.auto_stories_outlined,
+              drawing: const ShelfIcon(),
               tooltip: 'Catalogue gratuit',
               color: Pastel.mint,
               onPressed: _openCatalog,
@@ -156,7 +157,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
               child: Text(
                 'Ta bibliothèque est vide.\nTouche « + » pour photographier une page de ton manga '
                 'ou importer des captures. Les pages restent sur ton téléphone.\n'
-                'Pour commencer sans ton manga : touche le livre vert, le catalogue gratuit.',
+                'Pour commencer sans ton manga : touche l’étagère verte en haut à droite, le catalogue gratuit.',
                 style: TextStyle(color: c.ink, fontSize: 15, height: 1.4),
               ),
             ),

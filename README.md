@@ -386,7 +386,7 @@ dossiers pour regrouper les tomes, photos de couverture),
 **Révision** (série de jours, historique par mois, mots et kana, FSRS-6 avec le
 paquet Dart `fsrs`), **Cours** (premiers pas, leçons de kana, paliers de
 grammaire repliables, 80 kanji en 10 leçons) et
-**Profil** (12 avatars et 20 badges dessinés). Toucher un
+**Profil** (12 avatars et 39 badges dessinés). Toucher un
 manga ouvre la **lecture** : bulles numérotées, panneau Mots / Kanji /
 Grammaire, traduction cachée. Les pages restent sur le téléphone.
 
