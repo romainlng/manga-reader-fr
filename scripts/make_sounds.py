@@ -1,6 +1,6 @@
 """Fabrique les bruitages de Yonde (app/assets/sounds/*.wav).
 
-Tout est calculé ici, note par note : aucun son enregistré ni téléchargé, donc
+Tout (sauf intro.wav, voir make_intro_sound.py) est calculé ici, note par note : aucun son enregistré ni téléchargé, donc
 aucune licence à citer. Le timbre imite une lame de bois (marimba) : une
 sinusoïde, deux partiels plus aigus qui s'éteignent vite, et une enveloppe qui
 décroît. Les notes viennent d'une gamme pentatonique (ré mi sol la si) : deux

@@ -133,6 +133,12 @@ class AppSettingsScreen extends StatelessWidget {
                               if (v) sounds.play(Sfx.on);
                             },
                           ),
+                          SwitchListTile(
+                            title: const Text('Son d’ouverture', style: TextStyle(fontWeight: FontWeight.w800)),
+                            subtitle: const Text('« Yonde » avec le logo, sauf si le téléphone est en silencieux'),
+                            value: prefs.sfx && prefs.introSound,
+                            onChanged: prefs.sfx ? prefs.setIntroSound : null,
+                          ),
                           _VolumeRow(
                             label: 'Volume des bruitages',
                             value: prefs.sfxVolume,

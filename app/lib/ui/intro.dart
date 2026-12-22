@@ -3,14 +3,16 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../sounds.dart';
 import 'cartoon.dart';
 import 'logo.dart';
 import 'pressable.dart' show animate;
 
 class Intro extends StatefulWidget {
-  const Intro({super.key, required this.onDone});
+  const Intro({super.key, required this.onDone, this.sound = true});
 
   final VoidCallback onDone;
+  final bool sound; // « yonde » avec le dessin
 
   @override
   State<Intro> createState() => _IntroState();
@@ -32,7 +34,9 @@ class _IntroState extends State<Intro> with SingleTickerProviderStateMixin {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Animations coupées dans les réglages du téléphone : pas d'ouverture.
-      animate(context) ? _time.forward() : widget.onDone();
+      if (!animate(context)) return widget.onDone();
+      _time.forward();
+      if (widget.sound) sounds.play(Sfx.intro);
     });
   }
 
@@ -43,7 +47,9 @@ class _IntroState extends State<Intro> with SingleTickerProviderStateMixin {
   }
 
   void _skip() {
-    if (_time.value < _fade) _time.forward(from: _fade);
+    if (_time.value >= _fade) return;
+    sounds.stop(Sfx.intro);
+    _time.forward(from: _fade);
   }
 
   @override

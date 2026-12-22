@@ -174,6 +174,23 @@ void main() {
     expect(find.byType(Intro), findsNothing);
   });
 
+  testWidgets('ouverture : « yonde » se joue avec le logo, se tait si on passe ou si on le coupe', (t) async {
+    final player = sounds.player = FakePlayer();
+    addTearDown(() => sounds.player = null);
+    await t.pumpWidget(MaterialApp(home: Intro(onDone: () {})));
+    await t.pump();
+    expect(player.played, [Sfx.intro]);
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.byType(Intro));
+    expect(player.stopped, [Sfx.intro]);
+    await t.pumpAndSettle();
+
+    player.played.clear();
+    await t.pumpWidget(MaterialApp(home: Intro(key: UniqueKey(), sound: false, onDone: () {})));
+    await t.pumpAndSettle();
+    expect(player.played, isEmpty);
+  });
+
   group('fête', () {
     late FakePlayer player;
     setUp(() => sounds.player = player = FakePlayer());

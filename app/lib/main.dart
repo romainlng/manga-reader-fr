@@ -24,10 +24,13 @@ Future<void> main() async {
   // Nécessaire avant d'utiliser un plugin (ici shared_preferences) dans main.
   WidgetsFlutterBinding.ensureInitialized();
   registerLicenses();
+  // Le son d'ouverture doit être prêt avec le logo. On ne l'attend jamais plus
+  // d'une demi-seconde : mieux vaut une ouverture muette qu'une appli lente.
+  final player = sounds.player = DeviceSoundPlayer();
+  await player.prepare(Sfx.intro).timeout(const Duration(milliseconds: 500), onTimeout: () {});
   await _open(intro: true);
-  // Pas d'await : l'appli s'ouvre tout de suite, les sons arrivent ensuite.
-  final player = DeviceSoundPlayer();
-  player.load().then((_) => sounds.player = player);
+  // Pas d'await : les autres sons arrivent une fois l'appli ouverte.
+  player.load();
 }
 
 /// Charge les données et ouvre l'accueil. Relancé après la reprise d'une
@@ -198,6 +201,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
         if (_intro)
           Positioned.fill(
             child: Intro(
+              sound: widget.data.prefs.introSound,
               onDone: () {
                 setState(() => _intro = false);
                 _welcome();
