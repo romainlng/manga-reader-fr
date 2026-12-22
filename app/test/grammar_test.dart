@@ -77,6 +77,9 @@ const notInJlptList = {
   'まじ': 'familier, très courant dans les mangas',
   'ほんと': 'ほんとう raccourci',
   'じゃん': 'じゃない raccourci (familier)',
+  // Mini-cours des onomatopées : hors listes JLPT, partout dans les mangas.
+  'ドキドキ': 'onomatopée', 'ワクワク': 'onomatopée', 'ニコニコ': 'onomatopée', 'イライラ': 'onomatopée',
+  'ペラペラ': 'onomatopée', 'ゴロゴロ': 'onomatopée', 'ザーザー': 'onomatopée', 'シーン': 'onomatopée',
 };
 
 /// Petits mots de grammaire et noms des personnages, connus sans être des
@@ -229,7 +232,7 @@ void main() {
       }
     }
     expect(known.length, greaterThan(1300));
-    for (final u in allUnits) {
+    for (final u in [...allUnits, ...miniCourses]) {
       for (final w in u.words) {
         if (w.kana.startsWith('〜')) continue;
         final ok = known.contains(w.kana) || dictionaryForms(w.kana).any(known.contains) || notInJlptList.containsKey(w.kana);

@@ -3268,6 +3268,176 @@ const miniCourses = <GrammarUnit>[
       WriteExercise(fr: 'Il y a cinq livres.', answers: ['ほんが ごさつ あります'], explanation: 'ほん + が + ごさつ + あります.'),
     ],
   ),
+  GrammarUnit(
+    number: 102,
+    title: 'しがつ ふつか',
+    point: 'L’heure et la date',
+    canDo: 'Je peux dire l’heure exacte et une date.',
+    words: [
+      UnitWord('〜ふん', 'minute(s) (parfois 〜ぷん)'),
+      UnitWord('〜がつ', 'mois : いちがつ = janvier'),
+      UnitWord('〜にち', 'jour du mois'),
+      UnitWord('ついたち', 'le 1er (du mois)'),
+      UnitWord('ふつか', 'le 2'),
+      UnitWord('みっか', 'le 3'),
+      UnitWord('とおか', 'le 10'),
+      UnitWord('はつか', 'le 20'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'いま なんじ？', 'Il est quelle heure ?'),
+      SceneLine('レオ', 'さんじ にじゅっぷんだよ。', '3 h 20.'),
+      SceneLine('ユキ', 'レオの たんじょうびは いつ？', 'Ton anniversaire, c’est quand ?'),
+      SceneLine('レオ', 'しがつ ふつか。ユキは？', 'Le 2 avril. Et toi ?'),
+      SceneLine('ユキ', 'じゅうがつ とおか！', 'Le 10 octobre !'),
+    ],
+    note:
+        'Minutes : ふん ou ぷん selon le nombre : いっぷん, にふん, さんぷん, よんぷん, ごふん, ろっぷん, ななふん, はっぷん, きゅうふん, じゅっぷん.\n'
+        'Mois : nombre + がつ. Attention : しがつ (avril), しちがつ (juillet), くがつ (septembre).\n'
+        'Jours : du 1 au 10, des mots à part : ついたち, ふつか, みっか, よっか, いつか, むいか, なのか, ようか, ここのか, とおか. '
+        'Ensuite nombre + にち (じゅういちにち), sauf はつか (20), じゅうよっか (14) et にじゅうよっか (24).\n'
+        'Ordre : mois, puis jour, puis heure : ごがつ みっか じゅうじ.',
+    pitfall: 'ふつか veut dire « le 2 », mais aussi « deux jours ». Et いつか (le 5) se prononce comme いつか (un jour).',
+    exercises: [
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Le 1er du mois :', choices: ['ついたち', 'いちにち', 'いっか'], explanation: 'Le 1er = ついたち ; いちにち = une journée.'),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Avril :', choices: ['しがつ', 'よんがつ', 'よがつ'], explanation: '4 se lit し pour les mois.'),
+      ChoiceExercise(ChoiceMode.choose, prompt: '10 minutes :', choices: ['じゅっぷん', 'じゅうふん', 'じゅっふん'], explanation: '10 + ふん = じゅっぷん.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Quelle heure est-il ?',
+        jp: 'いま くじ じゅうごふんです。',
+        choices: ['9 h 15.', '9 h 50.', '7 h 15.'],
+        explanation: 'くじ = 9 h ; じゅうごふん = 15 minutes.',
+      ),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'たんじょうびは しちがつ はつかです。',
+        choices: ['Mon anniversaire, c’est le 20 juillet.', 'Mon anniversaire, c’est le 2 juillet.', 'Mon anniversaire, c’est le 20 avril.'],
+        explanation: 'しちがつ = juillet ; はつか = le 20.',
+      ),
+      OrderExercise(fr: 'Le 3 mai, à 10 h.', tiles: ['ごがつ', 'みっか', 'じゅうじ'], extra: ['さんにち'], explanation: 'Mois, jour, heure.'),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Le 20 du mois :', choices: ['はつか', 'にじゅうにち', 'ふつか'], explanation: 'Le 20 = はつか, un mot à part.'),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Septembre :', choices: ['くがつ', 'きゅうがつ', 'くうがつ'], explanation: '9 se lit く pour les mois.'),
+      WriteExercise(fr: 'Il est 2 h 30.', answers: ['にじはんです', 'にじはん', 'にじ さんじゅっぷんです', 'にじ さんじゅっぷん'], explanation: 'はん = et demie.'),
+      WriteExercise(fr: 'Le 1er janvier.', answers: ['いちがつ ついたち'], explanation: 'いちがつ + ついたち.'),
+    ],
+  ),
+  GrammarUnit(
+    number: 103,
+    title: 'わたしの かぞく',
+    point: 'La famille',
+    canDo: 'Je peux parler de ma famille et de celle des autres.',
+    words: [
+      UnitWord('かぞく', 'famille'),
+      UnitWord('きょうだい', 'frères et sœurs'),
+      UnitWord('ちち', 'mon père'),
+      UnitWord('おとうさん', 'père (le tien, ou « papa »)'),
+      UnitWord('はは', 'ma mère'),
+      UnitWord('おかあさん', 'mère (la tienne, ou « maman »)'),
+      UnitWord('おにいさん', 'grand frère (le tien)'),
+      UnitWord('おねえさん', 'grande sœur (la tienne)'),
+    ],
+    scene: [
+      SceneLine('ユキ', 'レオは きょうだいが いる？', 'Léo, tu as des frères et sœurs ?'),
+      SceneLine('レオ', 'うん、あにと いもうとが いる。ユキは？', 'Oui, un grand frère et une petite sœur. Et toi ?'),
+      SceneLine('ユキ', 'いない。でも、いぬが いるよ！', 'Non. Mais j’ai un chien !'),
+      SceneLine('レオ', 'ユキの おとうさんは なにを している？', 'Et ton père, il fait quoi ?'),
+      SceneLine('ユキ', 'せんせいだよ。', 'Il est prof.'),
+    ],
+    note:
+        'Pour parler de MA famille à quelqu’un : des mots modestes. ちち (mon père), はは, あに, あね, おとうと, いもうと.\n'
+        'Pour la famille des AUTRES : des mots polis. おとうさん, おかあさん, おにいさん, おねえさん, おとうとさん, いもうとさん.\n'
+        'きょうだい = frères et sœurs : きょうだいが いますか.',
+    pitfall: 'À la maison, on appelle sa mère おかあさん (maman), jamais はは : はは sert seulement à parler d’elle à quelqu’un d’autre.',
+    exercises: [
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Mon père (en parlant à un ami) :', choices: ['ちち', 'おとうさん', 'ちちさん'], explanation: 'Ma famille : mot modeste.'),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Ta mère (poli) :', choices: ['おかあさん', 'はは', 'ははさん'], explanation: 'La famille des autres : mot poli.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'あねが ふたり います。',
+        choices: ['J’ai deux grandes sœurs.', 'J’ai deux petites sœurs.', 'J’ai deux grands frères.'],
+        explanation: 'あね = ma grande sœur ; ふたり = deux personnes.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'À la maison, Léo appelle sa mère :', choices: ['おかあさん！', 'はは！', 'あね！'], explanation: 'Pour appeler : おかあさん.'),
+      OrderExercise(fr: 'Yuki, tu as des frères et sœurs ?', tiles: ['ユキさんは', 'きょうだいが', 'いますか'], extra: ['ありますか'], explanation: 'Des personnes : います.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'ユキさんの おにいさんは いしゃです。',
+        choices: ['Le grand frère de Yuki est médecin.', 'Le petit frère de Yuki est médecin.', 'Mon grand frère est médecin.'],
+        explanation: 'おにいさん = le grand frère (de quelqu’un d’autre).',
+      ),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Le petit frère de Yuki (poli) :',
+        choices: ['おとうとさん', 'おとうと', 'おにいさん'],
+        explanation: 'Petit frère des autres : おとうとさん.',
+      ),
+      WriteExercise(fr: 'Ma mère (en parlant à un ami).', answers: ['はは'], explanation: 'Ma famille : はは.'),
+      WriteExercise(fr: 'Ton grand frère (poli).', answers: ['おにいさん'], explanation: 'La famille des autres : おにいさん.'),
+    ],
+  ),
+  GrammarUnit(
+    number: 104,
+    title: 'ドキドキする',
+    point: 'Les onomatopées des mangas',
+    canDo: 'Je reconnais les onomatopées les plus courantes des mangas.',
+    words: [
+      UnitWord('ドキドキ', 'cœur qui bat (peur, amour, trac)'),
+      UnitWord('ワクワク', 'avoir hâte, être tout excité'),
+      UnitWord('ニコニコ', 'sourire, l’air content'),
+      UnitWord('イライラ', 'énervé, agacé'),
+      UnitWord('ペラペラ', 'parler couramment'),
+      UnitWord('ゴロゴロ', 'traîner, paresser ; tonnerre'),
+      UnitWord('ザーザー', 'pluie battante'),
+      UnitWord('シーン', 'silence total'),
+    ],
+    scene: [
+      SceneLine('レオ', 'あしたは しけんだ… ドキドキする。', 'Demain, c’est l’examen… J’ai le trac.'),
+      SceneLine('ユキ', 'わたしは ワクワクする！', 'Moi, j’ai hâte !'),
+      SceneLine('レオ', 'あめも ザーザー ふっている…', 'Et en plus, il pleut à verse…'),
+      SceneLine('ユキ', 'ニコニコして！ だいじょうぶだよ。', 'Souris ! Ça va bien se passer.'),
+    ],
+    note:
+        'Le japonais a des milliers d’onomatopées ; les mangas en dessinent partout, souvent en katakana.\n'
+        'Beaucoup se répètent (ドキドキ) et s’emploient avec する : ドキドキする = avoir le cœur qui bat ; ゴロゴロする = traîner.\n'
+        'Certaines imitent un bruit (ザーザー, la pluie), d’autres un état (イライラ, l’agacement). にほんごが ペラペラです = il parle japonais couramment.',
+    pitfall: 'シーン n’est pas un bruit : c’est le « son » du silence, quand plus personne ne parle.',
+    exercises: [
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'Le cœur qui bat (peur, amour) :',
+        choices: ['ドキドキ', 'ザーザー', 'ゴロゴロ'],
+        explanation: 'ドキドキ = battements du cœur.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'La pluie battante :', choices: ['ザーザー', 'ニコニコ', 'ペラペラ'], explanation: 'ザーザー = la pluie qui tombe fort.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'レオは にほんごが ペラペラです。',
+        choices: ['Léo parle japonais couramment.', 'Léo ne parle pas japonais.', 'Léo parle trop.'],
+        explanation: 'ペラペラ = couramment.',
+      ),
+      ChoiceExercise(ChoiceMode.choose, prompt: 'Le silence dans un manga :', choices: ['シーン', 'ドキドキ', 'ワクワク'], explanation: 'シーン = silence total.'),
+      ChoiceExercise(
+        ChoiceMode.listen,
+        prompt: 'Écoute. Que veut dire cette phrase ?',
+        jp: 'あしたは りょこうだ！ ワクワクする！',
+        choices: ['Demain, c’est le voyage ! J’ai hâte !', 'Demain, c’est le voyage. J’ai peur.', 'Demain, pas de voyage.'],
+        explanation: 'ワクワクする = avoir hâte.',
+      ),
+      OrderExercise(fr: 'Je suis un peu énervé.', tiles: ['ちょっと', 'イライラ', 'する'], extra: ['ニコニコ'], explanation: 'イライラ + する.'),
+      ChoiceExercise(
+        ChoiceMode.choose,
+        prompt: 'ゴロゴロする veut dire :',
+        choices: ['traîner, paresser', 'courir', 'sourire'],
+        explanation: 'On se roule sur le canapé.',
+      ),
+      WriteExercise(fr: 'Avoir le cœur qui bat.', answers: ['ドキドキする'], explanation: 'ドキドキ + する.'),
+      WriteExercise(fr: 'Sourire (ニコニコ + する).', answers: ['ニコニコする'], explanation: 'ニコニコ + する.'),
+    ],
+  ),
 ];
 
 /// Toutes les unités écrites, dans l'ordre.
