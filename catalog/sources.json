@@ -21,6 +21,16 @@
    "credit": "Histoire de fin du palier 2 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 16. Licence CC BY 4.0."
   },
   {
+   "id": "palier3",
+   "file": "histoires/palier3.txt",
+   "level": "debutant",
+   "titleFr": "La fête de l’école (cours, palier 3)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 3 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 24. Licence CC BY 4.0."
+  },
+  {
    "id": "mike",
    "file": "histoires/mike.txt",
    "level": "debutant",

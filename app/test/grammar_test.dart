@@ -56,6 +56,9 @@ const notInJlptList = {
   'あるいて': 'あるく (歩く) en forme て',
   'ひとりで': 'ひとり (一人) + で',
   'なんで': 'なん + で',
+  'にほんご': 'にほん + ご (langue)',
+  'りんご': 'N5 (林檎), écrit en kana dans la liste',
+  'ラーメン': 'emprunt, très courant',
 };
 
 /// Petits mots de grammaire et noms des personnages, connus sans être des
@@ -68,7 +71,11 @@ const taughtForms = {
   'ありません', 'いません', 'お', 'ねがい', 'します', 'いい', 'いっしょ',
   'いち', 'なな', 'はち', 'きゅう', // unité 4, remarque
   'よじ', 'しちじ', 'くじ', // unité 10, lectures spéciales
+  'ひゃく', 'びゃく', 'せん', // unité 21, remarque
 };
+
+/// Adjectifs au passé (unité 17) : たのしかったです -> たのしい.
+const adjectiveEndings = {'くなかったです': 'い', 'かったです': 'い', 'かった': 'い'};
 
 /// Terminaisons enseignées : un verbe conjugué est connu si sa forme en ます
 /// l'est (たべました -> たべます).
@@ -180,6 +187,9 @@ void main() {
       // (じゅう + ろく + さい), ou si c'est un verbe conjugué connu.
       bool isKnown(String r) {
         if (r.isEmpty) return true;
+        for (final MapEntry(key: e, value: base) in adjectiveEndings.entries) {
+          if (r.endsWith(e) && r.length > e.length && isKnown('${r.substring(0, r.length - e.length)}$base')) return true;
+        }
         for (final e in verbEndings) {
           if (r.endsWith(e) && r.length > e.length && isKnown('${r.substring(0, r.length - e.length)}ます')) return true;
         }
@@ -250,8 +260,11 @@ void main() {
         ('Kanji', 'Premiers pas en kanji', 'Les kanji, pas à pas'),
         ('Mini-cours', 'C’est quoi, un mini-cours ?', 'Les mini-cours'),
       ]) {
-        await t.scrollUntilVisible(find.text(card), 200);
+        await t.scrollUntilVisible(find.text(group), 200);
         expect(find.text(group), findsOneWidget);
+        await t.scrollUntilVisible(find.text(card), 200);
+        await t.ensureVisible(find.text(card));
+        await t.pumpAndSettle();
         await t.tap(find.text(card));
         await t.pumpAndSettle();
         expect(find.text(dialog), findsOneWidget);
@@ -260,6 +273,8 @@ void main() {
       }
       // Le mini-cours des compteurs s'ouvre sans avoir fini d'unité.
       await t.scrollUntilVisible(find.text('Les compteurs'), 200);
+      await t.ensureVisible(find.text('Les compteurs'));
+      await t.pumpAndSettle();
       await t.tap(find.text('Les compteurs'));
       await t.pumpAndSettle();
       expect(find.text('Mini-cours · Les compteurs'), findsOneWidget);

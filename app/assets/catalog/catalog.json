@@ -23,6 +23,17 @@
    "chars": 241
   },
   {
+   "id": "palier3",
+   "level": "debutant",
+   "titleFr": "La fête de l’école (cours, palier 3)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 3 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 24. Licence CC BY 4.0.",
+   "title": "学校のパーティー",
+   "chars": 275
+  },
+  {
    "id": "mike",
    "level": "debutant",
    "titleFr": "La journée de Mike",
