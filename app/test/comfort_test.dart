@@ -91,10 +91,8 @@ void main() {
   });
 
   group('animation des boutons', () {
-    double scaleOf(WidgetTester t) => t
-        .widget<Transform>(find.descendant(of: find.byType(Pressable), matching: find.byType(Transform)).first)
-        .transform
-        .entry(0, 0);
+    double scaleOf(WidgetTester t) =>
+        t.widget<Transform>(find.descendant(of: find.byType(Pressable), matching: find.byType(Transform)).first).transform.entry(0, 0);
 
     for (final on in [true, false]) {
       testWidgets(on ? 'le bouton s’enfonce puis revient' : 'désactivée : le bouton ne bouge pas', (t) async {
@@ -115,11 +113,12 @@ void main() {
     for (final (b, fill) in [(Brightness.light, const Color(0xFFFFFFFF)), (Brightness.dark, Cartoon.dark.button)]) {
       await t.pumpWidget(const SizedBox());
       await t.pumpWidget(
-        app(SquareIconButton(icon: Icons.close, tooltip: 'Fermer', onPressed: () {}), brightness: b),
+        app(
+          SquareIconButton(icon: Icons.close, tooltip: 'Fermer', onPressed: () {}),
+          brightness: b,
+        ),
       );
-      final paint = t.widget<CustomPaint>(
-        find.descendant(of: find.byType(SquareIconButton), matching: find.byType(CustomPaint)).first,
-      );
+      final paint = t.widget<CustomPaint>(find.descendant(of: find.byType(SquareIconButton), matching: find.byType(CustomPaint)).first);
       expect((paint.painter! as SketchPainter).fill, fill);
     }
     expect(Cartoon.dark.button, isNot(Cartoon.dark.card));
@@ -137,17 +136,14 @@ void main() {
     await t.tap(find.text('Palier 1 · Se présenter'));
     await t.pumpAndSettle();
     expect(find.text('わたしは レオです'), findsNothing);
-    expect(find.text('Premiers kanji'), findsOneWidget);
+    expect(find.text('Palier 2 · La journée'), findsOneWidget); // la section suivante remonte
     expect((await AppPrefs.load()).openSections, isEmpty);
   });
 
   group('historique', () {
     test('cartes par jour et 3 niveaux', () {
       final monday = DateTime(2026, 12, 21, 9), tuesday = DateTime(2026, 12, 22, 23);
-      expect(reviewsPerDay([log(monday), log(monday), log(tuesday)]), {
-        DateTime(2026, 12, 21): 2,
-        DateTime(2026, 12, 22): 1,
-      });
+      expect(reviewsPerDay([log(monday), log(monday), log(tuesday)]), {DateTime(2026, 12, 21): 2, DateTime(2026, 12, 22): 1});
       expect([0, 1, 14, 15, 39, 40, 200].map(intensity), [0, 1, 1, 2, 2, 3, 3]);
     });
 

@@ -1,16 +1,6 @@
 {
  "stories": [
   {
-   "id": "palier1",
-   "file": "histoires/palier1.txt",
-   "level": "debutant",
-   "titleFr": "Le nouvel ami (cours, palier 1)",
-   "author": "Yonde",
-   "license": "CC BY 4.0",
-   "ai": true,
-   "credit": "Histoire de fin du palier 1 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 8. Licence CC BY 4.0."
-  },
-  {
    "id": "mike",
    "file": "histoires/mike.txt",
    "level": "debutant",
@@ -219,6 +209,56 @@
    "license": "Domaine public",
    "ai": false,
    "credit": "宮沢賢治 (Miyazawa Kenji), texte du domaine public saisi et relu par les bénévoles d'Aozora Bunko (aozora.gr.jp)."
+  },
+  {
+   "id": "palier1",
+   "file": "histoires/palier1.txt",
+   "level": "debutant",
+   "titleFr": "Le nouvel ami (cours, palier 1)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 1 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 8. Licence CC BY 4.0."
+  },
+  {
+   "id": "palier2",
+   "file": "histoires/palier2.txt",
+   "level": "debutant",
+   "titleFr": "Le dimanche (cours, palier 2)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 2 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 16. Licence CC BY 4.0."
+  },
+  {
+   "id": "palier3",
+   "file": "histoires/palier3.txt",
+   "level": "debutant",
+   "titleFr": "La fête de l’école (cours, palier 3)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 3 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 24. Licence CC BY 4.0."
+  },
+  {
+   "id": "palier4",
+   "file": "histoires/palier4.txt",
+   "level": "debutant",
+   "titleFr": "Le parapluie (cours, palier 4)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 4 du cours de grammaire, la première en langage courant, comme dans un manga. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 32. Licence CC BY 4.0."
+  },
+  {
+   "id": "palier5",
+   "file": "histoires/palier5.txt",
+   "level": "debutant",
+   "titleFr": "Grand-père (cours, palier 5)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 5 du cours de grammaire : un grand-père raconte sa jeunesse. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 40. Licence CC BY 4.0."
   }
  ],
  "comics": [

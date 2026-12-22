@@ -1,8 +1,12 @@
-// Onglet Cours : les premiers pas (les trois écritures), les leçons de
-// hiragana et de katakana côte à côte (rangée par rangée), puis des sections
-// repliables en touchant leur titre : la grammaire (unités courtes
-// en 6 paliers, chacun fini par une histoire) et les 80 premiers kanji (ceux
-// de 1re année d'école) en 10 leçons.
+// Onglet Cours, en quatre parties bien séparées, chacune ouverte par une case
+// « Premiers pas » qui explique comment elle marche :
+//  - Débuter : les trois écritures, les hiragana et katakana (rangée par
+//    rangée) ;
+//  - Grammaire : unités courtes en 6 paliers, chacun fini par une histoire
+//    (sections repliables en touchant leur titre) ;
+//  - Kanji : les 80 premiers (ceux de 1re année d'école) en 10 leçons ;
+//  - Mini-cours : des points propres au japonais (les compteurs…), hors du
+//    parcours, à faire quand on veut.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -63,15 +67,8 @@ class _CourseScreenState extends State<CourseScreen> {
     required double progress,
     required Color color,
     required List<Widget> children,
-  }) => _Section(
-    title: title,
-    count: count,
-    progress: progress,
-    color: color,
-    open: _openSections.contains(id),
-    onToggle: () => _toggle(id),
-    children: children,
-  );
+  }) =>
+      _Section(title: title, count: count, progress: progress, color: color, open: _openSections.contains(id), onToggle: () => _toggle(id), children: children);
 
   List<Widget> _grammar() {
     final grammar = widget.data.grammar;
@@ -123,6 +120,74 @@ class _CourseScreenState extends State<CourseScreen> {
     ];
   }
 
+  void _explain(String title, String text) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(text)),
+        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Compris !'))],
+      ),
+    );
+  }
+
+  void _grammarIntro() => _explain(
+    'La grammaire, pas à pas',
+    'Le parcours compte 48 unités de 5 à 8 minutes, en 6 paliers : de zéro au niveau A2 '
+        '(à peu près le JLPT N4). Une unité s’ouvre quand la précédente est finie.\n\n'
+        'Chaque unité suit 5 étapes : les mots (touche-les pour les entendre), une petite scène '
+        'à écouter, la règle en français simple, des exercices de plus en plus durs, puis le bilan. '
+        'Une erreur est expliquée et la question revient à la fin.\n\n'
+        'Trois idées à garder en tête :\n'
+        '• le verbe va toujours à la fin de la phrase ;\n'
+        '• de petites particules (は, を, に…) disent le rôle de chaque mot ;\n'
+        '• on commence par la forme polie (です, ます), celle qui marche partout. '
+        'La forme familière des mangas arrive au palier 4.\n\n'
+        'Chaque palier finit par une histoire écrite avec ce que tu viens d’apprendre. '
+        'Les mots des unités rejoignent tes révisions.',
+  );
+
+  void _kanjiIntro() => _explain(
+    'Les kanji, pas à pas',
+    'Un kanji est un signe qui porte un sens : 山 = montagne, 日 = soleil, jour.\n\n'
+        'La plupart ont deux sortes de lectures :\n'
+        '• la lecture japonaise (kun), souvent quand le kanji est seul : 山 = やま ;\n'
+        '• la lecture venue du chinois (on), souvent dans les mots composés : 富士山 = ふじさん.\n\n'
+        'On commence par les 80 kanji que les enfants japonais apprennent en 1re année d’école, '
+        'en 10 leçons de 8. Chaque leçon montre le kanji, son sens, ses lectures et un mot d’exemple, '
+        'puis un petit quiz.\n\n'
+        'Un kanji appris s’affiche en kanji dans les histoires (écriture « Mes 漢字 ») : '
+        'tes lectures grandissent avec toi.',
+  );
+
+  void _miniIntro() => _explain(
+    'Les mini-cours',
+    'Ce sont des points propres au japonais, qu’on ne trouve pas en français : compter avec '
+        'des compteurs, dire l’heure et la date, parler de sa famille, les onomatopées des mangas…\n\n'
+        'Ils sont hors du parcours : tu peux les faire quand tu veux, dans l’ordre que tu veux. '
+        'Le palier 1 de grammaire suffit pour les suivre. Ils marchent comme une unité : '
+        'les mots, une scène, la règle, des exercices.',
+  );
+
+  List<Widget> _minis() {
+    final grammar = widget.data.grammar;
+    return [
+      for (final m in miniCourses) ...[
+        const SizedBox(height: 12),
+        _Lesson(
+          glyph: m.title.characters.first,
+          title: m.point,
+          subtitle: m.canDo,
+          color: Pastel.flame,
+          done: grammar.done.contains(m.number),
+          onTap: () => _open(GrammarUnitScreen(data: widget.data, unit: m)),
+        ),
+      ],
+      const SizedBox(height: 12),
+      const _Lesson(glyph: '…', title: 'Bientôt', subtitle: 'L’heure et la date · la famille · les onomatopées des mangas', color: Pastel.flame, locked: true),
+    ];
+  }
+
   void _firstSteps() {
     showDialog<void>(
       context: context,
@@ -142,9 +207,7 @@ class _CourseScreenState extends State<CourseScreen> {
             'ils débloquent tout le reste.',
           ),
         ),
-        actions: [
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Compris !')),
-        ],
+        actions: [FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Compris !'))],
       ),
     );
   }
@@ -157,18 +220,9 @@ class _CourseScreenState extends State<CourseScreen> {
     return ListView(
       padding: const EdgeInsets.only(bottom: FloatingTabBar.reservedHeight),
       children: [
-        ScreenHeader(
-          title: 'Cours',
-          color: Pastel.mint,
-        ),
-        const SizedBox(height: 18),
-        _Lesson(
-          glyph: 'あア字',
-          title: 'Premiers pas',
-          subtitle: 'Les trois écritures du japonais, en 1 minute.',
-          color: Pastel.yellow,
-          onTap: _firstSteps,
-        ),
+        ScreenHeader(title: 'Cours', color: Pastel.mint),
+        const _Group('Débuter', top: 18),
+        _Lesson(glyph: 'あア字', title: 'Premiers pas', subtitle: 'Les trois écritures du japonais, en 1 minute.', color: Pastel.yellow, onTap: _firstSteps),
         const SizedBox(height: 14),
         // Hiragana et katakana : deux carrés alignés (croquis du 22 déc).
         Padding(
@@ -202,7 +256,17 @@ class _CourseScreenState extends State<CourseScreen> {
             ),
           ),
         ),
+        const _Group('Grammaire'),
+        _Lesson(
+          glyph: 'は',
+          title: 'Premiers pas en grammaire',
+          subtitle: 'Comment marchent les unités et les paliers, en 1 minute.',
+          color: Pastel.yellow,
+          onTap: _grammarIntro,
+        ),
         ..._grammar(),
+        const _Group('Kanji'),
+        _Lesson(glyph: '漢', title: 'Premiers pas en kanji', subtitle: 'Sens, lectures on et kun, en 1 minute.', color: Pastel.yellow, onTap: _kanjiIntro),
         _section(
           id: 'kanji',
           title: 'Premiers kanji',
@@ -222,21 +286,46 @@ class _CourseScreenState extends State<CourseScreen> {
               ),
           ],
         ),
+        const _Group('Mini-cours'),
+        _Lesson(
+          glyph: '？',
+          title: 'C’est quoi, un mini-cours ?',
+          subtitle: 'Des points propres au japonais, à faire quand tu veux.',
+          color: Pastel.yellow,
+          onTap: _miniIntro,
+        ),
+        ..._minis(),
       ],
     );
   }
 }
 
+/// Titre d'une des quatre parties de l'onglet, bien détaché de la précédente.
+class _Group extends StatelessWidget {
+  const _Group(this.title, {this.top = 40});
+
+  final String title;
+  final double top; // espace au-dessus : grand entre deux parties
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(18, top, 18, 12),
+    child: Row(
+      children: [
+        Text(
+          title,
+          style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 24, color: Cartoon.of(context).ink),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Divider(color: Cartoon.of(context).line.withValues(alpha: 0.35), thickness: 1.5)),
+      ],
+    ),
+  );
+}
+
 /// Une carte carrée : le signe en grand, le nom et l'avancée.
 class _KanaSquare extends StatelessWidget {
-  const _KanaSquare({
-    required this.glyph,
-    required this.title,
-    required this.known,
-    required this.total,
-    required this.color,
-    required this.onTap,
-  });
+  const _KanaSquare({required this.glyph, required this.title, required this.known, required this.total, required this.color, required this.onTap});
 
   final String glyph, title;
   final int known, total;
@@ -270,9 +359,15 @@ class _KanaSquare extends StatelessWidget {
           const SizedBox(height: 10),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(title, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink)),
+            child: Text(
+              title,
+              style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink),
+            ),
           ),
-          Text('$known / $total', style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+          Text(
+            '$known / $total',
+            style: TextStyle(color: c.mute, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 8),
           CartoonProgress(value: known / total, color: color),
         ],
@@ -320,8 +415,14 @@ class _Section extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink)),
-                        Text(count, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+                        Text(
+                          title,
+                          style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 18, color: c.ink),
+                        ),
+                        Text(
+                          count,
+                          style: TextStyle(color: c.mute, fontWeight: FontWeight.w700),
+                        ),
                         const SizedBox(height: 8),
                         CartoonProgress(value: progress, color: color),
                       ],
@@ -347,9 +448,7 @@ class _Section extends StatelessWidget {
             width: double.infinity,
             child: open
                 ? Column(
-                    children: [
-                      for (final child in children) Padding(padding: const EdgeInsets.only(top: 12), child: child),
-                    ],
+                    children: [for (final child in children) Padding(padding: const EdgeInsets.only(top: 12), child: child)],
                   )
                 : null,
           ),
@@ -360,15 +459,7 @@ class _Section extends StatelessWidget {
 }
 
 class _Lesson extends StatelessWidget {
-  const _Lesson({
-    required this.glyph,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    this.locked = false,
-    this.done = false,
-    this.onTap,
-  });
+  const _Lesson({required this.glyph, required this.title, required this.subtitle, required this.color, this.locked = false, this.done = false, this.onTap});
 
   final String glyph, title, subtitle;
   final Color color;
@@ -410,9 +501,15 @@ class _Lesson extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 17, color: locked ? c.mute : c.ink)),
+                  Text(
+                    title,
+                    style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 17, color: locked ? c.mute : c.ink),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: c.mute, fontWeight: FontWeight.w700),
+                  ),
                 ],
               ),
             ),
