@@ -12,6 +12,17 @@
    "chars": 275
   },
   {
+   "id": "palier2",
+   "level": "debutant",
+   "titleFr": "Le dimanche (cours, palier 2)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 2 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 16. Licence CC BY 4.0.",
+   "title": "日曜日",
+   "chars": 241
+  },
+  {
    "id": "mike",
    "level": "debutant",
    "titleFr": "La journée de Mike",

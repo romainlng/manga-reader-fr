@@ -11,6 +11,16 @@
    "credit": "Histoire de fin du palier 1 du cours de grammaire. Écrite pour Yomu par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 8. Licence CC BY 4.0."
   },
   {
+   "id": "palier2",
+   "file": "histoires/palier2.txt",
+   "level": "debutant",
+   "titleFr": "Le dimanche (cours, palier 2)",
+   "author": "Yonde",
+   "license": "CC BY 4.0",
+   "ai": true,
+   "credit": "Histoire de fin du palier 2 du cours de grammaire. Écrite pour Yonde par une IA (Claude) avec seulement les mots et la grammaire des unités 1 à 16. Licence CC BY 4.0."
+  },
+  {
    "id": "mike",
    "file": "histoires/mike.txt",
    "level": "debutant",

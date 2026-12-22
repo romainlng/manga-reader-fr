@@ -528,7 +528,11 @@ python scripts/build_catalog.py --offline  # sans réseau : histoires locales + 
 
 ### Cours de grammaire
 
-Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propose donc un parcours de **48 unités de 5 à 8 minutes en 6 paliers, de zéro à A2** (à peu près le JLPT N4). Le palier 1 (unités 1 à 8, « Se présenter ») est écrit ; les paliers 2 à 6 suivront.
+Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propose donc un parcours de **48 unités de 5 à 8 minutes en 6 paliers, de zéro à A2** (à peu près le JLPT N4). Les paliers 1 (« Se présenter ») et 2 (« La journée » : verbes en ます, を, で, へ, heures, inviter, 〜たいです) sont écrits ; les paliers 3 à 6 suivront, un par version.
+
+**L'écran Cours** a quatre parties bien séparées : Débuter (kana), Grammaire, Kanji, Mini-cours. Chacune commence par une case « Premiers pas » qui explique en quelques lignes ce qu'on y fait et comment.
+
+**Les mini-cours.** Hors du parcours et ouverts dès le début, ils traitent un point propre au japonais en une seule séance, sur le même modèle qu'une unité. Le premier : les compteurs (〜ひき pour les petits animaux, 〜ほん pour les objets longs, 〜まい, 〜さつ, 〜だい, 〜こ, 〜にん, 〜つ). Prévus : l'heure et la date, la famille, les onomatopées des mangas.
 
 **Comment une unité marche.** Toujours 5 étapes : les mots (8 au plus, avec la voix) ; une petite scène à écouter, traduction cachée ; la règle en 3 lignes de français simple et le piège courant ; 8 à 9 exercices dont l'effort monte (écouter et choisir, choisir la particule, remettre les mots dans l'ordre, écrire la phrase) ; le bilan. Une réponse fausse montre pourquoi et la question revient à la fin. Les mots de l'unité rejoignent la collection et sont révisés avec FSRS.
 
@@ -540,7 +544,7 @@ Sans grammaire, des kanji isolés ne font pas des phrases. L'onglet Cours propos
 
 **Le vocabulaire.** `scripts/build_vocab.py` prend les listes JLPT N5 et N4 de Jonathan Waller (1 386 mots) et les trie par fréquence réelle (wordfreq : sous-titres, Wikipédia, web) dans `course/vocab_n5n4.tsv`. Les mots des unités en viennent ; un test vérifie qu'aucun mot ne sort de la liste sans raison écrite (formules comme はじめまして, nationalités en 〜じん).
 
-**Mesures.** Histoire du palier 1 (« 新しい友達 ») : 102 mots sur 103 déjà vus dans les unités (99 %, cible 98 %), mesuré par `app/test/grammar_test.dart`. À mesurer sur le téléphone : réussite au premier essai par unité (cible 75 à 90 %), durée d'une unité (cible 8 min ou moins).
+**Mesures.** Mots déjà vus dans les unités, mesuré par `app/test/grammar_test.dart` (cible 98 %) : histoire du palier 1 (« 新しい友達 ») 102 sur 103 (99 %) ; histoire du palier 2 (« 日曜日 ») 87 sur 87 (100 %), en comptant un verbe conjugué comme connu quand sa forme en ます l'est (行きました → いきます). À mesurer sur le téléphone : réussite au premier essai par unité (cible 75 à 90 %), durée d'une unité (cible 8 min ou moins).
 
 ## Données, modèles et licences
 
