@@ -19,6 +19,10 @@ Principe de la fusion
    - pas trouvée : on crée une nouvelle entrée.
 3. Tout est écrit dans une base SQLite, avec un index sur les écritures pour
    une recherche instantanée.
+
+Avec --public, les traductions françaises de JMdict sont laissées de côté :
+elles viennent de projets tiers et la licence de l'EDRDG ne les couvre pas. Le
+français vient alors de Jibiki seul (CC0), et la base peut être redistribuée.
 """
 
 from __future__ import annotations
@@ -293,11 +297,15 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--jmdict", type=Path, required=True)
     ap.add_argument("--jibiki", type=Path)
-    ap.add_argument("--out", type=Path, default=Path("data/dict.sqlite"))
+    ap.add_argument("--public", action="store_true",
+                    help="version redistribuable, sans le français de JMdict")
+    ap.add_argument("--out", type=Path,
+                    help="par défaut data/dict.sqlite, ou data/dict_public.sqlite avec --public")
     args = ap.parse_args(argv)
+    out = args.out or Path("data/dict_public.sqlite" if args.public else "data/dict.sqlite")
 
     t0 = time.perf_counter()
-    entries = list(parse_jmdict(args.jmdict))
+    entries = list(parse_jmdict(args.jmdict, ("eng",) if args.public else ("fre", "eng")))
     print(f"JMdict : {len(entries)} entrées, "
           f"{sum(e.has_french() for e in entries)} avec du français")
     stats = {"jmdict": len(entries)}
@@ -305,9 +313,9 @@ def main(argv: list[str] | None = None) -> None:
         entries, stats = merge(entries, parse_jibiki(args.jibiki))
         print("Fusion avec Jibiki :", stats)
     stats["avec_francais"] = sum(e.has_french() for e in entries)
-    n = write_sqlite(entries, args.out, meta={"stats": stats})
+    n = write_sqlite(entries, out, meta={"stats": stats, "public": args.public})
     print(f"{n} entrées, dont {stats['avec_francais']} avec du français "
-          f"-> {args.out} ({time.perf_counter() - t0:.0f} s)")
+          f"-> {out} ({time.perf_counter() - t0:.0f} s)")
 
 
 if __name__ == "__main__":

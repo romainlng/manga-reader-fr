@@ -14,6 +14,7 @@ import '../ui/cartoon.dart';
 import '../ui/cover_doodle.dart';
 import '../ui/text_prompt.dart';
 import 'catalog_screen.dart';
+import 'models_screen.dart';
 import 'reader_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
@@ -273,6 +274,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ],
         ),
+        if (widget.data.prefs.onDevice) const MissingModelsCard(),
         if (current != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 0),

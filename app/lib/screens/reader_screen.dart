@@ -480,7 +480,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
               const PopupMenuItem(value: 'detect', child: Text('Chercher à nouveau les bulles')),
               const PopupMenuItem(value: 'type', child: Text('Taper un texte')),
-              const PopupMenuItem(value: 'server', child: Text('Serveur')),
+              if (serverModeAvailable) const PopupMenuItem(value: 'server', child: Text('Serveur')),
             ],
           ),
         ],

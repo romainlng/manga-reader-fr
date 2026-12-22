@@ -1,10 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Joindre le serveur sur le PC. -->
+    <!-- Télécharger les fichiers de lecture et les BD du catalogue (HTTPS). -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- usesCleartextTraffic : autorise http:// (sans S) vers le PC sur le Wi-Fi
-         de la maison. À remplacer par HTTPS si le serveur sort un jour du réseau local. -->
+    <!-- allowBackup=false : pages et modèles dépassent de loin les 25 Mo de la
+         sauvegarde Google, et la bibliothèque sans ses pages serait cassée. -->
     <application
-        android:usesCleartextTraffic="true"
+        android:allowBackup="false"
         android:label="Yomu"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

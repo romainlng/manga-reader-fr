@@ -17,7 +17,8 @@ L'appli a 4 onglets, dans une barre qui flotte en bas de l'écran :
   clair / sombre / auto, furigana, traduction visible ou cachée, serveur).
 
 Les pages restent sur le téléphone (dossier privé de l'appli), jamais sur
-GitHub. Seule la page en cours de lecture est envoyée au serveur de ton PC.
+GitHub. La version de développement peut encore envoyer la page en cours au
+serveur de ton PC (v1) ; la version publiée fait tout sur le téléphone.
 
 ## Lancer l'appli sur le téléphone
 
@@ -62,6 +63,8 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/ui/drawings.dart` | dessins peints en Dart : la flamme de la série, les médailles des badges |
 | `lib/ui/snappy_physics.dart` | glissement entre onglets plus nerveux |
 | `lib/screens/app_settings_screen.dart` | Réglages : thème, furigana, serveur |
+| `lib/screens/models_screen.dart`, `lib/local/model_download.dart` | téléchargement des modèles et du dictionnaire |
+| `lib/screens/legal_screens.dart` | confidentialité, crédits et licences |
 | `lib/app_data.dart` | les données partagées par les écrans (kana, mots, mangas, préférences) |
 | `lib/app_prefs.dart` | thème, furigana, pseudo |
 | `lib/library.dart` | la liste des mangas et de leurs pages (JSON) |

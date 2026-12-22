@@ -6,6 +6,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'settings.dart' show serverModeAvailable;
+
 class AppPrefs extends ChangeNotifier {
   AppPrefs({
     this.themeMode = ThemeMode.system,
@@ -23,7 +25,7 @@ class AppPrefs extends ChangeNotifier {
   // d'abord à comprendre avec les mots, puis on touche pour vérifier.
   bool showTranslation;
   String pseudo;
-  // v2 : calcul sur le téléphone (modèles copiés par push_models.ps1) ;
+  // v2 : calcul sur le téléphone (fichiers téléchargés par l'appli) ;
   // sinon, le serveur du PC comme en v1.
   bool onDevice;
   // Temps de calcul affiché sous la bulle (pour mesurer la v2 sur le téléphone).
@@ -42,7 +44,7 @@ class AppPrefs extends ChangeNotifier {
       furigana: p.getBool('furigana') ?? true,
       showTranslation: p.getBool('show_translation') ?? false,
       pseudo: p.getString('pseudo') ?? '',
-      onDevice: p.getBool('on_device') ?? true,
+      onDevice: !serverModeAvailable || (p.getBool('on_device') ?? true),
       showTimings: p.getBool('show_timings') ?? false,
       showBubbles: p.getBool('show_bubbles') ?? true,
     );

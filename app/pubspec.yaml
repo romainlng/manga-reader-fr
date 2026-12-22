@@ -1,5 +1,5 @@
 name: kana_app
-description: "Entraîneur de kana (lecteur de manga FR)"
+description: "Yomu, lecteur de manga japonais pour francophones"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -36,6 +36,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   fsrs: ^2.0.1
+  crypto: ^3.0.7
   http: ^1.7.0
   image_picker: ^1.2.4
   shared_preferences: ^2.5.6
@@ -96,6 +97,11 @@ flutter:
   assets:
     - assets/catalog/
     - assets/catalog/stories/
+    # Politique de confidentialité et textes des licences, lus dans l'appli.
+    - assets/legal/
+    - assets/fonts/OFL-BricolageGrotesque.txt
+    - assets/fonts/OFL-DelaGothicOne.txt
+    - assets/fonts/OFL-MPLUSRounded1c.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:
