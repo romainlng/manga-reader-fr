@@ -164,7 +164,8 @@ autres, il est déduit de tes mots et du dictionnaire, donc plus général.
 ## Icône
 
 L'anneau de révision de l'appli, aux trois quarts plein, avec よ, la première
-lettre de よんで (« lis ! »), sur fond bleu ciel. Générée par
+lettre de よんで (« lis ! »), écrite à la main (police Klee One, licence OFL dans
+`icon/KleeOne-OFL.txt`), à même le fond bleu ciel. Générée par
 `icon/make_icon.py` (Pillow) : `python icon/make_icon.py`
 depuis `app/` refait toutes les tailles. Android l'affiche comme icône adaptative
 (`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`) : un fond, un

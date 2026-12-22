@@ -1,7 +1,8 @@
 """Génère l'icône de Yonde et toutes ses tailles Android.
 
 L'anneau de révision de l'appli, aux trois quarts plein (idée de Romain), et
-よ, la première lettre de よんで (« lis ! »).
+よ, la première lettre de よんで (« lis ! »), comme écrit au feutre. Tout est
+posé à même le bleu, sans contour.
 
 Usage (depuis app/) :  python icon/make_icon.py [--preview DOSSIER] 
 Dépendance : Pillow. Tout est dessiné à 4x puis réduit (anti-crénelage).
@@ -14,14 +15,13 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 APP = Path(__file__).resolve().parent.parent
-FONT = APP / "assets/fonts/MPLUSRounded1c-ExtraBold.ttf"
+FONT = APP / "icon/KleeOne-yo.ttf"  # Klee One (licence OFL), réduite au seul よ
 RES = APP / "android/app/src/main/res"
 
 INK = (42, 42, 53)
 WHITE = (255, 255, 255)
 BG = (168, 221, 245)  # Pastel.sky
 ACCENT = (255, 150, 185)  # le rose de l'appli, un peu plus vif pour un petit format
-SHADE = (61, 155, 209)
 PROGRESS = 0.72  # part de l'anneau déjà remplie
 
 SS = 4  # sur-échantillonnage
@@ -57,20 +57,15 @@ def draw_foreground(size, scale=0.65, mono=False):
     d = ImageDraw.Draw(img)
     u = S / 108 * scale  # une unité de la grille 108 x 108
     c = S / 2
-    ring = blob_points(c, c, 38 * u)
-    done = blob_points(c, c, 38 * u, until=PROGRESS)
-    clear = (0, 0, 0, 0)
+    ring = blob_points(c, c, 40 * u)
+    done = blob_points(c, c, 40 * u, until=PROGRESS)
     line = WHITE if mono else INK
-    d.polygon(ring, fill=clear if mono else WHITE)
-    stroke(d, ring, 13 * u, line)
-    stroke(d, ring, 8.6 * u, clear if mono else WHITE)
-    stroke(d, done, 8.6 * u, line if mono else ACCENT)
-    # よ, imprimé comme les kanji de la collection : couleur décalée, puis encre.
-    font = ImageFont.truetype(str(FONT), round(37 * u))
-    x, y = c + u, c - u
-    if not mono:
-        d.text((x + 2 * u, y + 1.7 * u), "よ", font=font, fill=SHADE, anchor="mm")
-    d.text((x, y), "よ", font=font, fill=line, anchor="mm")
+    # En une couleur, la partie vide de l'anneau est juste plus fine.
+    stroke(d, ring, (3 if mono else 8.6) * u, WHITE)
+    stroke(d, done, 8.6 * u, WHITE if mono else ACCENT)
+    # よ, épaissi : un trait de crayon se perdrait en petit format.
+    font = ImageFont.truetype(str(FONT), round(52 * u))
+    d.text((c + u, c - u), "よ", font=font, fill=line, anchor="mm", stroke_width=round(u), stroke_fill=line)
     return img.resize((size, size), Image.LANCZOS)
 
 
