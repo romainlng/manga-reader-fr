@@ -393,9 +393,9 @@ Grammaire, traduction cachée. Les pages restent sur le téléphone.
 **Sons et animations.** Un bouton touché s'enfonce, et son trait se redessine
 avec une autre graine, comme deux images d'un dessin animé au crayon
 (`ui/pressable.dart`). Le bruit vient d'un seul endroit, l'onde que Flutter crée
-sous le doigt (`sounds.dart`) : aucun écran n'a à y penser. Les 10 bruitages
-sont calculés par `scripts/make_sounds.py` (timbre de marimba, gamme
-pentatonique). Seul le son d'ouverture contient une voix humaine, le « yonde »
+sous le doigt (`sounds.dart`) : aucun écran n'a à y penser. Les bruitages
+sont calculés par `scripts/make_sounds.py` (marimba, koto, clochette, pinceau ;
+gamme pentatonique). Les bonnes réponses d'affilée montent la gamme. Seul le son d'ouverture contient une voix humaine, le « yonde »
 assemblé par `scripts/make_intro_sound.py` à partir de deux mots enregistrés par
 Tofugu et WaniKani (CC BY-SA 4.0). Il se tait quand le téléphone est en
 silencieux. Tout se coupe et se règle dans les
@@ -409,14 +409,20 @@ mangas n'y sont pas. Le sélecteur de fichiers est celui d'Android
 (`file_picker`, licence MIT) : aucune permission en plus.
 
 **Cartes de révision.** Une carte à la fois, au milieu de l'écran
-(`ui/review_card.dart`). La première fois, on trace le mot en suivant un modèle ;
-ensuite alternent la lecture (le dessin est montré) et l'écriture de mémoire.
+(`ui/review_card.dart`). La première fois, on trace le mot en suivant un modèle,
+puis aussitôt de tête ; il revient une fois dans les 24 heures (`schedule.dart`).
+Ensuite alternent la lecture (le dessin est montré) et l'écriture de mémoire.
 Chaque trait est comparé à celui de KanjiVG (`strokes.dart`) : tracé et modèle
 sont ramenés à 24 points, puis comparés dans les deux sens. Si le tracé ressemble
 plus au modèle une fois retourné, le trait est bon mais à l'envers.
 *Mesure* (`test/strokes_test.dart`, 80 kanji et 142 kana, 8 190 traits déformés
 au hasard pour imiter une main qui tremble) : 92,4 % des bons traits acceptés,
 0,04 % des traits à l'envers acceptés par erreur. À confirmer avec de vrais tracés.
+L'ordre est tiré au hasard en évitant les enchaînements déjà vus.
+
+**Randori.** Un entraînement libre, au hasard et sans fin, sur les hiragana, les
+katakana, les kanji de base ou toute la collection (`randori.dart`). Il ne
+modifie pas le calendrier de FSRS.
 
 **Historique.** Chaque jour prend une des 3 couleurs selon le nombre de cartes
 revues : moins de 15, de 15 à 39, 40 et plus (`progress.dart`).

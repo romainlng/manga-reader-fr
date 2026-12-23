@@ -3,8 +3,7 @@
 // question en haut, le dessin au centre, la correction en bas.
 //
 // ReviewFrame dessine l'écran, WritingCard ajoute l'exercice d'écriture. Les
-// mots (vocab_screen.dart) et les kana (review_screen.dart) s'en servent tous
-// les deux.
+// questions sur un mot ou un kana (ui/question_cards.dart) s'en servent.
 
 import 'dart:math' as math;
 
@@ -19,11 +18,14 @@ import 'stroke_art.dart';
 /// Un bouton du bas de l'écran. [main] : le jaune, celui que l'appli conseille.
 typedef CardAction = ({String label, VoidCallback onTap, bool main});
 
+/// Où on en est : cartes déjà vues, cartes restantes (celle-ci comprise). Sans
+/// fin (Randori), [left] est null et [score] remplace la barre d'avancée.
+typedef Series = ({int done, int? left, String? score});
+
 class ReviewFrame extends StatelessWidget {
   const ReviewFrame({
     super.key,
-    required this.done,
-    required this.left,
+    required this.series,
     required this.tag,
     required this.color,
     required this.question,
@@ -33,8 +35,7 @@ class ReviewFrame extends StatelessWidget {
     this.onListen,
   });
 
-  final int done; // cartes déjà vues dans cette série
-  final int left; // cartes restantes, celle-ci comprise
+  final Series series;
   final String tag;
   final Color color;
   final List<Widget> question, answer;
@@ -45,6 +46,8 @@ class ReviewFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
+    final (:done, :left, :score) = series;
+    final counter = TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: c.ink);
     return Scaffold(
       body: Halftone(
         child: SafeArea(
@@ -60,12 +63,13 @@ class ReviewFrame extends StatelessWidget {
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: CartoonProgress(value: done / (done + left), color: Pastel.pink)),
-                    const SizedBox(width: 12),
-                    Text(
-                      '${done + 1}/${done + left}',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: c.ink),
-                    ),
+                    if (left == null)
+                      Expanded(child: Text(score ?? '', textAlign: TextAlign.end, style: counter))
+                    else ...[
+                      Expanded(child: CartoonProgress(value: done / (done + left), color: Pastel.pink)),
+                      const SizedBox(width: 12),
+                      Text('${done + 1}/${done + left}', style: counter),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -76,8 +80,8 @@ class ReviewFrame extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          if (left > 2) const _Under(angle: -0.03, shift: Offset(-3, 7), seed: 2),
-                          if (left > 1) const _Under(angle: 0.04, shift: Offset(4, 5), seed: 1),
+                          if (left == null || left > 2) const _Under(angle: -0.03, shift: Offset(-3, 7), seed: 2),
+                          if (left == null || left > 1) const _Under(angle: 0.04, shift: Offset(4, 5), seed: 1),
                           _Dealt(id: done, child: _card(c)),
                         ],
                       ),
@@ -284,7 +288,8 @@ mixin StrokeOrder<T extends StatefulWidget> on State<T> {
 // ----------------------------------------------------------------- écriture
 
 /// L'exercice d'écriture : on trace [chars] trait par trait, puis on dit si on
-/// savait. À recréer (nouvelle clé) pour chaque carte.
+/// savait. La première fois ([guided]), on suit le modèle, puis on réécrit
+/// aussitôt de tête. À recréer (nouvelle clé) pour chaque carte.
 class WritingCard extends StatefulWidget {
   const WritingCard({
     super.key,
@@ -292,8 +297,7 @@ class WritingCard extends StatefulWidget {
     required this.chars,
     required this.book,
     required this.guided,
-    required this.done,
-    required this.left,
+    required this.series,
     required this.tag,
     required this.color,
     required this.question,
@@ -305,8 +309,8 @@ class WritingCard extends StatefulWidget {
   final String word; // montré en entier à la fin
   final List<String> chars; // ceux à tracer (voir charsToWrite)
   final StrokeBook book;
-  final bool guided;
-  final int done, left;
+  final bool guided; // première fois : le modèle, puis aussitôt de mémoire
+  final Series series;
   final String tag;
   final Color color;
   final List<Widget> question, answer;
@@ -366,7 +370,7 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
         _finished = true;
       }
     });
-    if (_finished) sounds.play(Sfx.good);
+    sounds.play(!_finished ? Sfx.stroke : (widget.chars.any(isKanji) ? Sfx.kanji : Sfx.good));
   }
 
   /// Reprend au début. Les erreurs restent comptées, sauf en quittant le
@@ -382,11 +386,12 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
+    // Première rencontre, modèle déjà suivi : on réécrit de tête.
+    final recall = widget.guided && !_guided;
     return ReviewFrame(
-      done: widget.done,
-      left: widget.left,
-      tag: widget.tag,
-      color: widget.color,
+      series: widget.series,
+      tag: recall ? 'À toi, de tête' : widget.tag,
+      color: recall ? Pastel.pink : widget.color,
       onListen: _finished ? widget.onListen : null,
       question: [
         ...widget.question,
@@ -415,8 +420,13 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
       actions: _finished
           ? (_guided
                 ? [
-                    (label: 'Sans modèle', onTap: _restart, main: false),
-                    (label: 'Suivant', onTap: () => widget.onAnswer(true), main: true),
+                    if (_gaveUp) (label: 'Suivant', onTap: () => widget.onAnswer(true), main: false),
+                    (label: 'Maintenant, de tête', onTap: _restart, main: true),
+                  ]
+                : recall
+                ? [
+                    (label: 'Revoir le modèle', onTap: () => _restart(guided: true), main: !_knew),
+                    (label: 'Suivant', onTap: () => widget.onAnswer(_knew), main: _knew),
                   ]
                 : [
                     (label: 'Oublié', onTap: () => widget.onAnswer(false), main: !_knew),
@@ -513,11 +523,12 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
 
 /// La fin d'une série.
 class ReviewEnd extends StatelessWidget {
-  const ReviewEnd({super.key, required this.done, required this.label, required this.onPressed});
+  const ReviewEnd({super.key, required this.done, required this.label, required this.onPressed, this.note});
 
   final int done;
   final String label;
   final VoidCallback onPressed;
+  final String? note; // ce qui revient bientôt (voir comingBack)
 
   @override
   Widget build(BuildContext context) {
@@ -538,7 +549,7 @@ class ReviewEnd extends StatelessWidget {
                   if (done > 0) ...[
                     const SizedBox(height: 10),
                     Text(
-                      '$done carte${done > 1 ? 's' : ''} dans cette série.',
+                      '$done carte${done > 1 ? 's' : ''} dans cette série.${note == null ? '' : '\n$note'}',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 16, color: c.mute),
                     ),

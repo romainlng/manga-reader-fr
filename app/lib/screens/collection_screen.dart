@@ -6,12 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import '../app_data.dart';
 import '../course/kanji_lessons.dart';
 import '../progress.dart' show kanjiIn;
+import '../randori.dart';
 import '../speech.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
 import '../ui/kanji_stamp.dart';
 import '../vocab_deck.dart';
 import 'kanji_screen.dart';
+import 'randori_screen.dart';
 
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key, required this.data, this.words = false});
@@ -88,6 +90,13 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   ),
                 ),
               ),
+              if (!empty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: RandoriButton(_words ? wordDrills(widget.data) : kanjiDrills(widget.data)),
+                  ),
+                ),
               if (empty)
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),

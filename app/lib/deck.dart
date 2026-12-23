@@ -9,19 +9,12 @@
 import 'package:fsrs/fsrs.dart';
 
 import 'kana_data.dart';
+import 'schedule.dart';
 
 /// Au-delà de ce nombre de cartes dues, on n'ajoute pas de nouvelle rangée.
 const int maxDueForNewRow = 50;
 
 class Deck {
-  /// Le planificateur FSRS-6 : rétention visée 90 %, étapes 1 min puis 10 min
-  /// pour une carte nouvelle, 10 min pour une carte oubliée.
-  final Scheduler scheduler = Scheduler(
-    desiredRetention: 0.9,
-    learningSteps: const [Duration(minutes: 1), Duration(minutes: 10)],
-    relearningSteps: const [Duration(minutes: 10)],
-  );
-
   /// Les cartes FSRS des kana déjà introduits. Clé = `Kana.id`.
   /// Un kana absent de cette table n'a pas encore été introduit.
   final Map<int, Card> cards;
@@ -49,15 +42,16 @@ class Deck {
   })  : cards = cards ?? {},
         logs = logs ?? [];
 
-  /// Les kana à réviser maintenant (date d'échéance passée), mélangés.
-  List<Kana> dueNow(DateTime now) {
-    final due = [
-      for (final entry in cards.entries)
-        if (!entry.value.due.isAfter(now)) allKana[entry.key],
-    ];
-    due.shuffle();
-    return due;
-  }
+  /// Les kana à réviser maintenant (date d'échéance passée).
+  List<Kana> dueNow(DateTime now) => [
+        for (final entry in cards.entries)
+          if (!entry.value.due.isAfter(now)) allKana[entry.key],
+      ];
+
+  /// Les mêmes, dans l'ordre où les demander : mélangés (voir [mixed]).
+  List<Kana> series(DateTime now) => [
+        for (final id in mixed([for (final k in dueNow(now)) k.id], [for (final l in logs) l.cardId])) allKana[id],
+      ];
 
   /// Introduit la rangée suivante si c'est permis : au plus une par jour,
   /// et seulement si 50 cartes ou moins sont dues. Renvoie true si une rangée
@@ -89,13 +83,12 @@ class Deck {
     final card = cards[kana.id]!;
     cardBeforeLastReview = card;
 
-    final rating = correct ? Rating.good : Rating.again;
-    // reviewCard ne modifie pas `card` : il renvoie une nouvelle carte, avec
+    // answerCard ne modifie pas `card` : il renvoie une nouvelle carte, avec
     // sa nouvelle date d'échéance, et une ligne de journal.
-    final result = scheduler.reviewCard(card, rating, reviewDateTime: now);
+    final result = answerCard(card, correct, now);
 
     cards[kana.id] = result.card;
-    logs.add(result.reviewLog);
+    logs.add(result.log);
   }
 
   /// Combien de fois ce kana a été révisé.

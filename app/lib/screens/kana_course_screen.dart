@@ -1,6 +1,9 @@
 // Cours de kana : les 15 rangées d'une écriture (hiragana ou katakana), puis
 // la leçon d'une rangée (chaque kana, sa lecture, un mot d'exemple).
 //
+// En haut, le Randori sur les kana déjà appris (voir randori.dart). Une rangée
+// apprise s'entraîne aussi toute seule, quand on veut.
+//
 // Le bouton « Apprendre cette rangée » ajoute la rangée aux révisions (paquet
 // FSRS des kana) et lance l'entraînement. Les rangées s'apprennent dans
 // l'ordre du paquet : hiragana d'abord, puis katakana.
@@ -10,9 +13,11 @@ import 'package:material_ui/material_ui.dart';
 import '../app_data.dart';
 import '../course/kana_examples.dart';
 import '../kana_data.dart';
+import '../randori.dart';
 import '../review_screen.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
+import 'randori_screen.dart';
 
 /// Les rangées d'une écriture, avec leur numéro dans le paquet (0 à 29).
 List<(int, List<Kana>)> rowsOf({required bool katakana}) => [
@@ -66,11 +71,11 @@ class _KanaCourseScreenState extends State<KanaCourseScreen> {
               style: TextStyle(color: c.mute, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 14),
-            CartoonButton(
-              label: due == 0 ? 'Rien à réviser pour l’instant' : 'Réviser mes kana ($due)',
-              icon: Icons.replay,
-              onPressed: due == 0 ? null : _train,
-            ),
+            RandoriButton(kanaDrills(widget.data, katakana: widget.katakana)),
+            if (due > 0) ...[
+              const SizedBox(height: 12),
+              CartoonButton(label: 'Réviser mes kana ($due)', icon: Icons.replay, color: color, onPressed: _train),
+            ],
             const SizedBox(height: 8),
             for (final (i, row) in rowsOf(katakana: widget.katakana)) ...[
               if (_isVoiced(i) && !_isVoiced(i - 1)) const SectionTitle('Avec ゛ et ゜'),
@@ -170,11 +175,7 @@ class KanaRowScreen extends StatelessWidget {
     final voiced = _isVoiced(row);
     final Widget action;
     if (learned) {
-      action = CartoonButton(
-        label: 'Déjà dans tes révisions : s’entraîner',
-        icon: Icons.replay,
-        onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => ReviewScreen(deck: data.deck))),
-      );
+      action = RandoriButton(rowDrills(row), label: 'S’entraîner sur cette rangée');
     } else if (next) {
       action = CartoonButton(label: 'Apprendre cette rangée', icon: Icons.school_outlined, onPressed: () => _learn(context));
     } else {

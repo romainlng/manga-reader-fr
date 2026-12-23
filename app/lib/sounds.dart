@@ -15,7 +15,21 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 /// Le nom de chaque valeur est celui de son fichier dans assets/sounds/.
-enum Sfx { tap, tab1, tab2, tab3, tab4, on, off, good, wrong, win, streak, badge, intro }
+///
+/// good à good5 et win à win3 sont des variantes : les écrans demandent
+/// [good] ou [win], et [Sounds] choisit laquelle.
+enum Sfx {
+  tap, tab1, tab2, tab3, tab4, on, off, //
+  good, good2, good3, good4, good5, wrong,
+  stroke, // un trait bien tracé
+  kanji, // un kanji écrit en entier
+  flip, // la réponse se retourne
+  learned, // un caractère ou un mot appris, un mot ajouté
+  start, // début d'un Randori
+  win, win2, win3, // série terminée
+  lesson, // leçon ou unité terminée
+  streak, badge, intro,
+}
 
 /// Qui joue vraiment le son (remplacé dans les tests).
 abstract class SoundPlayer {
@@ -32,6 +46,22 @@ class Sounds {
   bool haptics = true; // vibrations
 
   bool _tapPending = false;
+  int _run = 0; // bonnes réponses d'affilée
+  int _wins = 0;
+
+  static const _good = [Sfx.good, Sfx.good2, Sfx.good3, Sfx.good4, Sfx.good5];
+  static const _win = [Sfx.win, Sfx.win2, Sfx.win3];
+
+  /// Les bonnes réponses montent la gamme tant qu'on ne se trompe pas, puis
+  /// tournent sur les trois notes du haut ; les fins de série alternent.
+  Sfx _variant(Sfx sound) {
+    if (sound == Sfx.wrong) _run = 0;
+    return switch (sound) {
+      Sfx.good => _good[_run < 5 ? _run++ : 2 + (_run++ - 5) % 3],
+      Sfx.win => _win[_wins++ % 3],
+      _ => sound,
+    };
+  }
 
   /// Le bruit d'un bouton. Il attend la fin du geste en cours : si l'action du
   /// bouton demande elle-même un son (réponse juste…), elle passe devant et on
@@ -47,7 +77,7 @@ class Sounds {
   void play(Sfx sound) {
     _tapPending = false;
     if (haptics) _vibrate(sound);
-    if (enabled && volume > 0) player?.play(sound, volume);
+    if (enabled && volume > 0) player?.play(_variant(sound), volume);
   }
 
   void stop(Sfx sound) => player?.stop(sound);
@@ -56,8 +86,8 @@ class Sounds {
 /// Une vibration courte pour ce qui compte, rien pour un simple bouton. Ne
 /// demande aucune permission à Android.
 void _vibrate(Sfx sound) => switch (sound) {
-  Sfx.good => HapticFeedback.lightImpact(),
-  Sfx.wrong || Sfx.win => HapticFeedback.mediumImpact(),
+  Sfx.good || Sfx.kanji || Sfx.learned => HapticFeedback.lightImpact(),
+  Sfx.wrong || Sfx.win || Sfx.lesson => HapticFeedback.mediumImpact(),
   Sfx.streak || Sfx.badge => HapticFeedback.heavyImpact(),
   _ => null,
 };

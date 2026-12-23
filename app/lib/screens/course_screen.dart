@@ -13,12 +13,14 @@ import 'package:material_ui/material_ui.dart';
 import '../app_data.dart';
 import '../course/grammar_units.dart';
 import '../course/kanji_lessons.dart';
+import '../randori.dart';
 import '../ui/cartoon.dart';
 import '../ui/pressable.dart' show animate;
 import 'catalog_screen.dart' show loadCatalog;
 import 'grammar_unit_screen.dart';
 import 'kana_course_screen.dart';
 import 'kanji_lesson_screen.dart';
+import 'randori_screen.dart';
 import 'story_screen.dart';
 
 class CourseScreen extends StatefulWidget {
@@ -272,6 +274,7 @@ class _CourseScreenState extends State<CourseScreen> {
           progress: course.learnedKanji.length / 80,
           color: Pastel.mint,
           children: [
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: RandoriButton(lessonDrills(data))),
             for (final (i, lesson) in kanjiLessons.indexed)
               _Lesson(
                 glyph: lesson.kanji.first.kanji,

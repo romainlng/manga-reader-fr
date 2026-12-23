@@ -1,5 +1,6 @@
-// Onglet Profil : avatar (voir ui/avatars.dart), pseudo, chiffres
-// clés, derniers kanji appris et derniers badges (dessinés, voir badges.dart).
+// Onglet Profil : avatar (voir ui/avatars.dart), pseudo, chiffres clés et
+// derniers badges (dessinés, voir badges.dart). La collection de kanji est dans
+// l'onglet Révision.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -9,13 +10,10 @@ import '../ui/avatars.dart';
 import '../ui/badge_tile.dart';
 import '../ui/cartoon.dart';
 import '../ui/drawings.dart';
-import '../ui/kanji_stamp.dart';
 import '../ui/pressable.dart';
 import '../ui/text_prompt.dart';
 import 'app_settings_screen.dart';
 import 'badges_screen.dart';
-import 'collection_screen.dart';
-import 'kanji_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.data});
@@ -106,7 +104,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final next = allBadges.where((b) => !b.earned(data)).toList()
       ..sort((a, b) => b.progress(data).compareTo(a.progress(data)));
     final shown = [...earned, ...next].take(6).toList();
-    final kanji = data.recentKanji.take(8).toList();
     // Texte agrandi dans les réglages du téléphone : cases plus hautes.
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     return ListView(
@@ -182,32 +179,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-        if (kanji.isNotEmpty) ...[
-          SectionTitle(
-            'Derniers kanji appris',
-            trailing: TextButton(
-              onPressed: () => _push(CollectionScreen(data: data)),
-              child: const Text('Tout voir →'),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: GridView.count(
-              crossAxisCount: 4,
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final (i, k) in kanji.indexed)
-                  KanjiStamp(
-                    k,
-                    delay: i,
-                    onTap: () => _push(KanjiScreen(data: data, kanji: k)),
-                  ),
-              ],
-            ),
-          ),
-        ],
         SectionTitle(
           'Badges · ${earned.length} / ${allBadges.length}',
           trailing: TextButton(

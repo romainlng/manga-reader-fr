@@ -7,6 +7,9 @@
 //     la question revient à la fin ;
 //  5. le bilan : l'unité est notée terminée et ses mots rejoignent la
 //     collection (révision FSRS avec les autres mots).
+//
+// Une unité déjà terminée se rouvre quand on veut : une rangée de boutons mène
+// directement à l'étape voulue.
 
 import 'dart:math' as math;
 
@@ -39,11 +42,22 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
   bool? _voice; // null : on ne sait pas encore si la voix japonaise est là
 
   // Exercices
-  late final List<Exercise> _queue = [...widget.unit.exercises];
+  late List<Exercise> _queue = [...widget.unit.exercises];
   int _i = 0;
   final Set<Exercise> _missed = {};
   int _firstTry = 0;
   int _wordsAdded = 0;
+
+  /// Déjà terminée une fois : on circule librement entre les étapes.
+  late final bool _again = widget.data.grammar.done.contains(widget.unit.number);
+
+  void _goTo(int step) => setState(() {
+    _step = _Step.values[step];
+    if (_step != _Step.exercises) return;
+    _queue = [...widget.unit.exercises]; // les exercices repartent du début
+    _i = _firstTry = 0;
+    _missed.clear();
+  });
 
   @override
   void initState() {
@@ -88,7 +102,7 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
     }
     await saveVocab(data.vocab);
     if (mounted) {
-      sounds.play(Sfx.win);
+      sounds.play(Sfx.lesson);
       setState(() {
         _wordsAdded = added;
         _step = _Step.end;
@@ -107,7 +121,24 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
     };
     return Scaffold(
       appBar: AppBar(title: Text(widget.unit.isMini ? 'Mini-cours · ${widget.unit.point}' : 'Unité ${widget.unit.number} · ${widget.unit.point}')),
-      body: Halftone(child: SafeArea(top: false, child: body)),
+      body: Halftone(
+        child: SafeArea(
+          top: false,
+          child: !_again || _step == _Step.end
+              ? body
+              : Column(
+                  children: [
+                    StepPills(
+                      const ['Mots', 'Scène', 'Règle', 'Exercices'],
+                      selected: _step.index,
+                      color: Pastel.lavender,
+                      onSelected: _goTo,
+                    ),
+                    Expanded(child: body),
+                  ],
+                ),
+        ),
+      ),
     );
   }
 

@@ -1,6 +1,8 @@
 // Les réglages de confort du 22 déc : sons, animations, sections repliables,
 // historique, avatars, dossiers.
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' show Rating, ReviewLog;
 import 'package:kana_app/app_prefs.dart';
@@ -77,6 +79,27 @@ void main() {
       await t.tap(find.text('Vérifier'));
       await t.pumpAndSettle();
       expect(player.played, [Sfx.good]);
+    });
+
+    test('bonnes réponses d’affilée : la note monte, une erreur repart du bas', () {
+      final s = Sounds()..player = player;
+      for (var i = 0; i < 7; i++) {
+        s.play(Sfx.good);
+      }
+      expect(player.played, [Sfx.good, Sfx.good2, Sfx.good3, Sfx.good4, Sfx.good5, Sfx.good3, Sfx.good4]);
+      player.played.clear();
+      s
+        ..play(Sfx.wrong)
+        ..play(Sfx.good)
+        ..play(Sfx.win)
+        ..play(Sfx.win);
+      expect(player.played, [Sfx.wrong, Sfx.good, Sfx.win, Sfx.win2]);
+    });
+
+    test('chaque bruitage a son fichier', () {
+      for (final s in Sfx.values) {
+        expect(File('assets/sounds/${s.name}.wav').existsSync(), isTrue, reason: s.name);
+      }
     });
 
     test('coupés dans les réglages ou volume à zéro : silence', () {

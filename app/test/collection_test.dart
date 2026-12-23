@@ -300,7 +300,7 @@ void main() {
     await t.pumpWidget(MangaApp(data: d));
     await t.tap(find.byTooltip('Profil'));
     await t.pumpAndSettle();
-    expect(find.byType(KanjiStamp, skipOffstage: false), findsNWidgets(8));
+    expect(find.byType(KanjiStamp, skipOffstage: false), findsNothing); // dans Révision
     await t.scrollUntilVisible(find.textContaining('Badges · 1 / 39'), 200, scrollable: find.byType(Scrollable).last);
     await t.pumpAndSettle();
     await t.tap(find.text('Tout voir →').last);

@@ -19,6 +19,7 @@ import '../engine.dart';
 import '../local/local_engine.dart';
 import '../reading.dart';
 import '../settings.dart';
+import '../sounds.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
 import '../word_view.dart';
@@ -294,6 +295,7 @@ class _SentenceSheetState extends State<_SentenceSheet> {
                       now: DateTime.now().toUtc(),
                     );
                     saveVocab(vocab);
+                    sounds.play(Sfx.learned);
                     setSheetState(() {});
                   },
           );
