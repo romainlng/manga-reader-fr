@@ -37,7 +37,7 @@ class _RevisionScreenState extends State<RevisionScreen> {
   void _startCourse() {
     final data = widget.data;
     final now = DateTime.now().toUtc();
-    Widget kana(BuildContext _) => ReviewScreen(deck: data.deck);
+    Widget kana(BuildContext _) => ReviewScreen(deck: data.deck, confusions: data.confusions);
     if (data.vocab.dueNow(now, fromCourse: true).isEmpty) {
       _push(Builder(builder: kana));
       return;

@@ -449,11 +449,35 @@ En échange, quand le caractère est décalé, un autre de ses traits passe un p
 plus souvent pour le bon : 2,3 % des cas pour les kana (0,8 % avant), 5,0 % pour
 les kanji (1,8 % avant). Les deux points de ゛ sont acceptés dans les deux ordres.
 Moins de 0,1 % des traits à l'envers sont acceptés.
+
+*Longs traits courbes.* De vrais tracés (relevés sur une photo de mes notes,
+`test/romain_strokes.dart`) ont montré ce que la simulation ratait : み et ぬ bien
+écrits étaient refusés. Comparer point à point suppose que chaque partie du trait
+occupe la même part de la longueur ; une boucle un peu plus grande décale tout le
+reste. Ces traits ont donc droit à une comparaison **élastique** (déformation
+temporelle dynamique, ou DTW), qui cherche la meilleure correspondance entre les
+deux lignes. En contrepartie, un tracé plus proche d'un caractère voisin est
+refusé et nommé : « Là, tu écris め ».
+*Mesure* : les 5 tracés relevés passent (2 sur 5 avant). Sur une écriture simulée
+plus réaliste (proportions, inclinaison, boucles ; `test/handwriting.dart`), les
+kana passent de 97,8 à 99,3 % acceptés et les kanji de 98,2 à 98,5 %. Sur 14 cas
+de sosies (め pour ぬ, ろ pour る, ツ pour シ…), le mauvais caractère est accepté dans
+0 à 2 % des essais, sauf れ écrit pour わ ou ね (7 à 10 %).
+
 L'ordre est tiré au hasard en évitant les enchaînements déjà vus.
 
 **Randori.** Un entraînement libre, au hasard et sans fin, sur les hiragana, les
 katakana, les kanji de base ou toute la collection (`randori.dart`). Il ne
 modifie pas le calendrier de FSRS.
+
+**Kana confondus.** Vus un par un, deux sosies semblent connus ; il faut les
+voir ensemble. L'appli retient le kana répondu à la place du bon, au clavier ou au
+tracé (`confusions.dart`). Une confusion compte 4 points, une bonne réponse en
+retire 1 ; à 6, donc à la deuxième confusion rapprochée, un **face-à-face** s'ouvre
+(`screens/duel_screen.dart`) : les deux côte à côte avec ce qui les distingue, puis
+des questions dans le désordre, lecture et écriture, jusqu'à deux tours de suite
+sans faute. Les groupes de sosies appris se lancent aussi à la main, dans Hiragana
+et Katakana. FSRS n'est pas touché.
 
 **Historique.** Chaque jour prend une des 3 couleurs selon le nombre de cartes
 revues : moins de 15, de 15 à 39, 40 et plus (`progress.dart`).

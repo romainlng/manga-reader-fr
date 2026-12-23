@@ -5,9 +5,13 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kana_app/confusions.dart';
 import 'package:kana_app/course/kanji_lessons.dart';
 import 'package:kana_app/kana_data.dart';
 import 'package:kana_app/strokes.dart';
+
+import 'handwriting.dart';
+import 'romain_strokes.dart';
 
 void main() {
   final book = StrokeBook(ByteData.sublistView(File('assets/strokes/kanjivg.bin').readAsBytesSync()));
@@ -108,6 +112,54 @@ void main() {
       expect(s.backwards, lessThan(0.01));
     });
   }
+
+  test('les vrais tracés de Romain sont acceptés, et refusés à l’envers', () {
+    for (final (char, i, drawn) in romainStrokes) {
+      final strokes = book.of(char)!, p = fitted(drawn, strokes[i].points);
+      expect(judgeStroke(p, strokes, i), StrokeVerdict.good, reason: char);
+      expect(judgeStroke(p.reversed.toList(), strokes, i), StrokeVerdict.reversed, reason: char);
+      expect(writtenInstead(p, strokes, i, {for (final c in rivalsOf(char)) c: book.of(c)!}), isNull, reason: char);
+    }
+  });
+
+  test('une écriture personnelle passe, un sosie non', () {
+    final r = math.Random(3);
+    for (final (name, chars) in [('kana', kana), ('kanji', kanji)]) {
+      var total = 0, good = 0;
+      for (var round = 0; round < 12; round++) {
+        for (final char in chars) {
+          final strokes = book.of(char)!, hand = Hand(r);
+          final rivals = {for (final c in rivalsOf(char)) c: book.of(c)!};
+          for (var i = 0; i < strokes.length; i++) {
+            final p = hand.write(strokes[i].points);
+            total++;
+            if (judgeStroke(p, strokes, i) == StrokeVerdict.good && writtenInstead(p, strokes, i, rivals) == null) good++;
+          }
+        }
+      }
+      // ignore: avoid_print
+      print('$name, écriture personnelle : ${(100 * good / total).toStringAsFixed(1)} % acceptés');
+      expect(good / total, greaterThan(name == 'kana' ? 0.97 : 0.94));
+    }
+    // (demandé, écrit à la place, numéro du trait)
+    for (final (asked, written, i) in [
+      ('ぬ', 'め', 1), ('め', 'ぬ', 1), ('る', 'ろ', 0), ('ろ', 'る', 0), ('ね', 'わ', 1), ('わ', 'ね', 1),
+      ('れ', 'わ', 1), ('わ', 'れ', 1), ('ね', 'れ', 1), ('れ', 'ね', 1), ('シ', 'ツ', 2), ('ツ', 'シ', 2),
+      ('ソ', 'ン', 1), ('ン', 'ソ', 1),
+    ]) {
+      final strokes = book.of(asked)!;
+      var passed = 0, named = 0;
+      for (var k = 0; k < 200; k++) {
+        final p = Hand(r).write(book.of(written)![i].points);
+        final instead = writtenInstead(p, strokes, i, {for (final c in rivalsOf(asked)) c: book.of(c)!});
+        if (instead == written) named++;
+        if (instead == null && judgeStroke(p, strokes, i) == StrokeVerdict.good) passed++;
+      }
+      // ignore: avoid_print
+      print('$written écrit pour $asked : accepté ${passed / 2} %, reconnu ${named / 2} %');
+      expect(passed, lessThan(30), reason: '$written pour $asked');
+    }
+  });
 
   test('place très décalée : acceptée ; mais 土 n’est pas 士, 未 n’est pas 末', () {
     final tree = book.of('木')!;

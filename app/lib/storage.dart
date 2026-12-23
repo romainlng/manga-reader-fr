@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'achievements.dart';
+import 'confusions.dart';
 import 'course/course_progress.dart';
 import 'course/grammar.dart';
 import 'deck.dart';
@@ -130,4 +131,23 @@ Future<Achievements> loadAchievements() async {
 Future<void> saveAchievements(Achievements achievements) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(_achievementsKey, jsonEncode(achievements.toJson()));
+}
+
+const String _confusionsKey = 'confusions_v1';
+
+Future<Confusions> loadConfusions() async {
+  final prefs = await SharedPreferences.getInstance();
+  final text = prefs.getString(_confusionsKey);
+  if (text == null) return Confusions();
+  try {
+    return Confusions.fromJson(jsonDecode(text) as Map<String, dynamic>);
+  } catch (e) {
+    debugPrint('Confusions illisibles, on repart de zéro : $e');
+    return Confusions();
+  }
+}
+
+Future<void> saveConfusions(Confusions confusions) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_confusionsKey, jsonEncode(confusions.toJson()));
 }

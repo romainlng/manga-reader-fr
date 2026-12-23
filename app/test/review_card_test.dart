@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fsrs/fsrs.dart' show Rating;
+import 'package:kana_app/confusions.dart';
 import 'package:kana_app/deck.dart';
 import 'package:kana_app/review_screen.dart';
 import 'package:kana_app/strokes.dart';
@@ -144,7 +145,7 @@ void main() {
   testWidgets('kana : écriture guidée, puis lecture au clavier avec faute de frappe', (t) async {
     final deck = Deck()..introduceNextRow(DateTime.now().toUtc());
     deck.cards.removeWhere((id, _) => id > 0); // seulement あ
-    await open(t, ReviewScreen(deck: deck));
+    await open(t, ReviewScreen(deck: deck, confusions: Confusions()));
     for (var i = 0; i < 3; i++) {
       await trace(t, 'あ', i);
     }
@@ -156,11 +157,11 @@ void main() {
     await t.tap(find.text('Suivant'));
     await t.pumpAndSettle();
     deck.cards[0]!.due = DateTime.utc(2020);
-    await open(t, ReviewScreen(key: UniqueKey(), deck: deck));
+    await open(t, ReviewScreen(key: UniqueKey(), deck: deck, confusions: Confusions()));
     await t.enterText(find.byType(TextField), 'o');
     await t.tap(find.text('Valider'));
     await t.pumpAndSettle();
-    expect(find.text('Tu as écrit « o »'), findsOneWidget);
+    expect(find.text('Tu as écrit « o », c’est お'), findsOneWidget);
     await t.tap(find.text('Faute de frappe'));
     await t.pumpAndSettle();
     expect(find.text('Correct !'), findsOneWidget);
@@ -191,7 +192,7 @@ void main() {
         }
         t.view.viewInsets = FakeViewPadding(bottom: 280 * t.view.devicePixelRatio);
         addTearDown(t.view.resetViewInsets);
-        await open(t, ReviewScreen(key: UniqueKey(), deck: kana), size: size);
+        await open(t, ReviewScreen(key: UniqueKey(), deck: kana, confusions: Confusions()), size: size);
         expect(find.byType(TextField), findsOneWidget);
       });
     }
@@ -245,13 +246,13 @@ void main() {
     await t.pumpAndSettle();
     await shot('6');
     final kana = Deck()..introduceNextRow(DateTime.now().toUtc());
-    await open(t, ReviewScreen(key: UniqueKey(), deck: kana));
+    await open(t, ReviewScreen(key: UniqueKey(), deck: kana, confusions: Confusions()));
     await shot('7');
     for (final k in kana.dueNow(DateTime.now().toUtc())) {
       kana.review(k, true, DateTime.now().toUtc());
       kana.cards[k.id]!.due = DateTime.utc(2020);
     }
-    await open(t, ReviewScreen(key: UniqueKey(), deck: kana));
+    await open(t, ReviewScreen(key: UniqueKey(), deck: kana, confusions: Confusions()));
     await shot('8');
   });
 }
