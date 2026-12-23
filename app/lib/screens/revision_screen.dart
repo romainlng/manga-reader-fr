@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
 import '../progress.dart';
+import '../randori.dart';
 import '../review_screen.dart';
 import '../ui/cartoon.dart';
 import '../ui/blob_ring.dart';
@@ -15,6 +16,7 @@ import '../vocab_screen.dart';
 import 'collection_screen.dart';
 import 'history_screen.dart';
 import 'kanji_screen.dart';
+import 'randori_screen.dart';
 
 class RevisionScreen extends StatefulWidget {
   const RevisionScreen({super.key, required this.data});
@@ -158,6 +160,8 @@ class _RevisionScreenState extends State<RevisionScreen> {
                     _Count(data.deck.cards.length, 'kana', Pastel.sky),
                   ],
                 ),
+                const SizedBox(height: 14),
+                RandoriButton(kanjiDrills(data)),
               ],
             ),
           ),

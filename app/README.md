@@ -14,7 +14,7 @@ L'appli a 4 onglets, dans une barre qui flotte en bas de l'écran :
   leçons, puis kana) et ta collection (voir « Ma collection »).
 - **Cours** : premiers pas, leçons de hiragana et de katakana (rangée par
   rangée), et les 80 premiers kanji en 10 leçons (voir « Les cours »).
-- **Profil** : pseudo, chiffres, derniers kanji appris, 6 derniers badges (sur 39). La roue ⚙ ouvre les Réglages (thème
+- **Profil** : pseudo, chiffres, 6 derniers badges (sur 39). La roue ⚙ ouvre les Réglages (thème
   clair / sombre / auto, furigana, traduction visible ou cachée, serveur).
 
 Les pages restent sur le téléphone (dossier privé de l'appli), jamais sur
@@ -53,6 +53,9 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/screens/reader_screen.dart` | lecture d'une page : bulles, choix de la page au doigt, pages suivantes |
 | `lib/screens/bubble_panel.dart` | le panneau d'une bulle : phrase, Mots / Kanji / Grammaire |
 | `lib/screens/revision_screen.dart` | onglet Révision (série, cartes du jour, collection) |
+| `lib/schedule.dart` | quand une carte revient (FSRS, 2e passage dans les 24 h) et dans quel ordre |
+| `lib/ui/question_cards.dart` | une question sur un kana ou un mot, commune aux révisions et au Randori |
+| `lib/randori.dart`, `lib/screens/randori_screen.dart` | l'entraînement sans fin |
 | `lib/screens/course_screen.dart` | onglet Cours (premiers pas, kana, 10 leçons de kanji) |
 | `lib/screens/kana_course_screen.dart` | leçons de kana : les rangées d'une écriture, puis une rangée (kana, romaji, mot d'exemple) |
 | `lib/screens/kanji_lesson_screen.dart` | une leçon de kanji : 8 fiches puis un quiz |
@@ -162,6 +165,15 @@ qui le contiennent. Les 80 kanji du cours ont un mode d'emploi écrit à la main
 (`lib/course/kanji_notes.dart`, lectures comparées à celles de Sudachi) ; pour les
 autres, il est déduit de tes mots et du dictionnaire, donc plus général.
 
+## Randori
+
+L'entraînement au hasard et sans fin (au judo, le randori est le combat libre).
+Le bouton est dans Hiragana, Katakana, Premiers kanji et Ma collection ; il ne
+demande que ce que tu as déjà appris. Toutes les cartes passent une fois dans le
+désordre, puis on mélange à nouveau ; une carte ratée revient 3 cartes plus tard
+(`lib/randori.dart`). Rien n'est enregistré : ni calendrier FSRS, ni série de
+jours.
+
 ## Icône
 
 Un seul trait, en léger dégradé de rose sur bleu ciel, d'après un croquis : la
@@ -195,8 +207,9 @@ de la licence à côté de chaque police) :
    (combien de jours le souvenir tient), une difficulté et une date
    d'échéance.
 3. **Une réponse juste** compte comme `Good`, une fausse comme `Again`. FSRS
-   calcule la nouvelle échéance : 1 puis 10 minutes pour une carte nouvelle,
-   puis des jours, de plus en plus espacés, réglés pour 90 % de chances de
+   calcule la nouvelle échéance. Un kana tout juste appris revient d'abord une
+   fois à 18 h, ou le lendemain à 8 h s'il est plus de 15 h (`secondLook`, dans
+   `lib/schedule.dart`) ; ensuite ce sont des jours, de plus en plus espacés, réglés pour 90 % de chances de
    s'en souvenir.
 4. **« Faute de frappe »** annule le `Again` et le remplace par un `Good`.
 5. **Chaque réponse est sauvegardée** (paquet et journal des révisions) : le

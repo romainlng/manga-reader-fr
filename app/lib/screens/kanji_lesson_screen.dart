@@ -2,6 +2,9 @@
 // d'exemple), puis un petit quiz (sens du kanji, lecture du mot). Une
 // réponse fausse revient à la fin du quiz.
 //
+// Une leçon déjà terminée se rouvre quand on veut : deux boutons en haut
+// mènent directement aux fiches ou au quiz.
+//
 // À la fin : la leçon est notée terminée (les 8 kanji passent au vert dans
 // les bulles et les histoires) et les 8 mots d'exemple rejoignent la
 // collection, pour être révisés avec les autres mots (FSRS).
@@ -39,6 +42,9 @@ class _KanjiLessonScreenState extends State<KanjiLessonScreen> {
   bool _finished = false;
   int _wordsAdded = 0;
 
+  /// Déjà terminée une fois : on circule librement.
+  late final bool _again = widget.data.course.done.contains(widget.lesson);
+
   void _startQuiz() {
     final quiz = buildQuiz(widget.lesson, widget.random ?? math.Random());
     setState(() {
@@ -46,6 +52,8 @@ class _KanjiLessonScreenState extends State<KanjiLessonScreen> {
       _questionCount = quiz.length;
       _q = 0;
       _picked = null;
+      _firstTry = 0;
+      _missed.clear();
     });
   }
 
@@ -94,7 +102,7 @@ class _KanjiLessonScreenState extends State<KanjiLessonScreen> {
     }
     await saveVocab(data.vocab);
     if (mounted) {
-      sounds.play(Sfx.win);
+      sounds.play(Sfx.lesson);
       setState(() {
         _finished = true;
         _wordsAdded = added;
@@ -114,7 +122,29 @@ class _KanjiLessonScreenState extends State<KanjiLessonScreen> {
     }
     return Scaffold(
       appBar: AppBar(title: Text('Leçon ${widget.lesson + 1} · ${_lesson.title}')),
-      body: Halftone(child: SafeArea(top: false, child: body)),
+      body: Halftone(
+        child: SafeArea(
+          top: false,
+          child: !_again || _finished
+              ? body
+              : Column(
+                  children: [
+                    StepPills(
+                      const ['Fiches', 'Quiz'],
+                      selected: _quiz == null ? 0 : 1,
+                      color: Pastel.mint,
+                      onSelected: (i) => i == 1
+                          ? _startQuiz()
+                          : setState(() {
+                              _quiz = null;
+                              _card = 0;
+                            }),
+                    ),
+                    Expanded(child: body),
+                  ],
+                ),
+        ),
+      ),
     );
   }
 

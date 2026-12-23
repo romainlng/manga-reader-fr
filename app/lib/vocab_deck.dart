@@ -1,9 +1,11 @@
 // Le paquet de vocabulaire : les mots ajoutés depuis une bulle de manga.
 //
-// Même planificateur FSRS-6 que les kana (deck.dart). Dart pur, testé par
+// Mêmes règles de révision que les kana (schedule.dart). Dart pur, testé par
 // test/vocab_deck_test.dart. Toutes les dates sont en UTC (exigence de fsrs).
 
 import 'package:fsrs/fsrs.dart';
+
+import 'schedule.dart';
 
 /// Ce qu'on retient d'un mot pour la carte de révision.
 class VocabWord {
@@ -55,12 +57,6 @@ class VocabDeck {
         cards = cards ?? {},
         logs = logs ?? [];
 
-  final Scheduler scheduler = Scheduler(
-    desiredRetention: 0.9,
-    learningSteps: const [Duration(minutes: 1), Duration(minutes: 10)],
-    relearningSteps: const [Duration(minutes: 10)],
-  );
-
   final Map<int, VocabWord> words;
   final Map<int, Card> cards;
   final List<ReviewLog> logs;
@@ -86,22 +82,24 @@ class VocabDeck {
     return v;
   }
 
-  /// Les mots à réviser maintenant, les plus en retard d'abord. [fromCourse] :
-  /// seulement ceux des cours (true) ou seulement ceux de tes lectures (false).
-  List<VocabWord> dueNow(DateTime now, {bool? fromCourse}) {
-    final due = cards.values.where((c) => !c.due.isAfter(now)).toList()..sort((a, b) => a.due.compareTo(b.due));
-    return [
-      for (final c in due)
-        if (fromCourse == null || words[c.cardId]!.fromCourse == fromCourse) words[c.cardId]!,
-    ];
-  }
+  /// Les mots à réviser maintenant. [fromCourse] : seulement ceux des cours
+  /// (true) ou seulement ceux de tes lectures (false).
+  List<VocabWord> dueNow(DateTime now, {bool? fromCourse}) => [
+        for (final c in cards.values)
+          if (!c.due.isAfter(now) && (fromCourse == null || words[c.cardId]!.fromCourse == fromCourse))
+            words[c.cardId]!,
+      ];
+
+  /// Les mêmes, dans l'ordre où les demander : mélangés (voir [mixed]).
+  List<VocabWord> series(DateTime now, {bool? fromCourse}) => [
+        for (final id in mixed([for (final w in dueNow(now, fromCourse: fromCourse)) w.id], [for (final l in logs) l.cardId]))
+          words[id]!,
+      ];
 
   void review(VocabWord w, bool remembered, DateTime now) {
-    final result = scheduler.reviewCard(
-        cards[w.id]!, remembered ? Rating.good : Rating.again,
-        reviewDateTime: now);
+    final result = answerCard(cards[w.id]!, remembered, now);
     cards[w.id] = result.card;
-    logs.add(result.reviewLog);
+    logs.add(result.log);
   }
 
   /// Combien de fois ce mot a été révisé.

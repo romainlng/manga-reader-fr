@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fsrs/fsrs.dart' show Rating;
 import 'package:kana_app/deck.dart';
 import 'package:kana_app/review_screen.dart';
 import 'package:kana_app/strokes.dart';
@@ -57,7 +58,7 @@ void main() {
     return deck;
   }
 
-  testWidgets('premier passage : on suit le modèle, puis « Suivant »', (t) async {
+  testWidgets('premier passage : on suit le modèle, puis on réécrit aussitôt de tête', (t) async {
     final deck = one('木', 'き', 'l’arbre');
     await open(t, VocabScreen(vocab: deck));
     expect(find.text('Trait 1 sur 4'), findsOneWidget);
@@ -65,10 +66,38 @@ void main() {
       await trace(t, '木', i);
     }
     expect(find.text('Voilà, tu l’as tracé !'), findsOneWidget);
+    expect(find.text('Suivant'), findsNothing); // pas moyen de sauter l'étape
+    await t.tap(find.text('Maintenant, de tête'));
+    await t.pumpAndSettle();
+    expect(find.text('À toi, de tête'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await trace(t, '木', i);
+    }
     await t.tap(find.text('Suivant'));
     await t.pumpAndSettle();
-    expect(deck.logs.length, 1);
+    expect(deck.logs.single.rating, Rating.good);
     expect(find.text('Tout est revu !'), findsOneWidget);
+    expect(find.textContaining('1 carte revient'), findsOneWidget);
+  });
+
+  testWidgets('premier passage raté de tête : revoir le modèle, ou carte à revoir vite', (t) async {
+    final deck = one('木', 'き', 'l’arbre');
+    await open(t, VocabScreen(vocab: deck));
+    Future<void> tap(String label) async {
+      await t.tap(find.text(label));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Passer le tracé');
+    await tap('Maintenant, de tête');
+    await tap('Je ne sais plus');
+    await tap('Revoir le modèle');
+    expect(find.text('Écriture · nouveau'), findsOneWidget);
+    await tap('Passer le tracé');
+    await tap('Maintenant, de tête');
+    await tap('Je ne sais plus');
+    await tap('Suivant');
+    expect(deck.logs.single.rating, Rating.again);
   });
 
   testWidgets('écriture : un trait à l’envers est refusé, le mot se finit', (t) async {
@@ -116,6 +145,11 @@ void main() {
     final deck = Deck()..introduceNextRow(DateTime.now().toUtc());
     deck.cards.removeWhere((id, _) => id > 0); // seulement あ
     await open(t, ReviewScreen(deck: deck));
+    for (var i = 0; i < 3; i++) {
+      await trace(t, 'あ', i);
+    }
+    await t.tap(find.text('Maintenant, de tête'));
+    await t.pumpAndSettle();
     for (var i = 0; i < 3; i++) {
       await trace(t, 'あ', i);
     }

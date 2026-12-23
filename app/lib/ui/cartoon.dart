@@ -1045,6 +1045,37 @@ class KanjiChip extends StatelessWidget {
   }
 }
 
+/// Les étapes d'un cours déjà terminé : toucher en ouvre une. La toucher à
+/// nouveau ne fait rien.
+class StepPills extends StatelessWidget {
+  const StepPills(this.labels, {super.key, required this.selected, required this.color, required this.onSelected});
+
+  final List<String> labels;
+  final int selected;
+  final Color color;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
+    child: Row(
+      spacing: 8,
+      children: [
+        for (final (i, label) in labels.indexed)
+          FilterPill(
+            label: label,
+            selected: i == selected,
+            color: color,
+            onTap: () {
+              if (i != selected) onSelected(i);
+            },
+          ),
+      ],
+    ),
+  );
+}
+
 /// Pastille de filtre (« Tous », « En cours »…) : nette, sans trait dessiné.
 class FilterPill extends StatelessWidget {
   const FilterPill({

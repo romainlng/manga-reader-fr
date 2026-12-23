@@ -36,6 +36,7 @@ import '../local/local_engine.dart';
 import '../reading.dart';
 import '../settings.dart';
 import '../settings_screen.dart';
+import '../sounds.dart';
 import '../storage.dart';
 import '../ui/cartoon.dart';
 import '../ui/text_prompt.dart';
@@ -320,6 +321,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       now: DateTime.now().toUtc(),
     );
     saveVocab(widget.data.vocab);
+    if (added != null) sounds.play(Sfx.learned);
     return added != null;
   }
 
