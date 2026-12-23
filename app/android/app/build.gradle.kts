@@ -15,7 +15,10 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "io.github.romainlng.kana_app"
-    compileSdk = flutter.compileSdkVersion
+    // 37 (au lieu de 36, la valeur de Flutter) : exigé par receive_sharing_intent
+    // 1.9. Ne change que les API visibles à la compilation ; targetSdk, qui
+    // règle le comportement de l'appli sur le téléphone, reste celui de Flutter.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

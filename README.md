@@ -416,6 +416,21 @@ Tofugu et WaniKani (CC BY-SA 4.0). Il se tait quand le téléphone est en
 silencieux. Tout se coupe et se règle dans les
 Réglages.
 
+**Importer un manga.** Le « + » de la Bibliothèque ouvre le sélecteur de
+fichiers d'Android. On peut aussi « Ouvrir avec Yonde » un fichier, ou le
+partager à Yonde depuis une autre appli (Fichiers, Drive, navigateur). Formats
+lus (`lib/import/`) : **PDF** (chaque page rendue par PDFium à 2 000 px de
+large, puis JPEG), **CBZ / ZIP** et **CBT / TAR** (les images de l'archive, en
+ordre naturel : page2 avant page10), **EPUB à pages images** (l'ordre de la
+« spine » du livre, pas celui des noms) et les images seules. Le format est
+reconnu par les premiers octets du fichier, pas par son nom. Le titre et le
+tome sont devinés d'après le nom (« ワンピース 第3巻.cbz » → ワンピース, tome 3) ;
+chaque fichier devient un tome, et les tomes d'un même titre se rangent seuls
+dans un dossier. Refusés avec une explication : Kindle (AZW, KFX, MOBI), EPUB
+chiffré (DRM) : Yonde ne contourne aucune protection ; RAR (.cbr) et 7z (.cb7),
+pas encore lus. Les pages sont lues une à une : un tome de 200 pages ne tient
+jamais en entier en mémoire.
+
 **Sauvegarde.** Désinstaller l'appli efface tout. Les Réglages enregistrent donc
 la progression (cartes FSRS, mots, cours, badges, réglages) dans un fichier JSON,
 et la reprennent (`backup.dart`). Le fichier est relu en entier avant de
@@ -619,6 +634,9 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [transformers](https://github.com/huggingface/transformers) (Hugging Face) + [SentencePiece](https://github.com/google/sentencepiece) | Faire tourner les modèles | Apache-2.0 | Garder l'avis de licence |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) + [flutter_onnxruntime](https://pub.dev/packages/flutter_onnxruntime) | Modèles sur le téléphone (v2) | MIT | Garder l'avis de licence |
 | [sqflite](https://pub.dev/packages/sqflite) | Dictionnaire SQLite sur le téléphone (v2) | BSD-2 | Garder l'avis de licence |
+| [PDFium](https://pdfium.googlesource.com/pdfium/) + [pdfrx](https://pub.dev/packages/pdfrx) | Lire les PDF importés | BSD-3 (PDFium), MIT (pdfrx) | Garder l'avis de licence (`assets/legal/pdfium.txt`) |
+| [archive](https://pub.dev/packages/archive) + [image](https://pub.dev/packages/image) | Ouvrir CBZ, ZIP, TAR, EPUB ; compresser les pages des PDF | MIT | Garder l'avis de licence |
+| [receive_sharing_intent](https://pub.dev/packages/receive_sharing_intent) | Recevoir un fichier partagé par une autre appli | Apache-2.0 | Garder l'avis de licence |
 | [Aozora Bunko](https://www.aozora.gr.jp) | Contes du domaine public (catalogue) | Domaine public | On garde la notice de fin (édition source, bénévoles), visible dans « Crédits » |
 | Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yonde » |
 | Listes JLPT N5/N4 de [Jonathan Waller](https://www.tanos.co.uk/jlpt/) (version CSV [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list)) | Mots du cours de grammaire | CC BY | Créditer l'auteur (`course/LICENCE.md`) |

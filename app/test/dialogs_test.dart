@@ -38,8 +38,9 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final data = emptyData();
     await tester.pumpWidget(MangaApp(data: data));
-    await tester.tap(find.byTooltip('Importer ou scanner une page'));
+    await tester.tap(find.byTooltip('Importer un manga'));
     await tester.pumpAndSettle();
+    expect(find.text('Importer un fichier'), findsOneWidget); // PDF, CBZ, EPUB…
     await tester.tap(find.text('Nouveau manga'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Dandadan');

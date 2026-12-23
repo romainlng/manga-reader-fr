@@ -1,7 +1,7 @@
 // Onglet Bibliothèque : tes mangas en couvertures, rangés ou non dans des
 // dossiers. Toucher un manga ouvre la lecture, toucher un dossier montre ses
-// tomes, un appui long ouvre le menu ; le « + » photographie ou importe des
-// pages.
+// tomes, un appui long ouvre le menu ; le « + » importe un fichier (PDF, CBZ,
+// EPUB…), des images ou une photo.
 //
 // Les pages restent sur le téléphone (voir page_files.dart).
 
@@ -60,6 +60,20 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
             ),
             const SizedBox(height: 14),
             CartoonButton(
+              label: 'Importer un fichier',
+              icon: Icons.file_open_outlined,
+              color: Pastel.yellow,
+              onPressed: () => Navigator.pop(context, _file),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+              child: Text(
+                'PDF, CBZ, ZIP, EPUB ou images. Chaque fichier devient un tome.',
+                style: TextStyle(color: c.mute, fontSize: 13),
+              ),
+            ),
+            const SizedBox(height: 12),
+            CartoonButton(
               label: 'Nouveau manga',
               icon: Icons.add,
               color: Pastel.pink,
@@ -97,10 +111,12 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
       if (m != null) await addPages(m);
     } else if (choice == _folder) {
       await newFolder();
+    } else if (choice == _file) {
+      await importFiles();
     }
   }
 
-  static const _new = 'nouveau', _folder = 'dossier';
+  static const _new = 'nouveau', _folder = 'dossier', _file = 'fichier';
 
   Future<void> _openFolder(MangaFolder folder) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FolderScreen(data: data, folder: folder)));
@@ -129,7 +145,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
           leading: [
             SquareIconButton(
               icon: Icons.add,
-              tooltip: 'Importer ou scanner une page',
+              tooltip: 'Importer un manga',
               color: Pastel.pink,
               onPressed: _add,
             ),
@@ -155,8 +171,8 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 0),
             child: CartoonBox(
               child: Text(
-                'Ta bibliothèque est vide.\nTouche « + » pour photographier une page de ton manga '
-                'ou importer des captures. Les pages restent sur ton téléphone.\n'
+                'Ta bibliothèque est vide.\nTouche « + » pour importer ton manga : un fichier PDF, CBZ ou EPUB, '
+                'des captures d’écran ou des photos. Les pages restent sur ton téléphone.\n'
                 'Pour commencer sans ton manga : touche l’étagère verte en haut à droite, le catalogue gratuit.',
                 style: TextStyle(color: c.ink, fontSize: 15, height: 1.4),
               ),
@@ -187,7 +203,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
           ),
         ],
         Padding(
-          // Sans manga, la case « Scanner une page » suit l'encadré explicatif :
+          // Sans manga, la case « Ajouter un manga » suit l'encadré explicatif :
           // on les écarte bien.
           padding: EdgeInsets.fromLTRB(18, all.isEmpty ? 36 : 0, 18, 0),
           child: GridView.count(
@@ -209,7 +225,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
                   )
                 else if (item is Manga)
                   MangaTile(manga: item, onTap: () => openManga(item), onLongPress: () => mangaOptions(item)),
-              AddTile(label: 'Scanner\nune page', onTap: _add),
+              AddTile(label: 'Ajouter\nun manga', onTap: _add),
             ],
           ),
         ),

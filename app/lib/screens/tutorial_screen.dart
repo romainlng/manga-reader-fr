@@ -41,7 +41,7 @@ const _steps = [
   _Step(
     Pastel.yellow,
     'Lis ton manga',
-    'Touche « + » pour photographier une page, puis touche une bulle : mots, lectures et sens s’affichent. '
+    'Touche « + » pour importer ton manga (PDF, CBZ, EPUB, images), puis touche une bulle : mots, lectures et sens s’affichent. '
         'Ajoute les mots qui te plaisent.',
     TabIcon.library,
   ),
