@@ -56,7 +56,7 @@ class _FolderScreenState extends State<FolderScreen> with MangaActions {
                 actions: [SquareIconButton(icon: Icons.more_horiz, tooltip: 'Options du dossier', onPressed: _options)],
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
                 child: Text(
                   '${tomes.length} tome${tomes.length > 1 ? 's' : ''} · $pages page${pages > 1 ? 's' : ''}',
                   textAlign: TextAlign.center,
@@ -65,19 +65,12 @@ class _FolderScreenState extends State<FolderScreen> with MangaActions {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: GridView.count(
-                  crossAxisCount: 3,
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 18,
-                  crossAxisSpacing: 14,
-                  childAspectRatio: 0.56,
+                child: BookGrid(
                   children: [
                     for (final m in tomes)
                       MangaTile(
                         manga: m,
-                        inFolder: true,
+                        folder: widget.folder,
                         onTap: () => openManga(m),
                         onLongPress: () => mangaOptions(m),
                       ),

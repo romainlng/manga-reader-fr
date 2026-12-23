@@ -89,6 +89,7 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
       confirm: 'Créer',
       fields: [
         promptField(label: 'Titre', initial: folder?.name ?? ''),
+        promptField(label: 'Titre japonais (facultatif)', initial: folder?.nameJa ?? ''),
         promptField(
           label: 'Tome',
           initial: '${tomes.isEmpty ? 1 : tomes.last.volume + 1}',
@@ -97,7 +98,8 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
       ],
     );
     if (values == null) return null;
-    final m = library.add(values[0], volume: int.tryParse(values[1]) ?? 1, now: DateTime.now().toUtc());
+    final m = library.add(values[0], volume: int.tryParse(values[2]) ?? 1, now: DateTime.now().toUtc())
+      ..titleJa = _orNull(values[1]);
     m.folderId = (folder ?? library.folders.where((f) => sameTitle(f.name, m.title)).firstOrNull)?.id;
     await saveAndRefresh();
     return m;
@@ -207,12 +209,14 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
           title: 'Renommer',
           fields: [
             promptField(label: 'Titre', initial: manga.title),
+            promptField(label: 'Titre japonais (facultatif)', initial: manga.titleJa ?? ''),
             promptField(label: 'Tome', initial: '${manga.volume}', keyboard: TextInputType.number),
           ],
         );
         if (values == null) return;
         if (values[0].isNotEmpty) manga.title = values[0];
-        manga.volume = int.tryParse(values[1]) ?? manga.volume;
+        manga.titleJa = _orNull(values[1]);
+        manga.volume = int.tryParse(values[2]) ?? manga.volume;
         await saveAndRefresh();
       case 'delete':
         final ok = await confirmDelete(
@@ -285,7 +289,7 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
                         CheckboxListTile(
                           value: picked.contains(m.id),
                           onChanged: (v) => setSheet(() => v! ? picked.add(m.id) : picked.remove(m.id)),
-                          secondary: MiniCover(child: CoverFace.manga(m, titleSize: 8)),
+                          secondary: MiniCover(child: CoverFace.manga(m, folder: folder, titleSize: 8)),
                           title: Text(m.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text('Tome ${m.volume}'),
                         ),
@@ -353,15 +357,18 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
         await saveAndRefresh();
         await deleteCover(old);
       case 'rename':
-        final name = (await showTextPrompt(
+        final values = await showTextPrompt(
           context,
           title: 'Renommer',
-          fields: [promptField(initial: folder.name)],
-        ))?.single;
-        if (name != null && name.isNotEmpty) {
-          folder.name = name;
-          await saveAndRefresh();
-        }
+          fields: [
+            promptField(label: 'Titre', initial: folder.name),
+            promptField(label: 'Titre japonais (facultatif)', initial: folder.nameJa ?? ''),
+          ],
+        );
+        if (values == null) return false;
+        if (values[0].isNotEmpty) folder.name = values[0];
+        folder.nameJa = _orNull(values[1]);
+        await saveAndRefresh();
       case 'delete':
         // Rien n'est perdu (les tomes restent) : pas de confirmation.
         library.removeFolder(folder.id);
@@ -393,6 +400,8 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
     return (path: await saveCover(await file.readAsBytes()));
   }
 }
+
+String? _orNull(String s) => s.isEmpty ? null : s;
 
 /// Même manga ? « One Piece » = « one piece » = « One Piece 3 » = « One Piece T3 ».
 bool sameTitle(String a, String b) => _bareTitle(a) == _bareTitle(b);

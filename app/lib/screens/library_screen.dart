@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_data.dart';
 import '../library.dart';
+import '../ui/book.dart';
 import '../ui/cartoon.dart';
 import '../ui/covers.dart';
 import '../ui/drawings.dart' show ShelfIcon;
@@ -93,7 +94,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
               for (final m in library.recent)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: MiniCover(child: CoverFace.manga(m, titleSize: 8)),
+                  leading: MiniCover(child: CoverFace.manga(m, folder: library.folderOf(m), titleSize: 8)),
                   title: Text(m.title, style: const TextStyle(fontWeight: FontWeight.w800)),
                   subtitle: Text('Tome ${m.volume} · ${m.pages.length} pages'),
                   onTap: () => Navigator.pop(context, m),
@@ -146,7 +147,6 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
             SquareIconButton(
               icon: Icons.add,
               tooltip: 'Importer un manga',
-              color: Pastel.pink,
               onPressed: _add,
             ),
           ],
@@ -155,7 +155,6 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
             SquareIconButton(
               drawing: const ShelfIcon(),
               tooltip: 'Catalogue gratuit',
-              color: Pastel.mint,
               onPressed: _openCatalog,
             ),
           ],
@@ -163,8 +162,12 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
         if (widget.data.prefs.onDevice) const MissingModelsCard(),
         if (current != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 22, 18, 0),
-            child: _ResumeCard(manga: current, onOpen: () => openManga(current)),
+            padding: const EdgeInsets.fromLTRB(18, 30, 18, 0),
+            child: _ResumeCard(
+              manga: current,
+              folder: library.folderOf(current),
+              onOpen: () => openManga(current),
+            ),
           ),
         if (all.isEmpty)
           Padding(
@@ -173,12 +176,13 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
               child: Text(
                 'Ta bibliothèque est vide.\nTouche « + » pour importer ton manga : un fichier PDF, CBZ ou EPUB, '
                 'des captures d’écran ou des photos. Les pages restent sur ton téléphone.\n'
-                'Pour commencer sans ton manga : touche l’étagère verte en haut à droite, le catalogue gratuit.',
+                'Pour commencer sans ton manga : touche l’étagère en haut à droite, le catalogue gratuit.',
                 style: TextStyle(color: c.ink, fontSize: 15, height: 1.4),
               ),
             ),
           ),
         if (all.isNotEmpty || library.folders.isNotEmpty) ...[
+          const SizedBox(height: 12),
           SectionTitle(
             'Mes mangas',
             trailing: Text(
@@ -187,9 +191,10 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
             child: Wrap(
-              spacing: 8,
+              alignment: WrapAlignment.center,
+              spacing: 14,
               runSpacing: 8,
               children: [
                 for (final (f, label) in const [
@@ -197,7 +202,12 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
                   (_Filter.reading, 'En cours'),
                   (_Filter.done, 'Finis'),
                 ])
-                  FilterPill(label: label, selected: _filter == f, onTap: () => setState(() => _filter = f)),
+                  FilterPill(
+                    label: label,
+                    selected: _filter == f,
+                    drawn: true,
+                    onTap: () => setState(() => _filter = f),
+                  ),
               ],
             ),
           ),
@@ -206,14 +216,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
           // Sans manga, la case « Ajouter un manga » suit l'encadré explicatif :
           // on les écarte bien.
           padding: EdgeInsets.fromLTRB(18, all.isEmpty ? 36 : 0, 18, 0),
-          child: GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 18,
-            crossAxisSpacing: 14,
-            childAspectRatio: 0.56,
+          child: BookGrid(
             children: [
               for (final item in shelf)
                 if (item is MangaFolder)
@@ -236,9 +239,10 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
 
 /// La carte « On reprend ! » en haut de la bibliothèque.
 class _ResumeCard extends StatelessWidget {
-  const _ResumeCard({required this.manga, required this.onOpen});
+  const _ResumeCard({required this.manga, required this.folder, required this.onOpen});
 
   final Manga manga;
+  final MangaFolder? folder;
   final VoidCallback onOpen;
 
   @override
@@ -249,16 +253,14 @@ class _ResumeCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 84,
-            height: 118,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            foregroundDecoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Pastel.ink, width: 1.5),
+          SizedBox(
+            width: 96,
+            height: 130,
+            child: Book(
+              seed: manga.id,
+              volumes: [manga.volume],
+              face: CoverFace.manga(manga, folder: folder, titleSize: 15),
             ),
-            child: CoverFace.manga(manga, titleSize: 15),
           ),
           const SizedBox(width: 14),
           Expanded(

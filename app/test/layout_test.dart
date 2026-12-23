@@ -22,6 +22,7 @@ import 'package:kana_app/main.dart';
 import 'package:kana_app/reading.dart';
 import 'package:kana_app/screens/bubble_panel.dart';
 import 'package:kana_app/ui/cartoon.dart';
+import 'package:kana_app/ui/covers.dart';
 import 'package:kana_app/vocab_deck.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,9 +100,12 @@ void main() {
           await t.pumpAndSettle();
         }
         // Dossier, historique, puis choix de l'avatar.
+        // La grille est sous l'écran quand le texte est très agrandi.
+        final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+        await t.scrollUntilVisible(find.byType(FolderTile), 150, scrollable: page);
         await t.ensureVisible(find.textContaining('1 tome').first);
         await t.pumpAndSettle();
-        await t.tap(find.textContaining('1 tome').first);
+        await t.tap(find.textContaining('1 tome').first, warnIfMissed: false);
         await t.pumpAndSettle();
         expect(find.text('Tome 13'), findsOneWidget);
         await t.tap(find.byTooltip('Retour'));

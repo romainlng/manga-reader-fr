@@ -50,6 +50,8 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/ui/cartoon.dart` | la direction artistique : couleurs pastel, thème clair/sombre, boutons, cartes, barre d'onglets flottante |
 | `lib/ui/text_prompt.dart` | boîte de saisie réutilisable (titre, pseudo, texte d'une bulle) |
 | `lib/screens/library_screen.dart` | onglet Bibliothèque (couvertures, import de pages) |
+| `lib/ui/book.dart`, `lib/ui/covers.dart` | livres en volume, couvertures dessinées, grille de deux par ligne |
+| `lib/japanese_titles.dart` | titre japonais des couvertures (saisi, connu, ou numéro du tome) |
 | `lib/screens/reader_screen.dart` | lecture d'une page : bulles, choix de la page au doigt, pages suivantes |
 | `lib/screens/bubble_panel.dart` | le panneau d'une bulle : phrase, Mots / Kanji / Grammaire |
 | `lib/screens/revision_screen.dart` | onglet Révision (série, cartes du jour, collection) |

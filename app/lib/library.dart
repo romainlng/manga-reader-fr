@@ -10,6 +10,7 @@ class Manga {
   Manga({
     required this.id,
     required this.title,
+    this.titleJa,
     this.volume = 1,
     List<String>? pages,
     this.lastPage = 0,
@@ -21,6 +22,10 @@ class Manga {
 
   final int id;
   String title;
+
+  /// Titre japonais saisi par l'utilisateur ; null = inconnu
+  /// (voir japanese_titles.dart).
+  String? titleJa;
   int volume;
 
   /// Chemins des images, dans l'ordre de lecture.
@@ -47,6 +52,7 @@ class Manga {
   Map<String, dynamic> toJson() => {
         'id': id,
         'title': title,
+        if (titleJa != null) 'titleJa': titleJa,
         'volume': volume,
         'pages': pages,
         'lastPage': lastPage,
@@ -58,6 +64,7 @@ class Manga {
   factory Manga.fromJson(Map<String, dynamic> json) => Manga(
         id: json['id'] as int,
         title: json['title'] as String,
+        titleJa: json['titleJa'] as String?,
         volume: json['volume'] as int? ?? 1,
         pages: List<String>.from(json['pages'] as List),
         lastPage: json['lastPage'] as int? ?? 0,
@@ -70,16 +77,27 @@ class Manga {
 /// Un dossier : un nom et, au choix, une photo de couverture. Les tomes
 /// pointent vers lui (Manga.folderId).
 class MangaFolder {
-  MangaFolder({required this.id, required this.name, this.cover});
+  MangaFolder({required this.id, required this.name, this.nameJa, this.cover});
 
   final int id;
   String name;
+  String? nameJa; // titre japonais, comme Manga.titleJa
   String? cover;
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, if (cover != null) 'cover': cover};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    if (nameJa != null) 'nameJa': nameJa,
+    if (cover != null) 'cover': cover,
+  };
 
   factory MangaFolder.fromJson(Map<String, dynamic> json) =>
-      MangaFolder(id: json['id'] as int, name: json['name'] as String, cover: json['cover'] as String?);
+      MangaFolder(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        nameJa: json['nameJa'] as String?,
+        cover: json['cover'] as String?,
+      );
 }
 
 class Library {

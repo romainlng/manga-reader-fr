@@ -1,34 +1,64 @@
 // Les couvertures de la bibliothèque : la photo choisie par l'utilisateur, ou
-// à défaut un petit dessin sur fond de couleur avec le titre en vertical.
+// à défaut un petit dessin en couleurs sur fond blanc avec le titre japonais.
 
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../japanese_titles.dart';
 import '../library.dart';
+import 'book.dart';
 import 'cartoon.dart';
 import 'cover_doodle.dart';
 
-/// Le titre en vertical, comme sur la tranche d'un manga.
+/// Un titre japonais en vertical, comme sur un vrai manga : de haut en bas,
+/// et les colonnes de droite à gauche s'il est long.
 class VerticalTitle extends StatelessWidget {
   const VerticalTitle(this.title, {super.key, this.size = 18});
 
   final String title;
   final double size;
 
+  /// Caractères par colonne.
+  static const _perColumn = 7;
+
+  /// Ces signes se couchent dans un texte vertical (ー devient un trait debout).
+  static const _turned = {'ー', '〜', '～', '-', '(', ')', '（', '）', '「', '」'};
+
   @override
   Widget build(BuildContext context) {
-    final chars = title.characters.where((ch) => ch.trim().isNotEmpty).take(8).toList();
+    final chars = title.characters.where((ch) => ch.trim().isNotEmpty).take(2 * _perColumn).toList();
+    // Deux colonnes équilibrées plutôt qu'une pleine et une presque vide.
+    final rows = chars.length <= _perColumn ? chars.length : (chars.length / 2).ceil();
+    Widget glyph(String ch) => Text(
+      ch,
+      // Le titre fait partie du dessin : il suit la taille de la couverture,
+      // pas celle du texte du téléphone.
+      textScaler: TextScaler.noScaling,
+      style: TextStyle(
+        fontFamily: japaneseFont,
+        fontSize: size,
+        fontWeight: FontWeight.w800,
+        color: Pastel.ink,
+        height: 1.1,
+      ),
+    );
     // FittedBox : un titre long rapetisse au lieu de déborder de la couverture.
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Column(
+      alignment: Alignment.topRight,
+      child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        textDirection: TextDirection.rtl,
         children: [
-          for (final ch in chars)
-            Text(
-              ch,
-              style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, color: Pastel.ink, height: 1.05),
+          for (var i = 0; i < chars.length; i += rows)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final ch in chars.skip(i).take(rows))
+                  _turned.contains(ch) ? RotatedBox(quarterTurns: 1, child: glyph(ch)) : glyph(ch),
+              ],
             ),
         ],
       ),
@@ -36,36 +66,46 @@ class VerticalTitle extends StatelessWidget {
   }
 }
 
-/// L'image d'une couverture, sans cadre. Elle remplit la place donnée.
+/// L'image d'une couverture, sans cadre : la photo choisie, ou un dessin en
+/// couleurs sur fond blanc avec le titre japonais. Elle remplit la place donnée.
 class CoverFace extends StatelessWidget {
-  const CoverFace({super.key, required this.seed, required this.title, this.photo, this.titleSize = 16});
+  const CoverFace({super.key, required this.seed, required this.title, this.photo, this.titleSize = 24});
 
-  CoverFace.manga(Manga m, {Key? key, double titleSize = 16})
-    : this(key: key, seed: m.id, title: m.title, photo: m.cover, titleSize: titleSize);
+  CoverFace.manga(Manga m, {Key? key, MangaFolder? folder, double titleSize = 24})
+    : this(
+        key: key,
+        seed: m.id,
+        title: japaneseTitle(m, folder: folder) ?? volumeInJapanese(m.volume),
+        photo: m.cover,
+        titleSize: titleSize,
+      );
 
-  final int seed; // choisit la couleur et le dessin
-  final String title;
+  final int seed; // choisit le dessin
+  final String title; // en japonais
   final String? photo;
   final double titleSize;
 
   @override
   Widget build(BuildContext context) {
     final drawn = ColoredBox(
-      color: Pastel.covers[seed % Pastel.covers.length],
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CustomPaint(painter: CoverDoodlePainter(doodleFor(seed))),
-          Positioned(
-            top: 8,
-            right: 8,
-            bottom: 24,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: VerticalTitle(title, size: titleSize),
+      color: Colors.white,
+      child: LayoutBuilder(
+        builder: (context, box) => Stack(
+          fit: StackFit.expand,
+          children: [
+            CustomPaint(painter: CoverDoodlePainter(doodleFor(seed))),
+            Positioned(
+              top: box.maxHeight * 0.05,
+              right: box.maxWidth * 0.07,
+              width: box.maxWidth * 0.42,
+              height: box.maxHeight * 0.57,
+              child: Align(
+                alignment: Alignment.topRight,
+                child: VerticalTitle(title, size: titleSize),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     if (photo == null) return drawn;
@@ -99,35 +139,36 @@ class CoverTag extends StatelessWidget {
   );
 }
 
-/// Une couverture encadrée au trait dessiné, avec son étiquette.
-class _FramedCover extends StatelessWidget {
-  const _FramedCover({
-    required this.face,
-    required this.tag,
-    required this.seed,
-    required this.onTap,
-    required this.onLongPress,
-  });
+/// La grille des mangas : deux par ligne, bien espacés.
+class BookGrid extends StatelessWidget {
+  const BookGrid({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => GridView.count(
+    crossAxisCount: 2,
+    shrinkWrap: true,
+    padding: EdgeInsets.zero,
+    physics: const NeverScrollableScrollPhysics(),
+    mainAxisSpacing: 34,
+    crossAxisSpacing: 26,
+    childAspectRatio: 0.58,
+    children: children,
+  );
+}
+
+/// Une couverture et son étiquette en haut à gauche.
+class _TaggedFace extends StatelessWidget {
+  const _TaggedFace({required this.face, required this.tag});
 
   final Widget face;
   final String tag;
-  final int seed;
-  final VoidCallback onTap, onLongPress;
 
   @override
-  Widget build(BuildContext context) => CartoonBox(
-    padding: EdgeInsets.zero,
-    seed: seed,
-    onTap: onTap,
-    onLongPress: onLongPress,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        // Marge : l'image reste à l'intérieur du trait irrégulier.
-        Padding(padding: const EdgeInsets.all(2.5), child: face),
-        Positioned(left: 6, top: 6, child: CoverTag(tag)),
-      ],
-    ),
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [face, Positioned(left: 7, top: 7, child: CoverTag(tag))],
   );
 }
 
@@ -172,13 +213,13 @@ class _Tile extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: c.ink),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: c.ink),
                     ),
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: c.mute),
+                      style: TextStyle(fontSize: 13, color: c.mute),
                     ),
                   ],
                 ),
@@ -191,20 +232,14 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// Un manga dans la grille. [inFolder] : le nom du dossier donne déjà le
-/// titre, on écrit donc « Tome 3 » dessous.
+/// Un manga dans la grille. Dans un [folder], dont le nom donne déjà le
+/// titre, on écrit « Tome 3 » dessous.
 class MangaTile extends StatelessWidget {
-  const MangaTile({
-    super.key,
-    required this.manga,
-    required this.onTap,
-    required this.onLongPress,
-    this.inFolder = false,
-  });
+  const MangaTile({super.key, required this.manga, required this.onTap, required this.onLongPress, this.folder});
 
   final Manga manga;
   final VoidCallback onTap, onLongPress;
-  final bool inFolder;
+  final MangaFolder? folder;
 
   @override
   Widget build(BuildContext context) {
@@ -212,24 +247,24 @@ class MangaTile extends StatelessWidget {
     return _Tile(
       onTap: onTap,
       onLongPress: onLongPress,
-      title: inFolder ? 'Tome ${manga.volume}' : manga.title,
+      title: folder != null ? 'Tome ${manga.volume}' : manga.title,
       subtitle: status,
       semantics: '${manga.title}, tome ${manga.volume}, $status',
-      cover: Transform.rotate(
-        angle: (manga.id.isEven ? 1 : -1) * 0.02,
-        child: _FramedCover(
-          face: CoverFace.manga(manga),
+      cover: Book(
+        seed: manga.id,
+        volumes: [manga.volume],
+        onTap: onTap,
+        onLongPress: onLongPress,
+        face: _TaggedFace(
           tag: 'T${manga.volume}',
-          seed: manga.id,
-          onTap: onTap,
-          onLongPress: onLongPress,
+          face: CoverFace.manga(manga, folder: folder),
         ),
       ),
     );
   }
 }
 
-/// Un dossier dans la grille : une pile de tomes. Sans photo choisie, il
+/// Un dossier dans la grille : plusieurs livres. Sans photo choisie, il
 /// montre la couverture de son premier tome.
 class FolderTile extends StatelessWidget {
   const FolderTile({
@@ -246,43 +281,28 @@ class FolderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = Cartoon.of(context);
     final count = '${tomes.length} tome${tomes.length > 1 ? 's' : ''}';
     final first = tomes.firstOrNull;
-    Widget sheet(double angle, Color color, int seed) => Positioned.fill(
-      child: Transform.rotate(
-        angle: angle,
-        child: CustomPaint(
-          painter: SketchPainter(line: c.line, fill: color, seed: seed),
-        ),
-      ),
-    );
     return _Tile(
       onTap: onTap,
       onLongPress: onLongPress,
       title: folder.name,
       subtitle: count,
       semantics: 'Dossier ${folder.name}, $count',
-      cover: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Les tomes du dessous dépassent en éventail.
-          sheet(0.10, Pastel.covers[(folder.id + 2) % Pastel.covers.length], 1),
-          sheet(0.05, Pastel.covers[(folder.id + 1) % Pastel.covers.length], 2),
-          Padding(
-            padding: const EdgeInsets.only(right: 5, top: 3),
-            child: Transform.rotate(
-              angle: -0.015,
-              child: _FramedCover(
-                face: CoverFace(seed: first?.id ?? folder.id, title: folder.name, photo: folder.cover ?? first?.cover),
-                tag: count,
-                seed: folder.id + 50,
-                onTap: onTap,
-                onLongPress: onLongPress,
-              ),
-            ),
+      cover: Book(
+        seed: first?.id ?? folder.id,
+        series: true,
+        volumes: [for (final m in tomes) m.volume],
+        onTap: onTap,
+        onLongPress: onLongPress,
+        face: _TaggedFace(
+          tag: count,
+          face: CoverFace(
+            seed: first?.id ?? folder.id,
+            title: folderJapaneseTitle(folder, tomes) ?? '漫画', // « manga »
+            photo: folder.cover ?? first?.cover,
           ),
-        ],
+        ),
       ),
     );
   }
