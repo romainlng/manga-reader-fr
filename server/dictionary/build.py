@@ -40,6 +40,7 @@ import sqlite3
 import time
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Iterator
+from dataclasses import replace
 from pathlib import Path
 
 from server.dictionary.model import Entry, Sense
@@ -265,10 +266,17 @@ def apply_francais(entries: list[Entry], francais: dict[int, list[Sense]]) -> li
     À égalité, la recherche garde l'ordre de la base. Avec celui de JMdict, こと
     donnait 琴 (une cithare) avant 事 (chose) : l'ordre du fichier, du plus
     courant au moins courant, corrige ces homographes.
+
+    Les catégories grammaticales du français remplacé sont gardées sur le premier
+    sens : l'appli s'en sert pour découper les phrases (sans elles,
+    かもしれない, « peut-être », était coupé en かも + しれない).
     """
     for e in entries:
         if e.jmdict_seq in francais:
-            e.senses = francais[e.jmdict_seq] + [s for s in e.senses if s.lang != "fre"]
+            first, *rest = francais[e.jmdict_seq]
+            pos = dict.fromkeys(p for s in e.senses if s.lang == "fre" for p in s.pos)
+            e.senses = [replace(first, pos=list(pos)), *rest,
+                        *(s for s in e.senses if s.lang != "fre")]
     rank = {seq: i for i, seq in enumerate(francais)}
     return sorted(entries, key=lambda e: rank.get(e.jmdict_seq, len(rank)))
 

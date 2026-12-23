@@ -89,7 +89,8 @@ def test_apply_francais_remplace_le_francais_et_departage_les_homographes():
     from server.dictionary.model import Entry, Sense
 
     koto = Entry(["琴"], ["こと"], [Sense(["koto"], "eng")], jmdict_seq=1)
-    chose = Entry(["事"], ["こと"], [Sense(["thing"], "eng"), Sense(["Rare"], "fre")], jmdict_seq=2)
+    chose = Entry(["事"], ["こと"], [Sense(["thing"], "eng"), Sense(["Rare"], "fre", ["nom"])], jmdict_seq=2)
     out = apply_francais([koto, chose], {2: [Sense(["chose"], "fre", source="yonde")]})
     assert [e.jmdict_seq for e in out] == [2, 1]
     assert [s.glosses for s in out[0].senses] == [["chose"], ["thing"]]
+    assert out[0].senses[0].pos == ["nom"]  # sert au découpage dans l'appli
