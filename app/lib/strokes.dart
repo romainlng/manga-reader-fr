@@ -5,13 +5,20 @@
 // coordonnées sont celles de KanjiVG : un carré de 109 de côté, (0, 0) en haut
 // à gauche.
 //
-// Vérifier un trait, en trois temps :
+// Vérifier un trait, en quatre temps :
 //   1. ramener le tracé du doigt et le trait attendu à 24 points régulièrement
 //      espacés, pour que la vitesse du doigt ne compte pas ;
-//   2. comparer point à point : départs proches, arrivées proches, écart
-//      moyen et longueur raisonnables ;
-//   3. refaire la comparaison avec le tracé lu à l'envers. S'il ressemble
+//   2. comparer leur forme, une fois le tracé recentré et remis à la taille du
+//      modèle : savoir écrire un kanji, ce n'est pas viser au millimètre ;
+//   3. regarder ensuite la place et la taille, avec une large tolérance. Deux
+//      règles gardent ce qui distingue les caractères : le trait ne doit pas
+//      ressembler davantage à un autre, et il reste plus long (ou plus court)
+//      que ses parallèles déjà écrits (土 et 士, 未 et 末) ;
+//   4. refaire la comparaison avec le tracé lu à l'envers. S'il ressemble
 //      alors davantage au modèle, le trait est bon mais dans le mauvais sens.
+//
+// Un trait accepté est redessiné au propre, à sa place (ui/stroke_art.dart) :
+// les suivants ont donc toujours un repère juste.
 
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -91,34 +98,99 @@ enum StrokeVerdict {
   good,
   reversed, // bon trait, mauvais sens
   tooEarly, // un trait qui vient plus tard
+  tooShort, // bon trait, mais plus court qu'un voisin qu'il doit dépasser
+  tooLong,
   wrong,
 }
 
-/// Compare le tracé du doigt au trait numéro [index] de [strokes].
+/// Compare le tracé du doigt au trait numéro [index] de [strokes]. Les traits
+/// d'avant sont déjà écrits, à leur place.
 StrokeVerdict judgeStroke(List<Pt> drawn, List<Stroke> strokes, int index) {
   if (drawn.length < 2 || _length(drawn) < 4) return StrokeVerdict.wrong; // un simple toucher
   final forward = resample(drawn), backward = forward.reversed.toList();
   final model = strokes[index].points;
-  final isBackward = _gap(backward, model) < _gap(forward, model);
-  if (_fits(isBackward ? backward : forward, model)) {
-    return isBackward ? StrokeVerdict.reversed : StrokeVerdict.good;
+  final isBackward = _shapeGap(backward, model) < _shapeGap(forward, model);
+  final read = isBackward ? backward : forward;
+
+  // Le trait auquel le tracé ressemble le plus, place comprise. Dans le carré
+  // encore vide, rien ne dit où commencer : la place compte trois fois moins.
+  final weight = index == 0 ? 0.35 : 1.0;
+  double cost(List<Pt> d, List<Pt> m) => _gap(_centered(d, m), m) + weight * _distance(_center(d), _center(m));
+  final own = cost(read, model);
+  bool better(int i) {
+    final m = strokes[i].points;
+    // Les deux points de ゛ sont trop voisins pour qu'on les départage.
+    if (_isDot(m) && _isDot(model) && _distance(_center(m), _center(model)) < 18) return false;
+    final d = _shapeGap(backward, m) < _shapeGap(forward, m) ? backward : forward;
+    return _fits(d, m) && cost(d, m) < 0.6 * own;
   }
-  for (final later in strokes.skip(index + 1)) {
-    if (_fits(forward, later.points) || _fits(backward, later.points)) return StrokeVerdict.tooEarly;
+
+  final fits = _fits(read, model);
+  for (var i = index + 1; i < strokes.length; i++) {
+    if (better(i)) return StrokeVerdict.tooEarly;
   }
-  return StrokeVerdict.wrong;
+  if (!fits) return StrokeVerdict.wrong;
+  for (var i = 0; i < index; i++) {
+    if (better(i)) return StrokeVerdict.wrong; // repasse sur un trait déjà écrit
+  }
+  if (isBackward) return StrokeVerdict.reversed;
+  return _lengthAmong(_length(read), strokes, index);
 }
 
-/// Tolérances, sur un dessin de 109 de côté : départ à 23 près, arrivée à 25,
-/// écart moyen de 14, longueur de la moitié à 1,8 fois celle du modèle.
+/// Un petit trait, comme ceux de ゛ : le doigt en maîtrise mal la forme et la
+/// longueur.
+bool _isDot(List<Pt> model) => _length(model) < 22;
+
+/// La forme (tracé recentré et remis à l'échelle), puis la place (à 32 près
+/// sur un dessin de 109) et la longueur (de 0,45 à 2 fois celle du modèle,
+/// davantage pour un petit trait).
 bool _fits(List<Pt> drawn, List<Pt> model) {
-  final ratio = _length(drawn) / _length(model);
-  return _distance(drawn.first, model.first) < 23 &&
-      _distance(drawn.last, model.last) < 25 &&
-      _gap(drawn, model) < 14 &&
-      ratio > 0.5 &&
-      ratio < 1.8;
+  final length = _length(model), ratio = _length(drawn) / length;
+  return (_isDot(model) ? ratio > 0.3 && ratio < 2.6 : ratio > 0.45 && ratio < 2) &&
+      _distance(_center(drawn), _center(model)) < 32 &&
+      _shapeGap(drawn, model) < math.min(10, 4 + 0.12 * length);
 }
+
+/// Face aux traits parallèles déjà écrits et nettement plus courts (ou plus
+/// longs) que le modèle, le tracé doit l'être aussi.
+StrokeVerdict _lengthAmong(double drawn, List<Stroke> strokes, int index) {
+  final model = strokes[index].points, length = _length(model);
+  if (_isDot(model)) return StrokeVerdict.good;
+  for (final other in strokes.take(index)) {
+    final l = _length(other.points);
+    if (!_parallel(model, other.points)) continue;
+    if (length > 1.25 * l && drawn < l) return StrokeVerdict.tooShort;
+    if (l > 1.25 * length && drawn > l) return StrokeVerdict.tooLong;
+  }
+  return StrokeVerdict.good;
+}
+
+/// Deux traits presque droits, à moins de 15 degrés l'un de l'autre.
+bool _parallel(List<Pt> a, List<Pt> b) {
+  bool straight(List<Pt> p) => _distance(p.first, p.last) > 0.9 * _length(p);
+  double angle(List<Pt> p) => math.atan2(p.last.$2 - p.first.$2, p.last.$1 - p.first.$1);
+  return straight(a) && straight(b) && math.cos(angle(a) - angle(b)) > math.cos(math.pi / 12);
+}
+
+Pt _center(List<Pt> p) {
+  var (x, y) = (0.0, 0.0);
+  for (final q in p) {
+    x += q.$1;
+    y += q.$2;
+  }
+  return (x / p.length, y / p.length);
+}
+
+/// [drawn] déplacé sur le centre de [model], agrandi [scale] fois.
+List<Pt> _centered(List<Pt> drawn, List<Pt> model, [double scale = 1]) {
+  final (dx, dy) = _center(drawn);
+  final (mx, my) = _center(model);
+  return [for (final (x, y) in drawn) (mx + (x - dx) * scale, my + (y - dy) * scale)];
+}
+
+/// Écart de forme, sans la place ni la taille.
+double _shapeGap(List<Pt> drawn, List<Pt> model) =>
+    _gap(_centered(drawn, model, _length(model) / _length(drawn)), model);
 
 double _distance(Pt a, Pt b) => math.sqrt(math.pow(a.$1 - b.$1, 2) + math.pow(a.$2 - b.$2, 2));
 

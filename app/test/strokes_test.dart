@@ -11,11 +11,12 @@ import 'package:kana_app/strokes.dart';
 
 void main() {
   final book = StrokeBook(ByteData.sublistView(File('assets/strokes/kanjivg.bin').readAsBytesSync()));
-  final course = [
+  final kana = [for (final k in allKana) k.char];
+  final kanji = [
     for (final l in kanjiLessons)
       for (final k in l.kanji) k.kanji,
-    for (final k in allKana) k.char,
   ];
+  final course = [...kanji, ...kana];
 
   test('nombre de traits', () {
     for (final (char, n) in [('一', 1), ('木', 4), ('本', 5), ('猫', 11), ('あ', 3), ('々', 3)]) {
@@ -46,33 +47,86 @@ void main() {
     }
   });
 
-  test('une main qui tremble : plus de 9 traits sur 10 passent, aucun à l’envers', () {
+  // Des tracés simulés, sur les caractères [chars]. [shift] : décalage
+  // du caractère entier (écart-type, sur 109) ; [small] à [big] : sa taille.
+  // S'y ajoutent, trait par trait, un décalage de 5, une arrivée qui dévie de 3
+  // et un tremblement. Rend les parts acceptées : bon trait, trait à l'envers,
+  // et un autre trait du caractère (pas encore écrit) à la place du bon ; sans
+  // compter les deux points de ゛, acceptés dans les deux ordres.
+  bool dots(Stroke a, Stroke b) {
+    bool short(Stroke s) => (s.points.last.$1 - s.start.$1).abs() + (s.points.last.$2 - s.start.$2).abs() < 26;
+    return short(a) && short(b) && (a.start.$1 - b.start.$1).abs() < 16 && (a.start.$2 - b.start.$2).abs() < 16;
+  }
+
+  ({double good, double backwards, double other}) simulate(List<String> chars, {double shift = 0, double small = 1, double big = 1}) {
     final r = math.Random(1);
     double noise(double s) => s * math.sqrt(-2 * math.log(1 - r.nextDouble())) * math.cos(2 * math.pi * r.nextDouble());
-    // Décalage du trait entier (5 sur 109), arrivée qui dévie (3), tremblement.
-    List<Pt> shaky(Iterable<Pt> p) {
-      final (dx, dy, ex, ey) = (noise(5), noise(5), noise(3), noise(3));
-      return [
-        for (final (i, q) in p.indexed) (q.$1 + dx + ex * i / 23 + noise(0.6), q.$2 + dy + ey * i / 23 + noise(0.6)),
-      ];
-    }
-
-    var total = 0, good = 0, backwards = 0;
+    var total = 0, good = 0, backwards = 0, others = 0, other = 0;
     for (var round = 0; round < 10; round++) {
-      for (final char in course) {
+      for (final char in chars) {
         final strokes = book.of(char)!;
+        final (sx, sy, k) = (noise(shift), noise(shift), small + (big - small) * r.nextDouble());
+        List<Pt> shaky(Iterable<Pt> p) {
+          final (dx, dy, ex, ey) = (sx + noise(5), sy + noise(5), noise(3), noise(3));
+          double place(double v, double d, double e, int i) => strokeBox / 2 + (v - strokeBox / 2) * k + d + e * i / 23 + noise(0.6);
+          return [for (final (i, q) in p.indexed) (place(q.$1, dx, ex, i), place(q.$2, dy, ey, i))];
+        }
+
         for (var i = 0; i < strokes.length; i++) {
+          bool passes(Iterable<Pt> p) => judgeStroke(shaky(p), strokes, i) == StrokeVerdict.good;
           total++;
-          if (judgeStroke(shaky(strokes[i].points), strokes, i) == StrokeVerdict.good) good++;
-          if (judgeStroke(shaky(strokes[i].points.reversed), strokes, i) == StrokeVerdict.good) backwards++;
+          if (passes(strokes[i].points)) good++;
+          if (passes(strokes[i].points.reversed)) backwards++;
+          if (i + 1 < strokes.length) {
+            final j = i + 1 + r.nextInt(strokes.length - i - 1);
+            if (dots(strokes[i], strokes[j])) continue;
+            others++;
+            if (passes(strokes[j].points)) other++;
+          }
         }
       }
     }
+    final out = (good: good / total, backwards: backwards / total, other: other / others);
     // ignore: avoid_print
-    print('$total traits : ${(100 * good / total).toStringAsFixed(1)} % acceptés, '
-        '${(100 * backwards / total).toStringAsFixed(2)} % acceptés à l’envers');
-    expect(good / total, greaterThan(0.9));
-    expect(backwards / total, lessThan(0.01));
+    print('${chars.first}…, décalage $shift, taille $small à $big, $total traits : '
+        '${[out.good, out.backwards, out.other].map((x) => '${(100 * x).toStringAsFixed(1)} %').join(' / ')} '
+        'acceptés (bon / à l’envers / un autre trait)');
+    return out;
+  }
+
+  for (final (name, chars) in [('kana', kana), ('kanji', kanji)]) {
+    test('$name : une main qui tremble', () {
+      final s = simulate(chars);
+      expect(s.good, greaterThan(0.95));
+      expect(s.backwards, lessThan(0.01));
+      expect(s.other, lessThan(0.1));
+    });
+
+    test('$name : le bon caractère, mais décalé et plus petit ou plus grand', () {
+      final s = simulate(chars, shift: 10, small: 0.7, big: 1.15);
+      expect(s.good, greaterThan(0.85));
+      expect(s.backwards, lessThan(0.01));
+    });
+  }
+
+  test('place très décalée : acceptée ; mais 土 n’est pas 士, 未 n’est pas 末', () {
+    final tree = book.of('木')!;
+    expect(judgeStroke([for (final (x, y) in tree[0].points) (x + 12, y + 22)], tree, 0), StrokeVerdict.good);
+    // Le trait horizontal numéro [stroke], [k] fois sa longueur, au même endroit.
+    StrokeVerdict bar(String char, int stroke, double k) {
+      final p = book.of(char)![stroke].points;
+      final middle = (p.first.$1 + p.last.$1) / 2;
+      return judgeStroke([for (final (x, y) in p) (middle + (x - middle) * k, y)], book.of(char)!, stroke);
+    }
+
+    // Plus court que la barre du haut là où il doit la dépasser, et l'inverse.
+    expect(bar('土', 2, 0.55), StrokeVerdict.tooShort);
+    expect(bar('士', 2, 1.5), StrokeVerdict.tooLong);
+    expect(bar('未', 1, 0.55), StrokeVerdict.tooShort);
+    expect(bar('末', 1, 1.6), StrokeVerdict.tooLong);
+    for (final (char, stroke) in [('土', 2), ('士', 2), ('未', 1), ('末', 1)]) {
+      expect(bar(char, stroke, 0.85), StrokeVerdict.good, reason: char);
+    }
   });
 
   test('un trait en avance, un simple toucher, un gribouillis', () {

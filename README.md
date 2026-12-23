@@ -413,11 +413,27 @@ mangas n'y sont pas. Le sélecteur de fichiers est celui d'Android
 puis aussitôt de tête ; il revient une fois dans les 24 heures (`schedule.dart`).
 Ensuite alternent la lecture (le dessin est montré) et l'écriture de mémoire.
 Chaque trait est comparé à celui de KanjiVG (`strokes.dart`) : tracé et modèle
-sont ramenés à 24 points, puis comparés dans les deux sens. Si le tracé ressemble
-plus au modèle une fois retourné, le trait est bon mais à l'envers.
-*Mesure* (`test/strokes_test.dart`, 80 kanji et 142 kana, 8 190 traits déformés
-au hasard pour imiter une main qui tremble) : 92,4 % des bons traits acceptés,
-0,04 % des traits à l'envers acceptés par erreur. À confirmer avec de vrais tracés.
+sont ramenés à 24 points, puis on compare d'abord la **forme**, une fois le tracé
+recentré et remis à la bonne taille. La place et la taille ont une large
+tolérance (32 sur un dessin de 109 ; de 0,45 à 2 fois la longueur), avec deux
+garde-fous : le trait ne doit pas ressembler davantage à un autre trait du
+caractère, et il reste plus long ou plus court que ses parallèles (土 et 士,
+未 et 末). Un tracé qui ressemble plus au modèle une fois retourné est bon mais à
+l'envers. Le trait accepté est redessiné à sa place.
+*Mesure* (`test/strokes_test.dart`, 80 kanji et 142 kana, 8 190 traits simulés,
+donc à confirmer avec de vrais tracés) :
+
+| Bons traits acceptés | Avant | Maintenant |
+|---|---|---|
+| Kana, main qui tremble | 88,8 % | 100 % |
+| Kana décalés, de 0,7 à 1,15 fois leur taille | 47,2 % | 97,2 % |
+| Kanji, main qui tremble | 96,0 % | 99,8 % |
+| Kanji décalés, de 0,7 à 1,15 fois leur taille | 50,8 % | 94,7 % |
+
+En échange, quand le caractère est décalé, un autre de ses traits passe un peu
+plus souvent pour le bon : 2,3 % des cas pour les kana (0,8 % avant), 5,0 % pour
+les kanji (1,8 % avant). Les deux points de ゛ sont acceptés dans les deux ordres.
+Moins de 0,1 % des traits à l'envers sont acceptés.
 L'ordre est tiré au hasard en évitant les enchaînements déjà vus.
 
 **Randori.** Un entraînement libre, au hasard et sans fin, sur les hiragana, les
