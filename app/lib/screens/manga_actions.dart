@@ -12,6 +12,7 @@ import '../storage.dart';
 import '../ui/cartoon.dart';
 import '../ui/covers.dart';
 import '../ui/text_prompt.dart';
+import 'import_flow.dart';
 import 'reader_screen.dart';
 
 /// Une ligne d'un menu du bas : (valeur renvoyée, icône, texte).
@@ -102,9 +103,21 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
     return m;
   }
 
-  /// Photo (une page) ou galerie (plusieurs pages d'un coup).
+  /// Choisit des fichiers (PDF, CBZ, EPUB, images…) et les importe : dans
+  /// [into] s'il est donné, sinon chaque fichier devient un tome. Un seul
+  /// tome importé s'ouvre tout de suite.
+  Future<void> importFiles({Manga? into}) async {
+    final files = await pickImportFiles();
+    if (!mounted || files.isEmpty) return;
+    final firstNew = into?.pages.length ?? 0;
+    final done = await importIntoLibrary(context, data, files: files, into: into);
+    refresh();
+    if (done.length == 1 && mounted) await openManga(done.single, page: firstNew);
+  }
+
+  /// Fichier, photo (une page) ou galerie (plusieurs pages d'un coup).
   Future<void> addPages(Manga manga) async {
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showModalBottomSheet<Object>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -120,6 +133,13 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
               ),
               const SizedBox(height: 14),
               CartoonButton(
+                label: 'Importer un fichier',
+                icon: Icons.file_open_outlined,
+                color: Pastel.yellow,
+                onPressed: () => Navigator.pop(context, 'file'),
+              ),
+              const SizedBox(height: 12),
+              CartoonButton(
                 label: 'Photographier une page',
                 icon: Icons.photo_camera_outlined,
                 color: Pastel.sky,
@@ -127,7 +147,7 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
               ),
               const SizedBox(height: 12),
               CartoonButton(
-                label: 'Importer des pages',
+                label: 'Choisir des images',
                 icon: Icons.photo_library_outlined,
                 color: Pastel.mint,
                 onPressed: () => Navigator.pop(context, ImageSource.gallery),
@@ -138,6 +158,7 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
       ),
     );
     if (source == null) return;
+    if (source is! ImageSource) return importFiles(into: manga);
     final picker = ImagePicker();
     // maxWidth : une photo de 12 Mpx est réduite à 2400 px de large, assez
     // pour l'OCR et 5 fois plus légère.

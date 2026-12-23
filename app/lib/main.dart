@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_data.dart';
 import 'app_prefs.dart';
+import 'import/share_receiver.dart';
+import 'screens/import_flow.dart';
+import 'screens/reader_screen.dart';
 import 'screens/course_screen.dart';
 import 'screens/legal_screens.dart' show registerLicenses;
 import 'screens/library_screen.dart';
@@ -100,10 +103,41 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
   // part) : le glissement ne gêne donc ni le zoom ni le cadre tracé au doigt.
   final _pages = PageController();
 
+  // Fichiers partagés à Yonde par une autre appli (voir share_receiver.dart).
+  // Pendant l'animation d'ouverture, ils attendent dans _shared.
+  final _receiver = ShareReceiver();
+  final _shared = <SharedInput>[];
+  bool _importing = false;
+
   @override
   void initState() {
     super.initState();
     if (!_intro) WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
+    _receiver.start((files) {
+      _shared.addAll(files);
+      _importShared();
+    });
+  }
+
+  /// Importe les fichiers reçus dans la Bibliothèque, puis ouvre le tome
+  /// s'il n'y en a qu'un.
+  Future<void> _importShared() async {
+    if (_intro || _importing || _shared.isEmpty || !mounted) return;
+    _importing = true;
+    final files = [..._shared];
+    _shared.clear();
+    if (_tab != 0) _pages.jumpToPage(0);
+    final done = await importIntoLibrary(context, widget.data, files: files);
+    _importing = false;
+    if (!mounted) return;
+    setState(() {});
+    if (done.length == 1) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ReaderScreen(data: widget.data, manga: done.single, initialPage: 0)),
+      );
+      if (mounted) setState(() {});
+    }
+    _importShared(); // d'autres fichiers sont peut-être arrivés entre-temps
   }
 
   @override
@@ -139,6 +173,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
 
   @override
   void dispose() {
+    _receiver.stop();
     _routes.unsubscribe(this);
     _pages.dispose();
     super.dispose();
@@ -205,6 +240,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
               onDone: () {
                 setState(() => _intro = false);
                 _welcome();
+                _importShared();
               },
             ),
           ),

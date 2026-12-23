@@ -6,12 +6,19 @@ import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
 
-/// Écrit une page et renvoie son chemin : `<dossier appli>/mangas/<id>/<horodatage>.jpg`.
-Future<String> savePage(int mangaId, Uint8List bytes) async {
+int _pageCounter = 0;
+
+/// Écrit une page et renvoie son chemin :
+/// `<dossier appli>/mangas/<id>/<horodatage>-<compteur>.<extension>`.
+/// L'extension suit le format de l'image (jpg, png, webp…) : les pages
+/// importées d'un CBZ ou d'un EPUB gardent leurs octets d'origine.
+Future<String> savePage(int mangaId, Uint8List bytes, {String extension = 'jpg'}) async {
   final root = await getApplicationDocumentsDirectory();
   final dir = Directory('${root.path}/mangas/$mangaId');
   await dir.create(recursive: true);
-  final file = File('${dir.path}/${DateTime.now().microsecondsSinceEpoch}.jpg');
+  // Le compteur évite deux noms égaux quand un import écrit plusieurs pages
+  // dans la même microseconde.
+  final file = File('${dir.path}/${DateTime.now().microsecondsSinceEpoch}-${_pageCounter++}.$extension');
   await file.writeAsBytes(bytes, flush: true);
   return file.path;
 }

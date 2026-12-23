@@ -82,8 +82,8 @@ const credits = [
 ];
 
 /// Ajoute à la page des licences de Flutter (qui connaît déjà les paquets
-/// Dart) les textes qu'elle ne peut pas trouver seule : polices, modèles et
-/// ONNX Runtime.
+/// Dart) les textes qu'elle ne peut pas trouver seule : polices, modèles,
+/// ONNX Runtime et PDFium (lecture des PDF importés).
 void registerLicenses() {
   LicenseRegistry.addLicense(() async* {
     for (final (packages, asset) in const [
@@ -92,6 +92,7 @@ void registerLicenses() {
       (['M PLUS Rounded 1c (police)'], 'assets/fonts/OFL-MPLUSRounded1c.txt'),
       (['manga-ocr', 'comic-text-and-bubble-detector', 'opus-mt-ja-fr'], 'assets/legal/apache-2.0.txt'),
       (['ONNX Runtime'], 'assets/legal/onnxruntime.txt'),
+      (['PDFium'], 'assets/legal/pdfium.txt'),
     ]) {
       yield LicenseEntryWithLineBreaks(packages, await rootBundle.loadString(asset));
     }
