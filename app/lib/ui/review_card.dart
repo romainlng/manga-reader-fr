@@ -489,6 +489,8 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
     final (String title, String help) = switch (_last) {
       StrokeVerdict.reversed => ('Bon trait, mais à l’envers', ''),
       StrokeVerdict.tooEarly => ('Ce trait vient plus tard', 'Un autre trait passe avant.'),
+      StrokeVerdict.tooShort => ('Presque : plus long', 'Il dépasse le trait parallèle.'),
+      StrokeVerdict.tooLong => ('Presque : plus court', 'Il ne dépasse pas le trait parallèle.'),
       StrokeVerdict.wrong => ('Pas tout à fait', 'Reprends ce trait.'),
       _ => ('Trait ${_stroke + 1} sur ${_strokes.length}', 'Trace-le de mémoire.'),
     };
