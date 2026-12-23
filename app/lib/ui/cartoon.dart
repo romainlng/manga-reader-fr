@@ -1076,7 +1076,8 @@ class StepPills extends StatelessWidget {
   );
 }
 
-/// Pastille de filtre (« Tous », « En cours »…) : nette, sans trait dessiné.
+/// Pastille de filtre (« Tous », « En cours »…) : nette, ou à l'arrondi
+/// imparfait des boutons si [drawn].
 class FilterPill extends StatelessWidget {
   const FilterPill({
     super.key,
@@ -1084,16 +1085,53 @@ class FilterPill extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.color = Pastel.pink,
+    this.drawn = false,
   });
 
   final String label;
-  final bool selected;
+  final bool selected, drawn;
   final VoidCallback onTap;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final c = Cartoon.of(context);
+    final text = Text(
+      label,
+      style: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: selected ? Pastel.ink : (drawn ? c.ink : c.mute),
+      ),
+    );
+    if (drawn) {
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: Pressable(
+          builder: (context, redraw, onHighlight) => CustomPaint(
+            painter: SketchPainter(
+              line: c.line,
+              fill: selected ? color : c.button,
+              shape: SketchShape.capsule,
+              seed: label.hashCode + redraw,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                enableFeedback: false,
+                onTap: onTap,
+                onHighlightChanged: onHighlight,
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11), child: text),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       selected: selected,
@@ -1113,14 +1151,7 @@ class FilterPill extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: selected ? Pastel.ink : c.mute,
-              ),
-            ),
+            child: text,
           ),
         ),
       ),

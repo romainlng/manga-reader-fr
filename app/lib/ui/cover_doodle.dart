@@ -1,8 +1,9 @@
-// Petits dessins par défaut des couvertures (maquette v9) : un manga sans
-// image reçoit un dessin selon son numéro (id % 5).
+// Petits dessins par défaut des couvertures : un manga sans image reçoit un
+// dessin selon son numéro (id % 5).
 //
-// Tout est dessiné en coordonnées relatives (0..1) sur la taille de la
-// couverture, au trait d'encre, avec quelques aplats blancs.
+// Le fond reste blanc, la couleur est sur le dessin (choix du 23 déc). Tout
+// est en coordonnées relatives (0..1) sur la taille de la couverture, au trait
+// d'encre ; le coin en haut à droite reste libre pour le titre.
 
 import 'dart:math' as math;
 
@@ -31,121 +32,158 @@ class CoverDoodlePainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final white = Paint()..color = Colors.white.withValues(alpha: 0.85);
     final s = math.min(w, h);
 
-    void flower(Offset c, double r) {
-      for (var i = 0; i < 5; i++) {
-        final a = i * 2 * math.pi / 5 - math.pi / 2;
-        final pc = c + Offset(math.cos(a), math.sin(a)) * r;
-        canvas.drawCircle(pc, r * 0.62, white);
-        canvas.drawCircle(pc, r * 0.62, line);
-      }
-      canvas.drawCircle(c, r * 0.3, Paint()..color = Pastel.yellow);
-      canvas.drawCircle(c, r * 0.3, line);
+    /// Remplit puis entoure une forme.
+    void shape(Path path, Color color) {
+      canvas.drawPath(path, Paint()..color = color);
+      canvas.drawPath(path, line);
     }
 
-    void star(Offset c, double r) {
-      final path = Path();
-      for (var i = 0; i < 10; i++) {
-        final a = i * math.pi / 5 - math.pi / 2;
-        final rr = i.isEven ? r : r * 0.45;
-        final pt = c + Offset(math.cos(a), math.sin(a)) * rr;
-        i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+    void disc(Offset c, double r, Color color) => shape(Path()..addOval(Rect.fromCircle(center: c, radius: r)), color);
+
+    Path polygon(List<Offset> points) => Path()..addPolygon(points, true);
+
+    void flower(Offset c, double r, Color color) {
+      for (var i = 0; i < 5; i++) {
+        final a = i * 2 * math.pi / 5 - math.pi / 2;
+        disc(c + Offset(math.cos(a), math.sin(a)) * r, r * 0.62, color);
       }
-      path.close();
-      canvas.drawPath(path, white);
-      canvas.drawPath(path, line);
+      disc(c, r * 0.36, Pastel.yellow);
+    }
+
+    void leaf(Offset from, Offset to) {
+      final side = Offset(-(to - from).dy, (to - from).dx) * 0.35;
+      final mid = Offset.lerp(from, to, 0.5)!;
+      final a = mid + side, b = mid - side;
+      shape(
+        Path()
+          ..moveTo(from.dx, from.dy)
+          ..quadraticBezierTo(a.dx, a.dy, to.dx, to.dy)
+          ..quadraticBezierTo(b.dx, b.dy, from.dx, from.dy),
+        Pastel.mint,
+      );
+    }
+
+    void star(Offset c, double r, Color color) => shape(
+      polygon([
+        for (var i = 0; i < 10; i++)
+          c + Offset.fromDirection(i * math.pi / 5 - math.pi / 2, i.isEven ? r : r * 0.45),
+      ]),
+      color,
+    );
+
+    /// Une vague d'un bord à l'autre, remplie jusqu'en bas.
+    void wave(double y, double shift, Color color) {
+      final path = Path()..moveTo(-0.3 * w + shift * w, y * h);
+      for (var i = 0; i < 7; i++) {
+        path.relativeQuadraticBezierTo(0.06 * w, -0.045 * h, 0.12 * w, 0);
+        path.relativeQuadraticBezierTo(0.06 * w, 0.03 * h, 0.12 * w, 0);
+      }
+      path
+        ..lineTo(1.6 * w, 1.1 * h)
+        ..lineTo(-0.4 * w, 1.1 * h)
+        ..close();
+      shape(path, color);
     }
 
     switch (doodle) {
       case Doodle.blossom:
-        // Une branche et trois fleurs de cerisier.
+        // Une branche, trois fleurs de cerisier et des pétales qui tombent.
         final branch = Path()
-          ..moveTo(0.05 * w, 0.92 * h)
-          ..quadraticBezierTo(0.35 * w, 0.75 * h, 0.55 * w, 0.55 * h);
-        canvas.drawPath(branch, line..strokeWidth = 2);
+          ..moveTo(-0.02 * w, 0.97 * h)
+          ..quadraticBezierTo(0.42 * w, 0.9 * h, 0.68 * w, 0.74 * h);
+        canvas.drawPath(branch, line..strokeWidth = 2.4);
         line.strokeWidth = 1.5;
-        flower(p(0.22, 0.78), s * 0.09);
-        flower(p(0.48, 0.6), s * 0.08);
-        flower(p(0.12, 0.55), s * 0.06);
+        leaf(p(0.44, 0.88), p(0.63, 0.92));
+        leaf(p(0.2, 0.91), p(0.14, 0.8));
+        flower(p(0.3, 0.76), s * 0.13, Pastel.pink);
+        flower(p(0.68, 0.745), s * 0.1, Pastel.pink);
+        flower(p(0.2, 0.5), s * 0.08, Pastel.lavender);
+        leaf(p(0.78, 0.9), p(0.88, 0.94));
+        disc(p(0.44, 0.44), s * 0.022, Pastel.pink);
+        disc(p(0.88, 0.85), s * 0.022, Pastel.pink);
       case Doodle.lighthouse:
-        // Un phare sur des vagues.
-        final tower = Path()
-          ..moveTo(0.18 * w, 0.82 * h)
-          ..lineTo(0.24 * w, 0.48 * h)
-          ..lineTo(0.38 * w, 0.48 * h)
-          ..lineTo(0.44 * w, 0.82 * h)
-          ..close();
-        canvas.drawPath(tower, white);
-        canvas.drawPath(tower, line);
-        canvas.drawLine(p(0.21, 0.66), p(0.41, 0.66), line);
-        final lamp = Rect.fromLTRB(0.25 * w, 0.4 * h, 0.37 * w, 0.48 * h);
-        canvas.drawRect(lamp, Paint()..color = Pastel.yellow);
-        canvas.drawRect(lamp, line);
-        for (final y in [0.86, 0.93]) {
-          final wave = Path()..moveTo(0.04 * w, y * h);
-          for (var x = 0.04; x < 0.9; x += 0.14) {
-            wave.quadraticBezierTo(
-              (x + 0.035) * w,
-              (y - 0.03) * h,
-              (x + 0.07) * w,
-              y * h,
-            );
-            wave.quadraticBezierTo(
-              (x + 0.105) * w,
-              (y + 0.03) * h,
-              (x + 0.14) * w,
-              y * h,
-            );
-          }
-          canvas.drawPath(wave, line);
+        // Un phare rayé, son faisceau et la mer.
+        shape(polygon([p(0.31, 0.4), p(-0.1, 0.32), p(-0.1, 0.46)]), Pastel.yellow);
+        Offset left(double t) => p(0.24 - 0.09 * t, 0.45 + 0.42 * t);
+        Offset right(double t) => p(0.44 + 0.09 * t, 0.45 + 0.42 * t);
+        for (var i = 0; i < 4; i++) {
+          final t = i / 4, u = (i + 1) / 4;
+          shape(polygon([left(t), right(t), right(u), left(u)]), i.isEven ? Pastel.pink : Colors.white);
         }
+        shape(Path()..addRect(Rect.fromLTRB(0.27 * w, 0.37 * h, 0.41 * w, 0.45 * h)), Pastel.yellow);
+        shape(polygon([p(0.24, 0.37), p(0.34, 0.31), p(0.44, 0.37)]), Pastel.flame);
+        wave(0.83, 0, Pastel.sky);
+        wave(0.91, 0.1, Pastel.lavender);
       case Doodle.moon:
-        // Un croissant de lune et des étoiles.
-        final c = p(0.3, 0.62);
-        final r = s * 0.17;
-        final moon = Path.combine(
-          PathOperation.difference,
-          Path()..addOval(Rect.fromCircle(center: c, radius: r)),
-          Path()..addOval(
-            Rect.fromCircle(
-              center: c + Offset(r * 0.55, -r * 0.3),
-              radius: r * 0.9,
-            ),
+        // Un croissant de lune, des étoiles et des nuages.
+        final c = p(0.34, 0.6);
+        final r = s * 0.25;
+        shape(
+          Path.combine(
+            PathOperation.difference,
+            Path()..addOval(Rect.fromCircle(center: c, radius: r)),
+            Path()..addOval(Rect.fromCircle(center: c + Offset(r * 0.55, -r * 0.3), radius: r * 0.85)),
           ),
+          Pastel.yellow,
         );
-        canvas.drawPath(moon, Paint()..color = Pastel.yellow);
-        canvas.drawPath(moon, line);
-        star(p(0.15, 0.32), s * 0.06);
-        star(p(0.55, 0.84), s * 0.05);
-        star(p(0.12, 0.88), s * 0.035);
+        star(p(0.2, 0.34), s * 0.08, Pastel.pink);
+        star(p(0.48, 0.55), s * 0.055, Pastel.sky);
+        star(p(0.78, 0.8), s * 0.06, Pastel.mint);
+        var clouds = Path();
+        for (final (x, y, rr) in const [(0.02, 0.98, 0.16), (0.24, 0.96, 0.17), (0.48, 1.0, 0.15), (0.72, 0.99, 0.13), (0.96, 1.0, 0.15)]) {
+          clouds = Path.combine(
+            PathOperation.union,
+            clouds,
+            Path()..addOval(Rect.fromCircle(center: p(x, y), radius: s * rr)),
+          );
+        }
+        shape(clouds, Pastel.lavender);
       case Doodle.ramen:
         // Un bol de ramen fumant avec des baguettes.
-        final bowl = Path()
-          ..moveTo(0.08 * w, 0.68 * h)
-          ..lineTo(0.6 * w, 0.68 * h)
-          ..quadraticBezierTo(0.58 * w, 0.9 * h, 0.34 * w, 0.9 * h)
-          ..quadraticBezierTo(0.1 * w, 0.9 * h, 0.08 * w, 0.68 * h)
-          ..close();
-        canvas.drawPath(bowl, white);
-        canvas.drawPath(bowl, line);
-        canvas.drawLine(p(0.3, 0.66), p(0.62, 0.42), line);
-        canvas.drawLine(p(0.36, 0.67), p(0.66, 0.46), line);
-        for (final x in [0.2, 0.32, 0.44]) {
+        for (final x in const [0.22, 0.38, 0.54]) {
           final steam = Path()
-            ..moveTo(x * w, 0.62 * h)
-            ..quadraticBezierTo((x - 0.04) * w, 0.56 * h, x * w, 0.5 * h)
-            ..quadraticBezierTo((x + 0.04) * w, 0.45 * h, x * w, 0.4 * h);
+            ..moveTo(x * w, 0.58 * h)
+            ..relativeQuadraticBezierTo(-0.06 * w, -0.05 * h, 0, -0.1 * h)
+            ..relativeQuadraticBezierTo(0.06 * w, -0.05 * h, 0, -0.1 * h);
           canvas.drawPath(steam, line);
         }
+        shape(Path()..addOval(Rect.fromLTRB(0.08 * w, 0.62 * h, 0.8 * w, 0.76 * h)), Pastel.yellow);
+        disc(p(0.32, 0.665), s * 0.07, Colors.white); // l'œuf
+        disc(p(0.32, 0.665), s * 0.032, Pastel.flame);
+        leaf(p(0.44, 0.7), p(0.58, 0.66));
+        shape(polygon([p(0.5, 0.69), p(0.93, 0.6), p(0.94, 0.62), p(0.52, 0.71)]), Pastel.flame);
+        shape(polygon([p(0.56, 0.715), p(0.96, 0.655), p(0.97, 0.675), p(0.58, 0.735)]), Pastel.flame);
+        shape(
+          Path()
+            ..moveTo(0.08 * w, 0.69 * h)
+            ..quadraticBezierTo(0.44 * w, 0.82 * h, 0.8 * w, 0.69 * h)
+            ..quadraticBezierTo(0.78 * w, 0.88 * h, 0.6 * w, 0.93 * h)
+            ..lineTo(0.28 * w, 0.93 * h)
+            ..quadraticBezierTo(0.1 * w, 0.88 * h, 0.08 * w, 0.69 * h)
+            ..close(),
+          Pastel.pink,
+        );
       case Doodle.stars:
         // Une épée et des étoiles.
-        canvas.drawLine(p(0.12, 0.9), p(0.5, 0.48), line..strokeWidth = 2.2);
-        line.strokeWidth = 1.5;
-        canvas.drawLine(p(0.13, 0.74), p(0.29, 0.88), line);
-        star(p(0.18, 0.4), s * 0.07);
-        star(p(0.56, 0.78), s * 0.05);
+        canvas
+          ..save()
+          ..translate(0.4 * w, 0.68 * h)
+          ..rotate(0.62);
+        Offset q(double x, double y) => Offset(x * s, y * s);
+        shape(polygon([q(-0.055, 0.2), q(-0.055, -0.4), q(0, -0.52), q(0.055, -0.4), q(0.055, 0.2)]), Pastel.sky);
+        canvas.drawLine(q(0, 0.18), q(0, -0.38), line);
+        shape(polygon([q(-0.035, 0.24), q(0.035, 0.24), q(0.035, 0.42), q(-0.035, 0.42)]), Pastel.flame);
+        shape(
+          Path()..addRRect(RRect.fromRectAndRadius(Rect.fromPoints(q(-0.16, 0.18), q(0.16, 0.25)), const Radius.circular(3))),
+          Pastel.yellow,
+        );
+        disc(q(0, 0.45), s * 0.045, Pastel.pink);
+        canvas.restore();
+        star(p(0.2, 0.42), s * 0.1, Pastel.yellow);
+        star(p(0.78, 0.86), s * 0.09, Pastel.lavender);
+        star(p(0.14, 0.62), s * 0.05, Pastel.mint);
     }
   }
 
