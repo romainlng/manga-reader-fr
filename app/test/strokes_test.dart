@@ -11,11 +11,12 @@ import 'package:kana_app/strokes.dart';
 
 void main() {
   final book = StrokeBook(ByteData.sublistView(File('assets/strokes/kanjivg.bin').readAsBytesSync()));
-  final course = [
+  final kana = [for (final k in allKana) k.char];
+  final kanji = [
     for (final l in kanjiLessons)
       for (final k in l.kanji) k.kanji,
-    for (final k in allKana) k.char,
   ];
+  final course = [...kanji, ...kana];
 
   test('nombre de traits', () {
     for (final (char, n) in [('一', 1), ('木', 4), ('本', 5), ('猫', 11), ('あ', 3), ('々', 3)]) {
@@ -46,17 +47,23 @@ void main() {
     }
   });
 
-  // Des tracés simulés, sur tous les caractères des cours. [shift] : décalage
+  // Des tracés simulés, sur les caractères [chars]. [shift] : décalage
   // du caractère entier (écart-type, sur 109) ; [small] à [big] : sa taille.
   // S'y ajoutent, trait par trait, un décalage de 5, une arrivée qui dévie de 3
   // et un tremblement. Rend les parts acceptées : bon trait, trait à l'envers,
-  // et un autre trait du caractère (pas encore écrit) à la place du bon.
-  ({double good, double backwards, double other}) simulate({double shift = 0, double small = 1, double big = 1}) {
+  // et un autre trait du caractère (pas encore écrit) à la place du bon ; sans
+  // compter les deux points de ゛, acceptés dans les deux ordres.
+  bool dots(Stroke a, Stroke b) {
+    bool short(Stroke s) => (s.points.last.$1 - s.start.$1).abs() + (s.points.last.$2 - s.start.$2).abs() < 26;
+    return short(a) && short(b) && (a.start.$1 - b.start.$1).abs() < 16 && (a.start.$2 - b.start.$2).abs() < 16;
+  }
+
+  ({double good, double backwards, double other}) simulate(List<String> chars, {double shift = 0, double small = 1, double big = 1}) {
     final r = math.Random(1);
     double noise(double s) => s * math.sqrt(-2 * math.log(1 - r.nextDouble())) * math.cos(2 * math.pi * r.nextDouble());
     var total = 0, good = 0, backwards = 0, others = 0, other = 0;
     for (var round = 0; round < 10; round++) {
-      for (final char in course) {
+      for (final char in chars) {
         final strokes = book.of(char)!;
         final (sx, sy, k) = (noise(shift), noise(shift), small + (big - small) * r.nextDouble());
         List<Pt> shaky(Iterable<Pt> p) {
@@ -71,32 +78,36 @@ void main() {
           if (passes(strokes[i].points)) good++;
           if (passes(strokes[i].points.reversed)) backwards++;
           if (i + 1 < strokes.length) {
+            final j = i + 1 + r.nextInt(strokes.length - i - 1);
+            if (dots(strokes[i], strokes[j])) continue;
             others++;
-            if (passes(strokes[i + 1 + r.nextInt(strokes.length - i - 1)].points)) other++;
+            if (passes(strokes[j].points)) other++;
           }
         }
       }
     }
     final out = (good: good / total, backwards: backwards / total, other: other / others);
     // ignore: avoid_print
-    print('décalage $shift, taille $small à $big, $total traits : '
+    print('${chars.first}…, décalage $shift, taille $small à $big, $total traits : '
         '${[out.good, out.backwards, out.other].map((x) => '${(100 * x).toStringAsFixed(1)} %').join(' / ')} '
         'acceptés (bon / à l’envers / un autre trait)');
     return out;
   }
 
-  test('une main qui tremble', () {
-    final s = simulate();
-    expect(s.good, greaterThan(0.95));
-    expect(s.backwards, lessThan(0.01));
-    expect(s.other, lessThan(0.1));
-  });
+  for (final (name, chars) in [('kana', kana), ('kanji', kanji)]) {
+    test('$name : une main qui tremble', () {
+      final s = simulate(chars);
+      expect(s.good, greaterThan(0.95));
+      expect(s.backwards, lessThan(0.01));
+      expect(s.other, lessThan(0.1));
+    });
 
-  test('le bon kanji, mais décalé et plus petit ou plus grand', () {
-    final s = simulate(shift: 10, small: 0.7, big: 1.15);
-    expect(s.good, greaterThan(0.85));
-    expect(s.backwards, lessThan(0.01));
-  });
+    test('$name : le bon caractère, mais décalé et plus petit ou plus grand', () {
+      final s = simulate(chars, shift: 10, small: 0.7, big: 1.15);
+      expect(s.good, greaterThan(0.85));
+      expect(s.backwards, lessThan(0.01));
+    });
+  }
 
   test('place très décalée : acceptée ; mais 土 n’est pas 士, 未 n’est pas 末', () {
     final tree = book.of('木')!;

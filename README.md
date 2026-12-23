@@ -425,12 +425,15 @@ donc à confirmer avec de vrais tracés) :
 
 | Bons traits acceptés | Avant | Maintenant |
 |---|---|---|
-| Main qui tremble | 92,8 % | 97,2 % |
-| Caractère entier décalé, de 0,7 à 1,15 fois sa taille | 49,2 % | 93,2 % |
+| Kana, main qui tremble | 88,8 % | 100 % |
+| Kana décalés, de 0,7 à 1,15 fois leur taille | 47,2 % | 97,2 % |
+| Kanji, main qui tremble | 96,0 % | 99,8 % |
+| Kanji décalés, de 0,7 à 1,15 fois leur taille | 50,8 % | 94,7 % |
 
-En échange, un autre trait du même caractère passe pour le bon dans 8,3 % des
-cas quand le caractère est décalé (3,3 % avant). Moins de 0,1 % des traits à
-l'envers sont acceptés.
+En échange, quand le caractère est décalé, un autre de ses traits passe un peu
+plus souvent pour le bon : 2,3 % des cas pour les kana (0,8 % avant), 5,0 % pour
+les kanji (1,8 % avant). Les deux points de ゛ sont acceptés dans les deux ordres.
+Moins de 0,1 % des traits à l'envers sont acceptés.
 L'ordre est tiré au hasard en évitant les enchaînements déjà vus.
 
 **Randori.** Un entraînement libre, au hasard et sans fin, sur les hiragana, les

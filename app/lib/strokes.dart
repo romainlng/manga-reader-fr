@@ -119,6 +119,8 @@ StrokeVerdict judgeStroke(List<Pt> drawn, List<Stroke> strokes, int index) {
   final own = cost(read, model);
   bool better(int i) {
     final m = strokes[i].points;
+    // Les deux points de ゛ sont trop voisins pour qu'on les départage.
+    if (_isDot(m) && _isDot(model) && _distance(_center(m), _center(model)) < 18) return false;
     final d = _shapeGap(backward, m) < _shapeGap(forward, m) ? backward : forward;
     return _fits(d, m) && cost(d, m) < 0.6 * own;
   }
@@ -135,20 +137,25 @@ StrokeVerdict judgeStroke(List<Pt> drawn, List<Stroke> strokes, int index) {
   return _lengthAmong(_length(read), strokes, index);
 }
 
+/// Un petit trait, comme ceux de ゛ : le doigt en maîtrise mal la forme et la
+/// longueur.
+bool _isDot(List<Pt> model) => _length(model) < 22;
+
 /// La forme (tracé recentré et remis à l'échelle), puis la place (à 32 près
-/// sur un dessin de 109) et la longueur (de 0,45 à 2 fois celle du modèle).
+/// sur un dessin de 109) et la longueur (de 0,45 à 2 fois celle du modèle,
+/// davantage pour un petit trait).
 bool _fits(List<Pt> drawn, List<Pt> model) {
   final length = _length(model), ratio = _length(drawn) / length;
-  return ratio > 0.45 &&
-      ratio < 2 &&
+  return (_isDot(model) ? ratio > 0.3 && ratio < 2.6 : ratio > 0.45 && ratio < 2) &&
       _distance(_center(drawn), _center(model)) < 32 &&
-      _shapeGap(drawn, model) < math.min(9, 2 + 0.16 * length);
+      _shapeGap(drawn, model) < math.min(10, 4 + 0.12 * length);
 }
 
 /// Face aux traits parallèles déjà écrits et nettement plus courts (ou plus
 /// longs) que le modèle, le tracé doit l'être aussi.
 StrokeVerdict _lengthAmong(double drawn, List<Stroke> strokes, int index) {
   final model = strokes[index].points, length = _length(model);
+  if (_isDot(model)) return StrokeVerdict.good;
   for (final other in strokes.take(index)) {
     final l = _length(other.points);
     if (!_parallel(model, other.points)) continue;
