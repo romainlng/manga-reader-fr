@@ -70,3 +70,26 @@ def test_fusion_reelle_jmdict_et_jibiki():
     fr = [g for s in taberu.senses if s.lang == "fre" for g in s.glosses]
     assert fr == ["manger", "Vivre de, gagner sa vie"]  # « Manger » = doublon
     assert stats["nouvelles"] == 2  # いい et テレジェニック absents du mini-JMdict
+
+
+def test_francais_tsv_est_bien_forme():
+    from server.dictionary.build import FRANCAIS, parse_francais
+
+    lines = [x for x in FRANCAIS.read_text("utf-8").splitlines() if not x.startswith("#")]
+    francais = parse_francais()
+    assert len(francais) == len(lines) > 3000  # aucun numéro en double
+    for seq, senses in francais.items():
+        for s in senses:
+            assert s.source == "yonde" and s.glosses[0] == s.glosses[0].strip() != "", seq
+            assert s.glosses[0].count("(") == s.glosses[0].count(")"), seq
+
+
+def test_apply_francais_remplace_le_francais_et_departage_les_homographes():
+    from server.dictionary.build import apply_francais
+    from server.dictionary.model import Entry, Sense
+
+    koto = Entry(["琴"], ["こと"], [Sense(["koto"], "eng")], jmdict_seq=1)
+    chose = Entry(["事"], ["こと"], [Sense(["thing"], "eng"), Sense(["Rare"], "fre")], jmdict_seq=2)
+    out = apply_francais([koto, chose], {2: [Sense(["chose"], "fre", source="yonde")]})
+    assert [e.jmdict_seq for e in out] == [2, 1]
+    assert [s.glosses for s in out[0].senses] == [["chose"], ["thing"]]

@@ -195,6 +195,14 @@ Code : [`server/dictionary/`](server/dictionary/).
   de l'entrée JMdict qui a la même écriture **et** la même lecture ; sinon elle
   devient une nouvelle entrée. Les traductions déjà présentes ne sont pas
   dupliquées.
+- **`francais.tsv`** donne une définition claire des 3 269 mots les plus courants,
+  rédigée par une IA (Claude) à partir de JMdict. Elle remplace le français des
+  deux autres sources : celui de Jibiki vient d'un dictionnaire ancien (Cesselin)
+  et commence parfois par un sens rare (先生 : « naissance antérieure » avant
+  « professeur »). L'appli signale ces définitions sous la fiche du mot. L'ordre
+  du fichier départage aussi les homographes : こと donne 事 (chose) avant 琴
+  (une cithare). Pour corriger une définition : modifier sa ligne, puis
+  reconstruire.
 - Le tout est écrit dans une base SQLite (`data/dict.sqlite`) indexée par
   écriture.
 - **Recherche** : on cherche la forme de dictionnaire ; s'il y a plusieurs
@@ -211,8 +219,15 @@ Construction : 19 s, base de 92 Mo.
 | Mesure | Résultat |
 |---|---|
 | Mots trouvés | **99,5 %** (absent : 会える, forme « pouvoir rencontrer ») |
-| Mots trouvés avec un sens en français | **94,9 %** (manquent だ, です, いい : sens en anglais) |
+| Mots trouvés avec un sens en français | **99,5 %** (93,4 % avec Jibiki seul) |
 | Découpage + recherche, par phrase | **0,8 ms** (médiane) |
+
+Sur les 60 000 mots les plus fréquents du japonais (wordfreq), pondérés par leur
+fréquence, le dictionnaire publié passe de 90,6 % à **97,8 %** de français.
+**Justesse de `francais.tsv`** : 2 000 de ses mots ont aussi une traduction
+humaine dans JMdict (lue pour comparer, pas recopiée) ; 92 % partagent au moins
+un mot avec elle. Les écarts relus sont presque tous des synonymes
+(交差点 : « carrefour » / « intersection »).
 
 **Limite connue** : quand plusieurs entrées partagent écriture et lecture, on
 préfère le mot courant au mot traduit. Ainsi いい (« bon ») s'affiche en
@@ -616,7 +631,9 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 Le dictionnaire fusionné dérive de JMdict : sa version publiée est sous CC BY-SA
 4.0, avec attribution à l'EDRDG. Elle se construit avec `--public`, qui laisse de
 côté les traductions françaises de JMdict (droits de projets tiers, non couverts
-par la licence de l'EDRDG) : son français vient de Jibiki seul.
+par la licence de l'EDRDG) : son français vient de Jibiki et de
+`server/dictionary/francais.tsv`, dérivé de JMdict et donc lui aussi sous
+CC BY-SA 4.0 (et non MIT).
 
 Ce tableau est complété à chaque brique intégrée, en vérifiant la licence à la source.
 

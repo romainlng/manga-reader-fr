@@ -24,7 +24,8 @@ const credits = [
   Credit(
     'JMdict',
     'Dictionnaire japonais, propriété de l’Electronic Dictionary Research and Development Group (EDRDG), '
-        'utilisé selon la licence du groupe. Fusionné avec Jibiki ; le dictionnaire obtenu est sous la même licence.',
+        'utilisé selon la licence du groupe. Fusionné avec Jibiki ; les définitions françaises des mots courants sont rédigées '
+        'par une IA. Le dictionnaire obtenu est sous la même licence.',
     'CC BY-SA 4.0',
     'https://www.edrdg.org/edrdg/license.html',
   ),

@@ -53,7 +53,9 @@ dict.sqlite
   Ce fichier utilise le dictionnaire JMdict, propriété de l'Electronic
   Dictionary Research and Development Group, conformément à la licence du
   groupe : https://www.edrdg.org/edrdg/license.html
-  Les traductions françaises viennent de Jibiki (CC0) : https://jibiki.fr/data/
+  Les traductions françaises viennent de Jibiki (CC0, https://jibiki.fr/data/)
+  et, pour les mots courants, de Yonde : rédigées par une IA à partir de JMdict,
+  sous CC BY-SA 4.0 (server/dictionary/francais.tsv).
 
 ======================================================================
 

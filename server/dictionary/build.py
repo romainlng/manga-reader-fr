@@ -17,12 +17,17 @@ Principe de la fusion
    qui a la même écriture ET la même lecture :
    - trouvée : on y ajoute les traductions Jibiki absentes ;
    - pas trouvée : on crée une nouvelle entrée.
-3. Tout est écrit dans une base SQLite, avec un index sur les écritures pour
+3. francais.tsv (dans ce dossier) donne une traduction claire des mots les plus
+   courants. Elle remplace le français des deux autres sources : celui de Jibiki
+   date de 1940 et commence souvent par un sens rare (先生 : « naissance
+   antérieure » avant « professeur »).
+4. Tout est écrit dans une base SQLite, avec un index sur les écritures pour
    une recherche instantanée.
 
 Avec --public, les traductions françaises de JMdict sont laissées de côté :
 elles viennent de projets tiers et la licence de l'EDRDG ne les couvre pas. Le
-français vient alors de Jibiki seul (CC0), et la base peut être redistribuée.
+français vient alors de Jibiki (CC0) et de francais.tsv (CC BY-SA 4.0), et la
+base peut être redistribuée.
 """
 
 from __future__ import annotations
@@ -233,6 +238,42 @@ def merge(base: Iterable[Entry], extra: Iterable[Entry]) -> tuple[list[Entry], d
 
 
 # --------------------------------------------------------------------------
+# Traductions de Yonde
+# --------------------------------------------------------------------------
+
+FRANCAIS = Path(__file__).with_name("francais.tsv")
+
+
+def parse_francais(path: Path = FRANCAIS) -> dict[int, list[Sense]]:
+    """Lit francais.tsv : numéro JMdict -> sens, dans l'ordre du fichier.
+
+    « 1358280  食べる  たべる  manger/vivre de » donne deux sens. Le mot et sa
+    lecture ne servent qu'à relire le fichier : seul le numéro compte.
+    """
+    out: dict[int, list[Sense]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        seq, _, _, text = line.split("\t")
+        out[int(seq)] = [Sense(glosses=[g], lang="fre", source="yonde") for g in text.split("/")]
+    return out
+
+
+def apply_francais(entries: list[Entry], francais: dict[int, list[Sense]]) -> list[Entry]:
+    """Pose ces traductions, et range les entrées traduites en tête.
+
+    À égalité, la recherche garde l'ordre de la base. Avec celui de JMdict, こと
+    donnait 琴 (une cithare) avant 事 (chose) : l'ordre du fichier, du plus
+    courant au moins courant, corrige ces homographes.
+    """
+    for e in entries:
+        if e.jmdict_seq in francais:
+            e.senses = francais[e.jmdict_seq] + [s for s in e.senses if s.lang != "fre"]
+    rank = {seq: i for i, seq in enumerate(francais)}
+    return sorted(entries, key=lambda e: rank.get(e.jmdict_seq, len(rank)))
+
+
+# --------------------------------------------------------------------------
 # Écriture SQLite
 # --------------------------------------------------------------------------
 
@@ -312,6 +353,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.jibiki:
         entries, stats = merge(entries, parse_jibiki(args.jibiki))
         print("Fusion avec Jibiki :", stats)
+    francais = parse_francais()
+    entries = apply_francais(entries, francais)
+    stats["yonde"] = sum(e.jmdict_seq in francais for e in entries)
     stats["avec_francais"] = sum(e.has_french() for e in entries)
     n = write_sqlite(entries, out, meta={"stats": stats, "public": args.public})
     print(f"{n} entrées, dont {stats['avec_francais']} avec du français "
