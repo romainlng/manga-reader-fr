@@ -34,4 +34,21 @@ void main() {
     await tester.tap(find.text('Ajouter à mes révisions'));
     expect(added, isTrue);
   });
+
+  testWidgets('la fiche signale une définition rédigée par une IA', (tester) async {
+    Word word(String source) => Word(
+          surface: '先生', reading: 'せんせい', base: '先生', pos: 'nom', aux: const [],
+          entries: [
+            DictEntry(kanji: const ['先生'], kana: const ['せんせい'], common: true, lang: 'fr', senses: [
+              Sense(glosses: const ['professeur, maître'], pos: const [], source: source),
+            ]),
+          ],
+        );
+    for (final (source, shown) in [('yonde', findsOneWidget), ('jibiki', findsNothing)]) {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: WordSheet(word: word(source), alreadyAdded: false, onAdd: null)),
+      ));
+      expect(find.text('Traduction rédigée par une IA'), shown);
+    }
+  });
 }

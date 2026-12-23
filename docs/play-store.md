@@ -32,7 +32,8 @@ avec l'étiquette exacte `models-v1`, y déposer **tous** les fichiers de
 
 `--public` laisse de côté les traductions françaises de JMdict : elles
 appartiennent à des projets tiers et la licence de l'EDRDG ne les couvre pas.
-Le français vient alors de Jibiki (CC0) ; sinon la fiche du mot est en anglais.
+Le français vient alors de `server/dictionary/francais.tsv` pour les mots courants,
+de Jibiki (CC0) pour les autres ; sinon la fiche du mot est en anglais.
 
 ### 2. Créer la clé de signature
 
@@ -70,7 +71,8 @@ ferait perdre la progression. Les utilisateurs voient seulement « Yonde ».
 
 La licence de JMdict demande de proposer des versions à jour. Télécharger le
 nouveau `JMdict.gz`, refaire l'étape 1 et remplacer dans la release
-`dict.sqlite` **et** `manifest.json`. Le bouton « Vérifier les mises à jour » de
+`dict.sqlite`, `LICENCES.txt` **et** `manifest.json`. Même chose après une
+modification de `francais.tsv`. Le bouton « Vérifier les mises à jour » de
 l'appli ne retélécharge alors que le dictionnaire.
 
 Un modèle que l'appli actuelle ne saurait pas lire se publie sous une autre

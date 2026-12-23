@@ -44,11 +44,11 @@ def test_manifeste_decrit_chaque_fichier(mobile, tmp_path):
     assert "Apache License" in (out / "LICENCES.txt").read_text("utf-8")
 
 
-def test_dictionnaire_public_garde_le_francais_de_jibiki_seul(tmp_path):
+def test_dictionnaire_public_sans_le_francais_de_jmdict(tmp_path):
     con = sqlite3.connect(dictionary(tmp_path, "--public"))
     sources = set(con.execute("SELECT source, lang FROM sense"))
     con.close()
-    assert sources == {("jmdict", "eng"), ("jibiki", "fre")}
+    assert sources == {("jmdict", "eng"), ("jibiki", "fre"), ("yonde", "fre")}
 
 
 def test_refuse_le_dictionnaire_personnel(mobile, tmp_path):

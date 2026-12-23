@@ -8,7 +8,7 @@ class Sense {
 
   final List<String> glosses; // « manger », « se nourrir »
   final List<String> pos; // catégories JMdict (en anglais)
-  final String source; // « jmdict » ou « jibiki »
+  final String source; // « jmdict », « jibiki » ou « yonde » (traduit par IA)
 
   factory Sense.fromJson(Map<String, dynamic> json) => Sense(
         glosses: List<String>.from(json['glosses'] as List),

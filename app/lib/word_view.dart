@@ -113,6 +113,9 @@ class WordSheet extends StatelessWidget {
                   child: Text('${i + 1}. ${s.glosses.join(' ; ')}',
                       style: theme.textTheme.bodyLarge),
                 ),
+              if (entry.senses.any((s) => s.source == 'yonde'))
+                Text('Traduction rédigée par une IA',
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
             const SizedBox(height: 16),
             if (entry != null)

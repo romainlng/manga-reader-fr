@@ -12,7 +12,7 @@ class Sense:
     glosses: list[str]
     lang: str  # « fre » ou « eng » (codes ISO 639-2, comme dans JMdict)
     pos: list[str] = field(default_factory=list)
-    source: str = "jmdict"  # « jmdict » ou « jibiki »
+    source: str = "jmdict"  # « jmdict », « jibiki » ou « yonde » (francais.tsv)
 
 
 @dataclass
