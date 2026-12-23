@@ -5,9 +5,11 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'confusions.dart';
 import 'deck.dart';
 import 'kana_data.dart';
 import 'schedule.dart';
+import 'screens/duel_screen.dart';
 import 'sounds.dart';
 import 'storage.dart';
 import 'strokes.dart';
@@ -17,9 +19,10 @@ import 'ui/review_card.dart';
 import 'ui/stroke_art.dart';
 
 class ReviewScreen extends StatefulWidget {
-  const ReviewScreen({super.key, required this.deck});
+  const ReviewScreen({super.key, required this.deck, required this.confusions});
 
   final Deck deck;
+  final Confusions confusions;
 
   @override
   State<ReviewScreen> createState() => _ReviewScreenState();
@@ -29,6 +32,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   /// Les kana qui restent à faire dans cette série. Le premier est affiché.
   List<Kana> _queue = [];
   int _done = 0;
+  bool _ok = false; // réponse à la carte affichée
   StrokeBook? _book; // null : en cours de lecture
 
   /// Ce que demande la carte affichée. Fixé à son arrivée : une fois la
@@ -54,15 +58,21 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   void _record(bool correct) {
+    _ok = correct;
     widget.deck.review(_queue.first, correct, _now());
     saveDeck(widget.deck);
   }
 
   void _onTypo() {
+    _ok = true;
     if (widget.deck.fixTypo(_now())) saveDeck(widget.deck);
   }
 
-  void _next() {
+  Future<void> _next(Kana? mixed) async {
+    if (noteAnswer(context, widget.confusions, _queue.first, right: _ok, mixed: mixed) case final duel?) {
+      await duel;
+      if (!mounted) return;
+    }
     setState(() {
       _queue.removeAt(0);
       _done++;

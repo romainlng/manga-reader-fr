@@ -51,6 +51,7 @@ Future<void> _open({bool intro = false}) async {
     course: await loadCourse(),
     grammar: await loadGrammar(),
     achievements: await loadAchievements(),
+    confusions: await loadConfusions(),
     reload: _open,
   );
   runApp(MangaApp(key: UniqueKey(), data: data, intro: intro));

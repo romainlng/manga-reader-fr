@@ -8,6 +8,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../answer_check.dart';
+import '../confusions.dart';
 import '../course/kana_examples.dart';
 import '../course/kanji_lessons.dart';
 import '../kana_data.dart';
@@ -38,7 +39,9 @@ class KanaQuestion extends StatefulWidget {
   final Series series;
   final ValueChanged<bool> onResult; // appelé une fois, dès la réponse
   final VoidCallback onTypo; // la réponse fausse devient juste
-  final VoidCallback onNext;
+
+  /// Carte suivante. Reçoit le kana répondu à la place du bon, s'il y en a un.
+  final ValueChanged<Kana?> onNext;
 
   @override
   State<KanaQuestion> createState() => _KanaQuestionState();
@@ -47,6 +50,7 @@ class KanaQuestion extends StatefulWidget {
 class _KanaQuestionState extends State<KanaQuestion> with StrokeOrder {
   final _controller = TextEditingController();
   bool? _correct; // null : pas encore répondu
+  Kana? _mixed; // le kana répondu à la place
 
   @override
   void dispose() {
@@ -61,12 +65,18 @@ class _KanaQuestionState extends State<KanaQuestion> with StrokeOrder {
     widget.onResult(correct);
     sounds.play(correct ? Sfx.good : Sfx.wrong);
     FocusScope.of(context).unfocus(); // la carte reprend toute sa place
-    setState(() => _correct = correct);
+    setState(() {
+      _correct = correct;
+      _mixed = kanaTyped(_controller.text, widget.kana);
+    });
   }
 
   void _onTypo() {
     widget.onTypo();
-    setState(() => _correct = true);
+    setState(() {
+      _correct = true;
+      _mixed = null;
+    });
   }
 
   @override
@@ -88,11 +98,12 @@ class _KanaQuestionState extends State<KanaQuestion> with StrokeOrder {
       ],
       answer: _example(kana),
       onListen: () => speech.say(kana.char),
+      onMixedUp: (char) => _mixed = allKana.firstWhere((k) => k.char == char),
       onAnswer: (remembered) {
         // Dernière carte : l'écran joue la fin de série.
         if (guided && remembered && widget.series.left != 1) sounds.play(Sfx.learned);
         widget.onResult(remembered);
-        widget.onNext();
+        widget.onNext(_mixed);
       },
     );
   }
@@ -120,7 +131,12 @@ class _KanaQuestionState extends State<KanaQuestion> with StrokeOrder {
             ]
           : [
               CardText(kana.romaji.first, size: 27, bold: true),
-              CardText(correct ? 'Correct !' : 'Tu as écrit « ${_controller.text.trim()} »', color: verdictColor(context, correct)),
+              CardText(
+                correct
+                    ? 'Correct !'
+                    : 'Tu as écrit « ${_controller.text.trim()} »${_mixed == null ? '' : ', c’est ${_mixed!.char}'}',
+                color: verdictColor(context, correct),
+              ),
             ],
       drawing: stamp(kana.char, widget.book),
       answer: correct == null ? const [] : [..._example(kana), orderLink()],
@@ -128,7 +144,7 @@ class _KanaQuestionState extends State<KanaQuestion> with StrokeOrder {
           ? [(label: 'Valider', onTap: _onSubmit, main: true)]
           : [
               if (!correct) (label: 'Faute de frappe', onTap: _onTypo, main: false),
-              (label: 'Suivant', onTap: widget.onNext, main: true),
+              (label: 'Suivant', onTap: () => widget.onNext(_mixed), main: true),
             ],
     );
   }

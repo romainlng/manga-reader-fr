@@ -58,6 +58,7 @@ flutter test test/answer_check_test.dart  # un seul fichier
 | `lib/schedule.dart` | quand une carte revient (FSRS, 2e passage dans les 24 h) et dans quel ordre |
 | `lib/ui/question_cards.dart` | une question sur un kana ou un mot, commune aux révisions et au Randori |
 | `lib/randori.dart`, `lib/screens/randori_screen.dart` | l'entraînement sans fin |
+| `lib/confusions.dart`, `lib/screens/duel_screen.dart` | les kana confondus : sosies, astuces, face-à-face |
 | `lib/screens/course_screen.dart` | onglet Cours (premiers pas, kana, 10 leçons de kanji) |
 | `lib/screens/kana_course_screen.dart` | leçons de kana : les rangées d'une écriture, puis une rangée (kana, romaji, mot d'exemple) |
 | `lib/screens/kanji_lesson_screen.dart` | une leçon de kanji : 8 fiches puis un quiz |
@@ -173,8 +174,8 @@ L'entraînement au hasard et sans fin (au judo, le randori est le combat libre).
 Le bouton est dans Hiragana, Katakana, Premiers kanji et Ma collection ; il ne
 demande que ce que tu as déjà appris. Toutes les cartes passent une fois dans le
 désordre, puis on mélange à nouveau ; une carte ratée revient 3 cartes plus tard
-(`lib/randori.dart`). Rien n'est enregistré : ni calendrier FSRS, ni série de
-jours.
+(`lib/randori.dart`). Rien n'est enregistré, ni calendrier FSRS ni série de jours,
+sauf les kana pris l'un pour l'autre (`lib/confusions.dart`).
 
 ## Icône
 

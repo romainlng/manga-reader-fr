@@ -4,6 +4,7 @@
 import 'achievements.dart';
 import 'app_prefs.dart';
 import 'badges.dart';
+import 'confusions.dart';
 import 'course/course_progress.dart';
 import 'course/grammar.dart';
 import 'deck.dart';
@@ -21,10 +22,12 @@ class AppData {
     CourseProgress? course,
     GrammarProgress? grammar,
     Achievements? achievements,
+    Confusions? confusions,
     this.reload,
   }) : course = course ?? CourseProgress(),
        grammar = grammar ?? GrammarProgress(),
-       achievements = achievements ?? Achievements();
+       achievements = achievements ?? Achievements(),
+       confusions = confusions ?? Confusions();
 
   final Deck deck; // les kana
   final VocabDeck vocab; // les mots ajoutés depuis les bulles
@@ -33,6 +36,7 @@ class AppData {
   final CourseProgress course; // les leçons de kanji terminées
   final GrammarProgress grammar; // les unités de grammaire terminées
   final Achievements achievements; // badges et kanji gagnés, dans l'ordre
+  final Confusions confusions; // les kana pris l'un pour l'autre
 
   /// Relit tout et rouvre l'accueil, après la reprise d'une sauvegarde.
   final Future<void> Function()? reload;

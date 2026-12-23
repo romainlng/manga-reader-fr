@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'achievements.dart';
 import 'app_prefs.dart';
+import 'confusions.dart';
 import 'course/course_progress.dart';
 import 'course/grammar.dart';
 import 'deck.dart';
@@ -87,6 +88,7 @@ Backup readBackup(String text) {
     parse('kanji_lessons_v1', CourseProgress.fromJson);
     parse('grammar_v1', GrammarProgress.fromJson);
     parse('achievements_v1', Achievements.fromJson);
+    parse('confusions_v1', Confusions.fromJson);
     return Backup._(
       DateTime.parse(json['savedAt'] as String),
       values,

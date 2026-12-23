@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../confusions.dart';
 import '../sounds.dart';
 import '../strokes.dart';
 import 'cartoon.dart';
@@ -304,6 +305,7 @@ class WritingCard extends StatefulWidget {
     required this.answer,
     required this.onAnswer,
     this.onListen,
+    this.onMixedUp,
   });
 
   final String word; // montré en entier à la fin
@@ -316,6 +318,7 @@ class WritingCard extends StatefulWidget {
   final List<Widget> question, answer;
   final ValueChanged<bool> onAnswer;
   final VoidCallback? onListen;
+  final ValueChanged<String>? onMixedUp; // un sosie écrit de tête à la place
 
   @override
   State<WritingCard> createState() => _WritingCardState();
@@ -328,6 +331,7 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
   int _missed = 0; // essais ratés sur le trait en cours
   bool _hint = false, _finished = false, _gaveUp = false;
   StrokeVerdict? _last; // le dernier essai, s'il est raté
+  String? _instead; // le sosie que ce dernier essai commençait à écrire
   late final _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 280));
 
   List<Stroke> get _strokes => widget.book.of(widget.chars[_char])!;
@@ -346,11 +350,16 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
 
   void _onStroke(List<Pt> drawn) {
     final verdict = judgeStroke(drawn, _strokes, _stroke);
-    if (verdict != StrokeVerdict.good) {
+    final instead = writtenInstead(drawn, _strokes, _stroke, {
+      for (final char in rivalsOf(widget.chars[_char])) char: ?widget.book.of(char),
+    });
+    _instead = instead;
+    if (verdict != StrokeVerdict.good || instead != null) {
+      if (instead != null && !_guided) widget.onMixedUp?.call(instead);
       setState(() {
         _mistakes++;
         _missed++;
-        _last = verdict;
+        _last = instead == null ? verdict : StrokeVerdict.wrong;
         if (verdict == StrokeVerdict.reversed || _missed > 1) _hint = true;
       });
       sounds.play(Sfx.wrong);
@@ -486,7 +495,9 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
   }
 
   List<Widget> _progress() {
+    final instead = _last == null ? null : _instead;
     final (String title, String help) = switch (_last) {
+      _ when instead != null => ('Là, tu écris $instead', cueFor(widget.chars[_char], instead) ?? ''),
       StrokeVerdict.reversed => ('Bon trait, mais à l’envers', ''),
       StrokeVerdict.tooEarly => ('Ce trait vient plus tard', 'Un autre trait passe avant.'),
       StrokeVerdict.tooShort => ('Presque : plus long', 'Il dépasse le trait parallèle.'),
@@ -496,7 +507,7 @@ class _WritingCardState extends State<WritingCard> with SingleTickerProviderStat
     };
     return [
       CardText(title, bold: true, color: _last == null ? null : verdictColor(context, false)),
-      CardText(_guided || _hint ? 'Pars du point rose et suis la flèche.' : help, size: 14, mute: true),
+      CardText(instead == null && (_guided || _hint) ? 'Pars du point rose et suis la flèche.' : help, size: 14, mute: true),
       _Link(
         _guided ? 'Passer le tracé' : 'Je ne sais plus',
         () => setState(() {
