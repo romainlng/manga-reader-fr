@@ -295,6 +295,17 @@ List<_Rule> _buildRules() {
 
 final List<_Rule> _rules = _buildRules();
 
+/// Les règles qui peuvent servir pour un mot finissant par ce caractère, dans
+/// l'ordre d'origine : on évite d'essayer les autres (des centaines).
+final Map<String, List<_Rule>> _rulesByEnd = {};
+List<_Rule> _rulesFor(String term) {
+  final end = term[term.length - 1];
+  return _rulesByEnd[end] ??= [
+    for (final r in _rules)
+      if (r.inSuffix.isEmpty || r.inSuffix.endsWith(end)) r,
+  ];
+}
+
 /// Tous les candidats « forme du dictionnaire » pour [text], y compris
 /// [text] lui-même (sans règle). Au plus [maxDepth] règles enchaînées.
 List<Candidate> deinflect(String text, {int maxDepth = 6}) {
@@ -303,7 +314,7 @@ List<Candidate> deinflect(String text, {int maxDepth = 6}) {
   for (var i = 0; i < out.length; i++) {
     final cur = out[i];
     if (cur.steps.length >= maxDepth) continue;
-    for (final rule in _rules) {
+    for (final rule in _rulesFor(cur.term)) {
       if (!cur.term.endsWith(rule.inSuffix)) continue;
       // Forme telle quelle : toute règle s'applique. Sinon il faut que le
       // type produit par l'étape précédente soit accepté par cette règle.

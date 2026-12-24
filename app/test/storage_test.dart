@@ -19,6 +19,10 @@ void main() {
     SharedPreferences.setMockInitialValues({'deck_v1': '{}'});
     final deck = await loadDeck();
     expect(deck.rowsIntroduced, 0);
+    // L'original est mis de côté : le prochain enregistrement ne le perd pas.
+    await saveDeck(deck);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('deck_v1_illisible'), '{}');
   });
 
   test('sauvegarder puis recharger', () async {

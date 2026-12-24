@@ -555,7 +555,7 @@ répliques de contrôle jamais utilisées pour régler les coûts :
 
 | Frontières de mots, 40 répliques de contrôle | v1.5 | Maintenant |
 |---|---|---|
-| Accord brut (F1) | 77,6 % | 84,1 % |
+| Accord brut (F1) | 77,6 % | 83,4 % |
 | Accord hors conventions (F1) | 81,8 % | 88,3 % |
 | Phrases découpées pareil, hors conventions | 19/40 | 25/40 |
 

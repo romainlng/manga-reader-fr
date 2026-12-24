@@ -19,6 +19,11 @@ import 'vocab_deck.dart';
 
 const String _key = 'deck_v1';
 
+/// Met de côté une sauvegarde illisible. Sans cela, le prochain
+/// enregistrement l'écraserait, et une progression réparable serait perdue.
+Future<void> _keepBroken(SharedPreferences prefs, String key, String text) =>
+    prefs.setString('${key}_illisible', text);
+
 Future<Deck> loadDeck() async {
   final prefs = await SharedPreferences.getInstance();
   final text = prefs.getString(_key);
@@ -29,6 +34,7 @@ Future<Deck> loadDeck() async {
     // Sauvegarde illisible (par exemple « {} » écrit par une ancienne
     // version) : plutôt que de planter au démarrage, on repart de zéro.
     debugPrint('Sauvegarde illisible, nouveau paquet : $e');
+    await _keepBroken(prefs, _key, text);
     return Deck();
   }
 }
@@ -48,6 +54,7 @@ Future<VocabDeck> loadVocab() async {
     return VocabDeck.fromJson(jsonDecode(text) as Map<String, dynamic>);
   } catch (e) {
     debugPrint('Vocabulaire illisible, nouveau paquet : $e');
+    await _keepBroken(prefs, _vocabKey, text);
     return VocabDeck();
   }
 }
@@ -67,6 +74,7 @@ Future<Library> loadLibrary() async {
     return Library.fromJson(jsonDecode(text) as Map<String, dynamic>);
   } catch (e) {
     debugPrint('Bibliothèque illisible, nouvelle liste : $e');
+    await _keepBroken(prefs, _libraryKey, text);
     return Library();
   }
 }
@@ -86,6 +94,7 @@ Future<CourseProgress> loadCourse() async {
     return CourseProgress.fromJson(jsonDecode(text) as List<dynamic>);
   } catch (e) {
     debugPrint('Avancée des cours illisible, on repart de zéro : $e');
+    await _keepBroken(prefs, _courseKey, text);
     return CourseProgress();
   }
 }
@@ -105,6 +114,7 @@ Future<GrammarProgress> loadGrammar() async {
     return GrammarProgress.fromJson(jsonDecode(text) as List<dynamic>);
   } catch (e) {
     debugPrint('Avancée en grammaire illisible, on repart de zéro : $e');
+    await _keepBroken(prefs, _grammarKey, text);
     return GrammarProgress();
   }
 }
@@ -124,6 +134,7 @@ Future<Achievements> loadAchievements() async {
     return Achievements.fromJson(jsonDecode(text) as Map<String, dynamic>);
   } catch (e) {
     debugPrint('Badges illisibles, on les recompte : $e');
+    await _keepBroken(prefs, _achievementsKey, text);
     return Achievements();
   }
 }
@@ -143,6 +154,7 @@ Future<Confusions> loadConfusions() async {
     return Confusions.fromJson(jsonDecode(text) as Map<String, dynamic>);
   } catch (e) {
     debugPrint('Confusions illisibles, on repart de zéro : $e');
+    await _keepBroken(prefs, _confusionsKey, text);
     return Confusions();
   }
 }

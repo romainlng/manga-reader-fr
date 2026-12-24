@@ -31,8 +31,9 @@ class SentenceView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: w.isGrammar ? null : scheme.secondaryContainer,
                 borderRadius: BorderRadius.circular(8),
-                // Mot absent du dictionnaire : souligné en orange.
-                border: w.found ? null : Border.all(color: Colors.orange),
+                // Mot absent du dictionnaire : souligné en orange, sauf si on sait
+                // quand même ce que c'est (nom de personne, bégaiement).
+                border: w.found || w.grammar.isNotEmpty ? null : Border.all(color: Colors.orange),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -99,7 +100,7 @@ class WordSheet extends StatelessWidget {
             ],
             const Divider(height: 32),
             if (entry == null)
-              const Text('Mot absent du dictionnaire.')
+              Text(word.grammar.isEmpty ? 'Mot absent du dictionnaire.' : 'Pas de définition : ce n’est pas un mot du dictionnaire.')
             else ...[
               if (entry.lang == 'en')
                 Padding(

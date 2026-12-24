@@ -46,6 +46,17 @@ void main() {
     expect(c.id, greaterThan(b.id));
   });
 
+  test('un nouveau mot n\'hérite pas des révisions d\'un mot retiré', () {
+    final now = DateTime.utc(2026, 12, 24, 12);
+    final deck = VocabDeck();
+    VocabWord add(String w) =>
+        deck.add(word: w, reading: w, meanings: const [], lang: 'fr', sentence: 's', now: now)!;
+    final old = add('猫');
+    deck.review(old, true, now);
+    deck.remove(old.id);
+    expect(deck.reviewsOf(add('犬')), 0); // donc « nouveau », avec le modèle à suivre
+  });
+
   test('toJson puis fromJson redonne le même paquet', () {
     final d = VocabDeck();
     final w = addTaberu(d)!;

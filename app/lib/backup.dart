@@ -27,6 +27,9 @@ const _format = 1;
 /// ne montrerait que des mangas vides).
 const _excluded = {'server_url', 'server_key', 'on_device', 'library_v1'};
 
+/// Restent aussi ici les paquets illisibles mis de côté par storage.dart.
+bool _stays(String key) => _excluded.contains(key) || key.endsWith('_illisible');
+
 /// Un fichier qu'on ne peut pas reprendre ; [message] s'affiche tel quel.
 class BackupException implements Exception {
   const BackupException(this.message);
@@ -74,7 +77,7 @@ Backup readBackup(String text) {
     }
     final values = <String, Object>{
       for (final MapEntry(:key, :value) in (json['values'] as Map<String, dynamic>).entries)
-        if (!_excluded.contains(key)) key: value is List ? List<String>.from(value) : value as Object,
+        if (!_stays(key)) key: value is List ? List<String>.from(value) : value as Object,
     };
     // Tout relire maintenant : au démarrage, un paquet illisible serait
     // remplacé en silence par un paquet vide (storage.dart).
@@ -120,7 +123,7 @@ Future<void> restoreBackup(Backup backup) async {
 
 Map<String, Object> _snapshot(SharedPreferences p) => {
   for (final key in p.getKeys().toList()..sort())
-    if (!_excluded.contains(key)) key: p.get(key)!,
+    if (!_stays(key)) key: p.get(key)!,
 };
 
 Future<void> _replace(SharedPreferences p, Map<String, Object> values) async {

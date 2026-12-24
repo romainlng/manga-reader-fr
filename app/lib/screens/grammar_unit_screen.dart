@@ -346,7 +346,7 @@ class _GrammarUnitScreenState extends State<GrammarUnitScreen> {
         const SizedBox(height: 16),
         Text(
           '$_firstTry / $total exercices réussis du premier coup.\n'
-          '${_wordsAdded == 0 ? 'Les mots de l’unité étaient déjà dans ta collection.' : '$_wordsAdded mots ajoutés à tes révisions.'}',
+          '${_wordsAdded == 0 ? 'Les mots de l’unité étaient déjà dans ta collection.' : '$_wordsAdded mot${_wordsAdded > 1 ? 's' : ''} ajouté${_wordsAdded > 1 ? 's' : ''} à tes révisions.'}',
           textAlign: TextAlign.center,
           style: TextStyle(color: c.mute, fontWeight: FontWeight.w700, height: 1.5),
         ),

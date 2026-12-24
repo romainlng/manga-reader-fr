@@ -123,7 +123,7 @@ const auxMeaning = {
 String posFrench(StoredEntry e, String surface, [Set<WordType> conjugated = const {}]) {
   if (particles.contains(surface) && e.allPos.contains('particle')) return 'particule';
   if (conjugated.contains(WordType.adjI)) return 'adjectif en -i';
-  if (conjugated.contains(WordType.cop)) return 'auxiliaire';
+  if (e.types.contains(WordType.cop)) return 'auxiliaire'; // だ, です, んだ
   if (conjugated.isNotEmpty) return 'verbe';
   final english = _firstPos(e, 'eng');
   final pos = english.isNotEmpty ? english : _firstPos(e, 'fre');
@@ -550,7 +550,9 @@ double wordCost(String surface, Word word, List<StoredEntry> entries, {required 
   // en kana d'habitude écrit en kanji reste suspect (いか = 烏賊 dans はいいか).
   final kanaForKanji = entries.every((e) => e.kanji.isNotEmpty);
   final tool = pos.any((p) => _toolPos.any(p.startsWith));
-  final exempt = _formalNouns.contains(surface) || (kana && common && (tool || !kanaForKanji));
+  // 別に, 本当に, 特に : adverbes à part entière, avec leur propre sens.
+  final adverbNi = common && surface.endsWith('に') && pos.any((p) => p.startsWith('adverb '));
+  final exempt = _formalNouns.contains(surface) || adverbNi || (kana && common && (tool || !kanaForKanji));
   if (surface.length > 1 &&
       _endParticles.contains(surface[surface.length - 1]) &&
       shorterWordExists &&
