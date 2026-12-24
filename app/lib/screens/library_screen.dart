@@ -14,6 +14,7 @@ import '../ui/cartoon.dart';
 import '../ui/covers.dart';
 import '../ui/drawings.dart' show ShelfIcon;
 import 'catalog_screen.dart';
+import 'find_manga_screen.dart';
 import 'folder_screen.dart';
 import 'manga_actions.dart';
 import 'models_screen.dart';
@@ -153,6 +154,12 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
           // Les réglages ne sont plus que sur le Profil (choix du 20 déc).
           actions: [
             SquareIconButton(
+              icon: Icons.travel_explore,
+              tooltip: 'Trouver un manga',
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FindMangaScreen())),
+            ),
+            const SizedBox(width: 8),
+            SquareIconButton(
               drawing: const ShelfIcon(),
               tooltip: 'Catalogue gratuit',
               onPressed: _openCatalog,
@@ -176,7 +183,8 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
               child: Text(
                 'Ta bibliothèque est vide.\nTouche « + » pour importer ton manga : un fichier PDF, CBZ ou EPUB, '
                 'des captures d’écran ou des photos. Les pages restent sur ton téléphone.\n'
-                'Pour commencer sans ton manga : touche l’étagère en haut à droite, le catalogue gratuit.',
+                'Pas encore de manga en japonais ? Touche la loupe en haut à droite : Yonde trouve son titre '
+                'japonais et où le lire. Pour commencer tout de suite : l’étagère, le catalogue gratuit.',
                 style: TextStyle(color: c.ink, fontSize: 15, height: 1.4),
               ),
             ),
