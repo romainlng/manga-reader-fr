@@ -21,7 +21,8 @@
 // Dart pur : testé par test/deinflect_test.dart.
 
 /// Types de mots (comme les étiquettes JMdict).
-enum WordType { v1, v5, vs, vk, adjI, te }
+/// (cop = だ / です, qui a ses propres formes : だった, でした.)
+enum WordType { v1, v5, vs, vk, adjI, te, cop }
 
 /// Une étape de grammaire retrouvée : 「られる」 « passif / possible ».
 class Step {
@@ -81,6 +82,18 @@ const _nasai = Step('なさい', 'ordre poli');
 const _adverb = Step('く', 'forme adverbiale');
 const _noun = Step('さ', 'nom (le fait d\'être…)');
 const _sou = Step('そう', 'avoir l\'air de');
+const _teiku = Step('いく', 'en s\'éloignant / de plus en plus');
+const _tekuru = Step('くる', 'en venant / se mettre à');
+const _ageru = Step('あげる', 'faire pour quelqu\'un');
+const _morau = Step('もらう', 'se faire faire (par quelqu\'un)');
+const _yaru = Step('やる', 'faire pour quelqu\'un (familier)');
+const _hoshii = Step('ほしい', 'vouloir que quelqu\'un…');
+const _sugiru = Step('すぎる', 'trop');
+const _nagara = Step('ながら', 'tout en…');
+const _yagaru = Step('やがる', 'marque la colère ou le mépris');
+const _yasui = Step('やすい', 'facile à');
+const _nikui = Step('にくい', 'difficile à');
+const _nen = Step('ん', 'négation (familier)');
 // Radical seul (食べ, 読み) : devant に (« aller manger »), ou en liaison.
 const _stem = Step('', 'radical (forme liée)');
 
@@ -105,6 +118,18 @@ const _ichidan = {WordType.v1};
 const _godan = {WordType.v5};
 const _teForm = {WordType.te};
 
+// Ce qui se colle au radical (食べ, 読み) de tous les verbes.
+const _afterStem = [
+  ('ながら', _none, _nagara), // 笑いながら
+  ('すぎる', _ichidan, _sugiru), // 食べすぎる
+  ('過ぎる', _ichidan, _sugiru),
+  ('すぎ', _none, _sugiru),
+  ('過ぎ', _none, _sugiru),
+  ('やがる', _godan, _yagaru),
+  ('やすい', _adj, _yasui),
+  ('にくい', _adj, _nikui),
+];
+
 List<_Rule> _buildRules() {
   final r = <_Rule>[];
   void add(String i, String o, Set<WordType> inT, WordType outT, Step s) =>
@@ -125,6 +150,7 @@ List<_Rule> _buildRules() {
     add('$stemて', base, _none, type, _te);
     add('$stemます', base, _none, type, _polite);
     add('$stemません', base, _none, type, const Step('ません', 'politesse + négation'));
+    add('$stemませんでした', base, _none, type, const Step('ませんでした', 'politesse + négation + passé'));
     add('$stemました', base, _none, type, const Step('ました', 'politesse + passé'));
     add('$stemましょう', base, _none, type, const Step('ましょう', 'proposition polie (« allons… »)'));
     add('$stemたい', base, _adj, type, _want);
@@ -133,7 +159,11 @@ List<_Rule> _buildRules() {
     add('$stemなさい', base, _none, type, _nasai);
     add('$stemそう', base, _none, type, _sou);
     if (stem.isNotEmpty || type == WordType.v1) add(stem, base, _none, type, _stem); // 食べ(に行く)
+    add('$negずに', base, _none, type, _zu);
     add('$negず', base, _none, type, _zu);
+    for (final (suffix, t, step) in _afterStem) {
+      add('$stem$suffix', base, t, type, step);
+    }
     add('$negぬ', base, _none, type, _nu);
   }
   // Spécifiques à chaque petit groupe.
@@ -162,12 +192,19 @@ List<_Rule> _buildRules() {
   for (final (u, a, i, e, o, te, ta) in _v5) {
     add('$aない', u, _adj, WordType.v5, _neg);
     add('$aない', u, _none, WordType.v5, _neg);
+    add('$aずに', u, _none, WordType.v5, _zu);
     add('$aず', u, _none, WordType.v5, _zu);
+    add('$aん', u, _none, WordType.v5, _nen); // わからん
+    add('$aされる', u, _ichidan, WordType.v5, const Step('される', 'être forcé de'));
+    for (final (suffix, t, step) in _afterStem) {
+      add('$i$suffix', u, t, WordType.v5, step);
+    }
     add('$aぬ', u, _none, WordType.v5, _nu);
     add('$aれる', u, _ichidan, WordType.v5, _passive);
     add('$aせる', u, _ichidan, WordType.v5, _causative);
     add('$iます', u, _none, WordType.v5, _polite);
     add('$iません', u, _none, WordType.v5, const Step('ません', 'politesse + négation'));
+    add('$iませんでした', u, _none, WordType.v5, const Step('ませんでした', 'politesse + négation + passé'));
     add('$iました', u, _none, WordType.v5, const Step('ました', 'politesse + passé'));
     add('$iましょう', u, _none, WordType.v5, const Step('ましょう', 'proposition polie (« allons… »)'));
     add('$iたい', u, _adj, WordType.v5, _want);
@@ -201,6 +238,24 @@ List<_Rule> _buildRules() {
     add('$tくれる', t, _ichidan, WordType.te, _kureru);
     add('$tみる', t, _ichidan, WordType.te, _miru);
     add('$tおく', t, _godan, WordType.te, _oku);
+    add('$tくれ', t, _none, WordType.te, const Step('くれ', 'demande directe (« fais… »)'));
+    for (final iku in ['いく', '行く']) {
+      add('$t$iku', t, _godan, WordType.te, _teiku);
+    }
+    for (final kuru in ['くる', '来る']) {
+      add('$t$kuru', t, const {WordType.vk}, WordType.te, _tekuru);
+    }
+    add('$tあげる', t, _ichidan, WordType.te, _ageru);
+    add('$tもらう', t, _godan, WordType.te, _morau);
+    add('$tやる', t, _godan, WordType.te, _yaru);
+    add('$tほしい', t, _adj, WordType.te, _hoshii);
+    add('$tみせる', t, _ichidan, WordType.te, const Step('みせる', 'montrer qu\'on va y arriver'));
+    add('$tごらん', t, _none, WordType.te, const Step('ごらん', 'essaie de… (gentiment)'));
+  }
+  // ては / では contractés.
+  for (final (cha, t) in [('ちゃ', 'て'), ('じゃ', 'で')]) {
+    add(cha, t, _none, WordType.te, const Step('ては', 'si… (souvent suivi d\'un interdit)'));
+    add('$chaいない', t, _none, WordType.te, const Step('てはいない', 'ne… pas du tout'));
   }
   add('ちゃう', 'て', _godan, WordType.te, _shimau); // 食べちゃう
   add('じゃう', 'で', _godan, WordType.te, _shimau); // 読んじゃう
@@ -217,6 +272,24 @@ List<_Rule> _buildRules() {
   add('く', 'い', _none, WordType.adjI, _adverb);
   add('さ', 'い', _none, WordType.adjI, _noun);
   add('そう', 'い', _none, WordType.adjI, _sou);
+
+  // La négation ない, déformée à l'oral ou suivie d'autre chose.
+  for (final nee in ['ねえ', 'ねぇ', 'ねー']) {
+    add(nee, 'ない', _none, WordType.adjI, Step(nee, 'prononciation rude de ない'));
+  }
+  add('んない', 'らない', _adj, WordType.adjI, const Step('んない', 'prononciation relâchée de らない')); // わかんない
+  add('なきゃ', 'ない', _none, WordType.adjI, const Step('なきゃ', 'il faut (« si on ne… pas »)'));
+  add('なくちゃ', 'ない', _none, WordType.adjI, const Step('なくちゃ', 'il faut (« si on ne… pas »)'));
+  add('ないで', 'ない', _none, WordType.adjI, const Step('で', 'sans… / ne… pas (demande)'));
+  add('すぎる', 'い', _ichidan, WordType.adjI, _sugiru); // 高すぎる
+
+  // だ et です.
+  add('でした', 'です', _none, WordType.cop, _past);
+  add('でしたら', 'です', _none, WordType.cop, _tara);
+  add('だったら', 'だ', _none, WordType.cop, _tara);
+  add('んだった', 'んだ', _none, WordType.cop, _past);
+  add('んだろう', 'んだ', _none, WordType.cop, const Step('だろう', 'probablement, je me demande'));
+  add('んでしょう', 'んだ', _none, WordType.cop, const Step('でしょう', 'probablement (poli)'));
   return r;
 }
 
@@ -256,6 +329,7 @@ Set<WordType> typesFromPos(Iterable<String> pos) {
     if (p.startsWith('suru verb')) types.add(WordType.vs);
     if (p.startsWith('Kuru verb')) types.add(WordType.vk);
     if (p.startsWith('adjective (keiyoushi)')) types.add(WordType.adjI);
+    if (p.startsWith('copula')) types.add(WordType.cop);
   }
   return types;
 }

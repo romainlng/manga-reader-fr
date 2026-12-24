@@ -19,6 +19,12 @@ bool isHiragana(String c) {
   return o >= 0x3041 && o <= 0x3096;
 }
 
+/// Kanji courants (et le signe de répétition 々).
+bool isKanji(String c) {
+  final o = c.codeUnitAt(0);
+  return (o >= 0x4E00 && o <= 0x9FFF) || o == 0x3005;
+}
+
 bool isAllKana(String s) => s.split('').every((c) => isHiragana(c) || isKatakana(c));
 
 /// Katakana -> hiragana (ア -> あ) ; le reste ne change pas.

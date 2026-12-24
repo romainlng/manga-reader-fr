@@ -39,6 +39,11 @@ class StoredEntry {
   final List<StoredSense> senses;
 
   Set<String> get allPos => {for (final s in senses) ...s.pos};
+
+  /// Types de conjugaison. んだ (= のだ) se conjugue comme だ, mais JMdict le
+  /// classe en « expression ».
+  Set<WordType> get types =>
+      {...typesFromPos(allPos), if (kana.contains('んだ')) WordType.cop};
   bool get hasFrench => senses.any((s) => s.lang == 'fre');
 }
 
@@ -112,26 +117,40 @@ const auxMeaning = {
   'だろう': 'probablement (familier)',
 };
 
-/// Catégorie française du mot, d'après le 1er sens JMdict.
-String posFrench(StoredEntry e, String surface) {
+/// Catégorie française du mot. Les catégories anglaises de JMdict sont les
+/// plus sûres ; celles de Jibiki (en français) servent quand il n'y a qu'elles.
+/// Un mot déconjugué est un verbe ou un adjectif, quoi que dise le premier sens.
+String posFrench(StoredEntry e, String surface, [Set<WordType> conjugated = const {}]) {
   if (particles.contains(surface) && e.allPos.contains('particle')) return 'particule';
-  final pos = e.senses.isEmpty ? const <String>[] : e.senses.first.pos;
+  if (conjugated.contains(WordType.adjI)) return 'adjectif en -i';
+  if (conjugated.contains(WordType.cop)) return 'auxiliaire';
+  if (conjugated.isNotEmpty) return 'verbe';
+  final english = _firstPos(e, 'eng');
+  final pos = english.isNotEmpty ? english : _firstPos(e, 'fre');
   bool has(String prefix) => pos.any((p) => p.startsWith(prefix));
-  if (has('copula') || has('auxiliary')) return 'auxiliaire';
-  if (has('particle')) return 'particule';
-  if (has('Ichidan') || has('Godan') || has('suru verb') || has('Kuru')) return 'verbe';
+  if (has('copula') || has('auxiliary') || has('auxiliaire') || has('verbe auxiliaire')) return 'auxiliaire';
+  if (has('particle') || has('particule') || has('postposition')) return 'particule';
+  if (has('Ichidan') || has('Godan') || has('suru verb') || has('Kuru') || has('verbe')) return 'verbe';
   if (has('adjective (keiyoushi)')) return 'adjectif en -i';
   if (has('adjectival nouns')) return 'adjectif en -na';
-  if (has('pronoun')) return 'pronom';
-  if (has('adverb')) return 'adverbe';
-  if (has('conjunction')) return 'conjonction';
+  if (has('adjectif')) return 'adjectif';
+  if (has('pronoun') || has('pronom')) return 'pronom';
+  if (pos.isNotEmpty && pos.first.startsWith('noun (common)')) return 'nom';
+  if (has('adverb') || has('locution adverbiale')) return 'adverbe';
+  if (has('conjunction') || has('conjonction') || has('locution conjonctive')) return 'conjonction';
   if (has('interjection')) return 'interjection';
+  if (has('onomatopée')) return 'onomatopée';
   if (has('pre-noun')) return 'déterminant';
-  if (has('prefix')) return 'préfixe';
-  if (has('suffix') || has('counter')) return 'suffixe';
-  if (has('expressions')) return 'expression';
+  if (has('prefix') || has('préfixe')) return 'préfixe';
+  if (has('suffix') || has('counter') || has('compteur')) return 'suffixe';
+  if (has('expression')) return 'expression';
   return 'nom';
 }
+
+List<String> _firstPos(StoredEntry e, String lang) => e.senses
+    .where((s) => s.lang == lang)
+    .map((s) => s.pos)
+    .firstWhere((p) => p.isNotEmpty, orElse: () => const []);
 
 class Segmenter {
   Segmenter(this.store);
@@ -143,8 +162,11 @@ class Segmenter {
     final t0 = DateTime.now();
     final edges = await _edges(text);
     final words = <Word>[];
-    for (final e in _bestPath(text, edges)) {
-      words.add(e.word ?? _unknown(e.surface));
+    final path = _bestPath(text, edges);
+    for (final (k, e) in path.indexed) {
+      final word = e.word ?? _unknown(e.surface);
+      final next = k + 1 < path.length ? path[k + 1] : null;
+      words.add(_isStutter(text, e, next) ? _stutter(e.surface) : word);
     }
     final ms = DateTime.now().difference(t0).inMicroseconds / 1000;
     return Reading(text: text, words: words, timingsMs: {'segment': ms});
@@ -176,49 +198,110 @@ class Segmenter {
       for (final c in cands) {
         final entries = [
           for (final e in found[c.term] ?? const <StoredEntry>[])
-            if (c.isRaw || typesFromPos(e.allPos).intersection(c.types).isNotEmpty) e,
+            if (c.isRaw || e.types.intersection(c.types).isNotEmpty) e,
         ];
         if (entries.isNotEmpty) options.add((c, entries));
       }
       if (options.isEmpty) continue;
       // Préférer : un mot courant, puis le moins de règles appliquées.
-      options.sort((a, b) {
-        final ca = a.$2.any((e) => e.common) ? 0 : 1;
-        final cb = b.$2.any((e) => e.common) ? 0 : 1;
-        if (ca != cb) return ca - cb;
-        return a.$1.steps.length - b.$1.steps.length;
-      });
+      // Un mot qui n'existe qu'en kana (すまん) passe avant une conjugaison
+      // devinée (すむ, « habiter »).
+      final kanaWord = len > 2 && isAllKana(surface) && options.first.$1.isRaw &&
+          options.first.$2.any((e) => e.kanji.isEmpty);
+      if (!kanaWord) {
+        options.sort((a, b) {
+          final ca = a.$2.any((e) => e.common) ? 0 : 1;
+          final cb = b.$2.any((e) => e.common) ? 0 : 1;
+          if (ca != cb) return ca - cb;
+          return a.$1.steps.length - b.$1.steps.length;
+        });
+        // した, いた : する, いる conjugués, pas 下 « dessous » ou 板 « planche ».
+        if (isAllKana(surface) && options.first.$2.every((e) => e.kanji.isNotEmpty)) {
+          final verb = options.indexWhere((o) => !o.$1.isRaw && _kanaVerbs.contains(o.$1.term));
+          if (verb > 0) options.insert(0, options.removeAt(verb));
+        }
+      }
       final (cand, entries) = options.first;
       edges
           .putIfAbsent(i, () => [])
-          .add(_Edge(i, len, surface, _word(surface, cand, entries), 0, entries: entries));
+          .add(_Edge(i, len, surface, _word(surface, cand, entries), 0, cand: cand, entries: entries));
     }
+    _addNames(text, edges);
     // Coûts, une fois toutes les arêtes connues (certaines règles regardent
     // les mots plus courts qui commencent au même endroit).
     for (final list in edges.values) {
       final lengths = {for (final e in list) e.len};
       for (final e in list) {
+        if (e.entries.isEmpty) continue; // nom propre deviné : coût déjà fixé
         e.cost = wordCost(e.surface, e.word!, e.entries, shorterWordExists: lengths.contains(e.len - 1));
+        // 喧嘩はやめなさい : は + やめなさい, pas はやめなさい (早める).
+        if (e.start > 0 &&
+            e.word!.aux.isNotEmpty &&
+            e.word!.pos == 'verbe' &&
+            _endParticles.contains(e.surface[0]) &&
+            isAllKana(e.surface) &&
+            !isAllKana(text[e.start - 1]) &&
+            !isPunctuation(text[e.start - 1]) &&
+            (edges[e.start + 1]?.any((x) => x.len == e.len - 1 && x.word?.pos == 'verbe') ?? false)) {
+          e.cost += 10.5;
+        }
       }
     }
     return edges;
   }
 
+  /// Noms de personnes, absents du dictionnaire : « ゆうた » dans ゆうたくん,
+  /// « 斉藤 » dans 斉藤先生. Sans cela, ils éclatent en morceaux sans rapport
+  /// (ゆう + た). On ne les devine que devant くん, ちゃん, さん…
+  void _addNames(String text, Map<int, List<_Edge>> edges) {
+    bool isWord(int start, int len, {bool common = false}) =>
+        edges[start]?.any((e) =>
+            e.len == len && (e.cand?.isRaw ?? false) && (!common || e.entries.any((x) => x.common))) ??
+        false;
+    for (var end = 2; end < text.length; end++) {
+      if (!_honorifics.any((h) => text.startsWith(h, end))) continue;
+      // レオさん : tout le bloc de katakana, même si レオ existe aussi dans le
+      // dictionnaire comme mot rare (la constellation du Lion).
+      var k = end;
+      while (k > 0 && isKatakana(text[k - 1])) {
+        k--;
+      }
+      if (end - k > 1 && !isWord(k, end - k, common: true)) {
+        final piece = text.substring(k, end);
+        edges[k]?.removeWhere((e) => e.len == end - k);
+        edges.putIfAbsent(k, () => []).add(_Edge(k, end - k, piece, _name(piece), 12));
+      }
+      for (var len = 2; len <= 4 && len <= end; len++) {
+        final start = end - len;
+        final piece = text.substring(start, end);
+        final chars = piece.split('');
+        final kana = chars.every(isHiragana);
+        if (!kana && !chars.every(isKanji)) continue;
+        // En hiragana, un prénom ne commence qu'au début de la phrase ou
+        // après une particule (はみか n'est pas un prénom, みか si).
+        final free = start == 0 || isPunctuation(text[start - 1]) || _beforeName.contains(text[start - 1]);
+        if (kana && (!free || piece.startsWith('お') && !text.startsWith('さま', end) || !text.startsWith(_kanaHonorific, end))) continue;
+        if (isWord(start, len)) continue;
+        edges.putIfAbsent(start, () => []).add(_Edge(start, len, piece, _name(piece), 14.0 + 2 * len));
+      }
+    }
+  }
+
   /// Le découpage le moins « cher » (programmation dynamique, comme le
-  /// treillis de Sudachi ou MeCab, avec des coûts écrits à la main).
+  /// treillis de Sudachi ou MeCab, avec des coûts écrits à la main) : coût de
+  /// chaque mot, plus coût de chaque voisinage (_linkCost).
   List<_Edge> _bestPath(String text, Map<int, List<_Edge>> edges) {
     final n = text.length;
-    final best = List<double>.filled(n + 1, double.infinity);
-    final back = List<_Edge?>.filled(n + 1, null);
-    best[0] = 0;
+    // ends[i] : les meilleurs chemins qui s'arrêtent à i, un par dernier mot
+    // (le coût du mot suivant dépend de celui d'avant).
+    final ends = List.generate(n + 1, (_) => <_Path>[]);
+    ends[0].add(const _Path(null, 0, null));
     for (var i = 0; i < n; i++) {
-      if (best[i] == double.infinity) continue;
-      if (isPunctuation(text[i])) {
-        if (best[i] < best[i + 1]) {
-          best[i + 1] = best[i];
-          back[i + 1] = _Edge(i, 1, text[i], null, 0, skip: true);
-        }
-        continue;
+      if (ends[i].isEmpty) continue;
+      if (isPunctuation(text[i]) || _isDrawnOut(text, i)) {
+        final p = _cheapest(ends[i], null);
+        ends[i + 1].add(_Path(_Edge(i, 1, text[i], null, 0, skip: true), p.cost, p));
+        if (isPunctuation(text[i])) continue;
       }
       // Inconnu du dictionnaire : un caractère seul (ou une suite de
       // katakana, souvent un mot étranger ou une onomatopée ; ou un nombre).
@@ -231,25 +314,75 @@ class Segmenter {
         j++;
       }
       final unknownCost = number || j - i > 1 ? 12.0 : 30.0;
-      final all = [...?edges[i], _Edge(i, j - i, text.substring(i, j), null, unknownCost)];
+      // Un mot du dictionnaire de même longueur passe toujours avant
+      // l'inconnu, même rare (カレー, カラオケ).
+      final known = edges[i]?.any((e) => e.len == j - i) ?? false;
+      final all = [
+        for (final e in edges[i] ?? const <_Edge>[])
+          if (e.len == j - i && e.len > 1 && isKatakana(text[i]) && e.cost > unknownCost) e..cost = unknownCost else e,
+        if (!known) _Edge(i, j - i, text.substring(i, j), null, unknownCost),
+      ];
       for (final e in all) {
-        final c = best[i] + e.cost;
+        final p = _cheapest(ends[i], e);
         final end = i + e.len;
-        // À coût égal, le mot le plus long gagne (comme avant).
-        if (c < best[end] || (c == best[end] && back[end] != null && e.start < back[end]!.start)) {
-          best[end] = c;
-          back[end] = e;
+        var cost = p.cost + e.cost + _linkCost(p.last, e);
+        // Une bulle « すまん！ » ou « わあ… » : si le mot, même rare, remplit
+        // tout l'espace entre deux ponctuations, c'est bien lui.
+        if (e.cand?.isRaw == true &&
+            e.len > 1 &&
+            isAllKana(e.surface) &&
+            e.entries.any((x) => x.kanji.isEmpty && !x.common) &&
+            (p.last == null || p.last!.skip) &&
+            _gapAt(text, end)) {
+          cost -= 15;
         }
+        ends[end].add(_Path(e, cost, p));
       }
     }
     final path = <_Edge>[];
-    for (var k = n; k > 0;) {
-      final e = back[k]!;
-      if (!e.skip) path.add(e);
-      k = e.start;
+    for (_Path? p = _cheapest(ends[n], null); p?.last != null; p = p.previous) {
+      if (!p!.last!.skip) path.add(p.last!);
     }
     return path.reversed.toList();
   }
+
+  /// Le chemin le moins cher auquel accrocher [next]. À coût égal, celui dont
+  /// le dernier mot est le plus long.
+  _Path _cheapest(List<_Path> paths, _Edge? next) {
+    var best = paths.first;
+    var bestCost = double.infinity;
+    for (final p in paths) {
+      final c = p.cost + (next == null ? 0 : _linkCost(p.last, next));
+      if (c < bestCost || (c == bestCost && (p.last?.len ?? 0) > (best.last?.len ?? 0))) {
+        best = p;
+        bestCost = c;
+      }
+    }
+    return best;
+  }
+
+  bool _gapAt(String text, int i) => i >= text.length || isPunctuation(text[i]) || _isDrawnOut(text, i);
+
+  /// Fin de mot étirée ou coupée net : よっ！, だよぉ…, ねー。 Ce signe seul
+  /// n'est pas un mot, on le saute.
+  bool _isDrawnOut(String text, int i) =>
+      i > 0 && _drawnOut.contains(text[i]) && !isPunctuation(text[i - 1]) && _gapAt(text, i + 1);
+
+  /// « べ、別に » : le début du mot suivant répété, parce que le personnage
+  /// bégaie.
+  bool _isStutter(String text, _Edge e, _Edge? next) {
+    if (next == null || e.len != 1 || !isAllKana(e.surface)) return false;
+    if (e.start > 0 && !isPunctuation(text[e.start - 1])) return false;
+    if (next.start == e.start + 1) return false; // rien entre les deux
+    final reading = next.word?.reading ?? toHiragana(next.surface);
+    return reading.length > 1 && reading.startsWith(toHiragana(e.surface));
+  }
+
+  Word _stutter(String s) => Word(
+      surface: s, reading: toHiragana(s), base: s, pos: 'bégaiement', grammar: 'début du mot suivant, répété (hésitation)', aux: const [], entries: const []);
+
+  Word _name(String s) => Word(
+      surface: s, reading: isAllKana(s) ? toHiragana(s) : '', base: s, pos: 'nom propre', grammar: 'sans doute le nom de quelqu\'un', aux: const [], entries: const []);
 
   Word _unknown(String s) =>
       Word(surface: s, reading: toHiragana(s), base: s, pos: '', aux: const [], entries: const []);
@@ -258,7 +391,7 @@ class Segmenter {
     final ranked = rankEntries(entries, surface);
     final best = ranked.first;
     final base = cand.term;
-    final pos = posFrench(best, surface);
+    final pos = posFrench(best, surface, cand.types);
     return Word(
       surface: surface,
       reading: surfaceReading(surface, base, baseReading(best, base)),
@@ -282,23 +415,82 @@ class _Edge {
     this.surface,
     this.word,
     this.cost, {
+    this.cand,
     this.entries = const [],
     this.skip = false,
   });
   final int start, len;
   final String surface;
   final Word? word; // null = inconnu du dictionnaire
+  final Candidate? cand; // comment il a été déconjugué
   double cost;
   final List<StoredEntry> entries;
   final bool skip; // ponctuation sautée
+
+  bool get isParticle => word?.pos == 'particule';
+  /// Radical de verbe seul (食べ).
+  bool get isStem => cand?.steps.length == 1 && cand!.steps.single.form.isEmpty;
+}
+
+/// Un découpage du début de la phrase : le dernier mot, le coût total, et le
+/// chemin d'avant.
+class _Path {
+  const _Path(this.last, this.cost, this.previous);
+  final _Edge? last;
+  final double cost;
+  final _Path? previous;
+}
+
+const _honorifics = ['くん', 'ちゃん', 'さん', 'さま', '君', '様', '先生', '先輩', '殿'];
+final _kanaHonorific = RegExp('くん|ちゃん|さん|さま|先生|先輩');
+const _beforeName = {'は', 'が', 'を', 'に', 'と', 'も', 'の', 'で', 'へ'};
+const _drawnOut = 'っッーぁぃぅぇぉァィゥェォ';
+
+// Se collent à un radical de verbe : 食べに行く, 読みはしない.
+const _afterStemWords = {'に', 'は', 'も', 'や', 'つつ', 'そうだ', 'そう', 'そうな', 'そうに'};
+// Conjonctions qui n'ouvrent qu'une phrase ; ailleurs, ce sont deux mots
+// (電話すると, 下手ですから).
+const _sentenceStarters = {'すると', 'ですから', 'だから', 'だが', 'ですが', 'だけど', 'ですけど', 'とすると'};
+const _afterNaAdjective = {'な', 'に', 'だ', 'です', 'でした', 'だった', 'じゃない', 'じゃなかった'};
+
+/// Coût du voisinage de deux mots (0 = rien à redire).
+double _linkCost(_Edge? prev, _Edge next) {
+  if (prev == null || prev.skip) return 0;
+  var cost = 0.0;
+  // Après が ou を vient un vrai mot : が + や + みました est faux (がやみました).
+  if (prev.isParticle && (prev.surface == 'が' || prev.surface == 'を') && next.isParticle) cost += 12;
+  // Avant を, un nom : も + を est faux (もも + を).
+  if (next.surface == 'を' && prev.isParticle && prev.surface.length == 1 && prev.surface != 'の' && prev.surface != 'と' && prev.surface != 'か') {
+    cost += 12;
+  }
+  if (prev.surface == 'でも' && next.surface == 'も') cost += 12; // 家 / で / もも
+  if (prev.isStem && !_afterStemWords.contains(next.surface)) cost += 6;
+  if (next.surface == 'で' && prev.surface.endsWith('ない')) cost += 6; // しない + で = しないで
+  if (_sentenceStarters.contains(next.surface)) cost += 11;
+  if (prev.entries.any((e) => e.allPos.any((p) => p.startsWith('adjectival nouns'))) && _afterNaAdjective.contains(next.surface)) cost -= 4;
+  return cost;
 }
 
 // Noms « grammaticaux » (形式名詞), presque toujours écrits en kana.
+// 雨が降る, 剣を抜く : un nom, une particule, un verbe.
+final _phrase = RegExp('[^ぁ-ん][がをに].');
+// Entrées du dictionnaire qui sont en fait deux mots.
+const _neverWhole = {
+  'ですか', 'ないか', 'だと', 'ませんか', 'ましょうか', 'ます', 'てる', 'てない', 'てく', //
+};
+// Verbes que l'on écrit d'habitude en kana, même s'ils ont un kanji.
+const _kanaVerbs = {
+  'する', 'いる', 'ある', 'なる', 'できる', 'くれる', 'もらう', 'あげる', 'やる', 'わかる', 'しまう', 'やめる', //
+};
+
 const _formalNouns = {'こと', 'もの', 'ところ', 'とこ', 'ため', 'よう', 'はず', 'わけ', 'つもり', 'まま', 'ほう', 'うち', 'とき'};
+const _oneKana = {'だ', 'え', 'あ', 'ん'};
 const _numberUnits = {'十', '百', '千', '万', '億'};
 const _endParticles = {'は', 'が', 'を', 'に', 'で', 'も', 'と', 'の', 'へ', 'か'};
 const _toolPos = ['particle', 'pre-noun', 'adverb', 'conjunction', 'auxiliary', 'copula'];
-const _grammarPos = ['particle', 'conjunction', 'auxiliary', 'copula', 'pronoun', 'adverb', 'interjection'];
+// « adverb » suivi d'une espace : seulement les catégories de JMdict, pas
+// « adverbe » de Jibiki, qui l'accorde à trop de noms (いって = 一手).
+const _grammarPos = ['particle', 'conjunction', 'auxiliary', 'copula', 'pronoun', 'adverb ', 'interjection ('];
 
 /// Coût d'un mot (plus bas = préféré). Un mot vaut 10 : à défaut d'autre
 /// règle, le découpage en moins de mots gagne (le plus long d'abord). Les
@@ -319,7 +511,11 @@ double wordCost(String surface, Word word, List<StoredEntry> entries, {required 
   final kana = isAllKana(surface);
   if (!common) cost += kana ? 15 : 5;
   final pos = {for (final e in entries) ...e.allPos};
-  final grammar = pos.any((p) => _grammarPos.any(p.startsWith));
+  var grammar = pos.any((p) => _grammarPos.any(p.startsWith));
+  // Un kana seul n'est un mot-outil que s'il est de la liste (い ne l'est pas,
+  // même si le dictionnaire connaît un vieux mot-outil い) ; à deux kana, il
+  // faut une entrée sans kanji (いな = 否 ne compte pas).
+  if (kana && surface.length == 1) grammar = particles.contains(surface) || _oneKana.contains(surface);
   // Particule composée (ので, には) : à égalité, on garde le mot d'avant
   // entier (もの / で plutôt que も / ので).
   if (grammar && surface.length > 1 && surface.split('').every(_endParticles.contains)) cost += 1;
@@ -332,12 +528,23 @@ double wordCost(String surface, Word word, List<StoredEntry> entries, {required 
       !_formalNouns.contains(surface) &&
       entries.every((e) => e.kanji.isNotEmpty)) {
     // Conjugué en kana, c'est encore plus suspect : からもう n'est pas 絡もう.
-    cost += word.base == surface ? 3 : 11;
+    cost += word.base == surface ? 3 : (_kanaVerbs.contains(word.base) ? 0 : (word.pos == 'adjectif en -i' ? 3 : 11));
   }
   final onlyExpression = entries.every(
     (e) => e.senses.every((s) => s.pos.every((p) => p.startsWith('expressions'))),
   );
-  if (onlyExpression && word.aux.isEmpty) cost += 5.0 * (surface.length - 1);
+  // でしょう, 行ってきます : courantes et traduites, elles s'apprennent d'un bloc.
+  final everyday = common && entries.any((e) => e.common && (e.hasFrench || kana && e.kanji.isEmpty));
+  if (onlyExpression && word.aux.isEmpty && !everyday) cost += 5.0 * (surface.length - 1);
+  // 雨が降る, 剣を抜く : un nom, une particule, un verbe. Mot à mot, on apprend
+  // plus. Sauf avec 気 (気がする « avoir l'impression »), incompréhensible ainsi.
+  if (_phrase.hasMatch(surface) &&
+      !surface.startsWith('気') &&
+      pos.any((p) => p.startsWith('expression')) &&
+      cost < 40) {
+    cost += 6.0 * surface.length;
+  }
+  if (_neverWhole.contains(surface)) cost += 20;
   // Sauf mots courants écrits en kana : mots-outils (この, しか, まで,
   // ちょっと), mots sans kanji, noms « grammaticaux » (こと, もの). Un mot
   // en kana d'habitude écrit en kanji reste suspect (いか = 烏賊 dans はいいか).
@@ -347,6 +554,7 @@ double wordCost(String surface, Word word, List<StoredEntry> entries, {required 
   if (surface.length > 1 &&
       _endParticles.contains(surface[surface.length - 1]) &&
       shorterWordExists &&
+      word.aux.isEmpty &&
       !exempt) {
     cost += 12;
   }

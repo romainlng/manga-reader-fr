@@ -49,6 +49,30 @@ void main() {
     expect(find('高かった', '高い', WordType.adjI), isNotNull);
   });
 
+  test('formes polies et parlées : ませんでした, わかんない, 帰らなきゃ', () {
+    expect(steps(find('食べませんでした', '食べる', WordType.v1)), ['ませんでした']);
+    expect(steps(find('行きませんでした', '行く', WordType.v5)), ['ませんでした']);
+    expect(find('わかんない', 'わかる', WordType.v5), isNotNull);
+    expect(find('許さねえ', '許す', WordType.v5), isNotNull);
+    expect(steps(find('帰らなきゃ', '帰る', WordType.v5)), ['ない', 'なきゃ']);
+    expect(steps(find('しないで', 'する', WordType.vs)), ['ない', 'で']);
+    expect(find('笑いながら', '笑う', WordType.v5), isNotNull);
+    expect(find('食べすぎた', '食べる', WordType.v1), isNotNull);
+  });
+
+  test('ていく, てくる, てあげる, てほしい', () {
+    expect(find('飛んでいきます', '飛ぶ', WordType.v5), isNotNull);
+    expect(find('出てきました', '出る', WordType.v1), isNotNull);
+    expect(find('買ってあげる', '買う', WordType.v5), isNotNull);
+    expect(find('歩いて行った', '歩く', WordType.v5), isNotNull);
+    expect(find('見てほしい', '見る', WordType.v1), isNotNull);
+  });
+
+  test('だ et です au passé', () {
+    expect(steps(find('でした', 'です', WordType.cop)), ['た']);
+    expect(typesFromPos(['copula']), {WordType.cop});
+  });
+
   test('types JMdict', () {
     expect(typesFromPos(['Ichidan verb', 'transitive verb']), {WordType.v1});
     expect(typesFromPos(["Godan verb with 'ku' ending"]), {WordType.v5});
