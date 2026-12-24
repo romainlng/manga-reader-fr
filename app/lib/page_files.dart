@@ -23,6 +23,12 @@ Future<String> savePage(int mangaId, Uint8List bytes, {String extension = 'jpg'}
   return file.path;
 }
 
+/// Supprime une page.
+Future<void> deletePage(String path) async {
+  final file = File(path);
+  if (await file.exists()) await file.delete();
+}
+
 /// Supprime toutes les pages d'un manga.
 Future<void> deletePages(int mangaId) async {
   final root = await getApplicationDocumentsDirectory();
