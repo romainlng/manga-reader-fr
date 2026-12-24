@@ -228,7 +228,7 @@ class _WhereSheet extends StatelessWidget {
     Widget link(ReadLink l) => Padding(
       padding: const EdgeInsets.only(top: 10),
       child: CartoonBox(
-        color: l.free ? Pastel.mint : Pastel.sky,
+        color: l.free ? Pastel.mint : (l.file ? Pastel.yellow : Pastel.sky),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         onTap: () {
           Navigator.of(context).push(
@@ -239,7 +239,10 @@ class _WhereSheet extends StatelessWidget {
         },
         child: Row(
           children: [
-            Icon(l.free ? Icons.menu_book_outlined : Icons.shopping_bag_outlined, color: Pastel.ink),
+            Icon(
+              l.free ? Icons.menu_book_outlined : (l.file ? Icons.download_outlined : Icons.shopping_bag_outlined),
+              color: Pastel.ink,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -292,12 +295,15 @@ class _WhereSheet extends StatelessWidget {
             const SectionTitle('Lire gratuitement'),
             for (final l in links.where((l) => l.free)) link(l),
             const SizedBox(height: 16),
-            const SectionTitle('Acheter'),
-            for (final l in links.where((l) => !l.free)) link(l),
+            const SectionTitle('Télécharger pour Yonde'),
+            for (final l in links.where((l) => l.file)) link(l),
+            const SizedBox(height: 16),
+            const SectionTitle('Acheter (lecture dans l’appli de la boutique)'),
+            for (final l in links.where((l) => !l.free && !l.file)) link(l),
             const SizedBox(height: 16),
             Text(
               'Les boutiques japonaises protègent leurs mangas : on les lit dans leur appli ou sur leur site. '
-              'Si un site te donne un fichier sans protection (PDF, CBZ, EPUB), partage-le à Yonde pour l’importer.',
+              'Si un site te donne un fichier sans protection (PDF, CBZ, EPUB, ZIP), ouvre-le avec Yonde ou partage-le pour l’importer.',
               style: TextStyle(color: c.mute, fontSize: 13, height: 1.4),
             ),
           ],
