@@ -431,6 +431,19 @@ chiffré (DRM) : Yonde ne contourne aucune protection ; RAR (.cbr) et 7z (.cb7),
 pas encore lus. Les pages sont lues une à une : un tome de 200 pages ne tient
 jamais en entier en mémoire.
 
+**Trouver un manga.** La loupe de la Bibliothèque : on tape le titre connu en
+français (« L'Attaque des Titans »), Yonde cherche dans
+[Wikidata](https://www.wikidata.org) (données CC0, interrogées en ligne,
+rien d'embarqué ; `lib/find/wikidata.dart`) et donne le titre japonais
+(進撃の巨人), l'auteur, l'éditeur et l'année. La fiche « Où le lire »
+(`lib/find/where_to_read.dart`) propose le site de lecture gratuite de
+l'éditeur (Jump+ pour Shūeisha, Magazine Pocket pour Kōdansha, ComicWalker
+pour Kadokawa…), puis BOOK☆WALKER (achat possible depuis la France) et
+Amazon.co.jp. Les liens s'ouvrent dans le navigateur intégré
+(`screens/browser_screen.dart`, `webview_flutter`). Pour ménager l'API (qui
+limite le nombre de requêtes), seuls les résultats qui ressemblent à un manga
+sont lus en détail, et une recherche déjà faite reste en mémoire.
+
 **Sauvegarde.** Désinstaller l'appli efface tout. Les Réglages enregistrent donc
 la progression (cartes FSRS, mots, cours, badges, réglages) dans un fichier JSON,
 et la reprennent (`backup.dart`). Le fichier est relu en entier avant de
@@ -660,6 +673,8 @@ Le code de ce dépôt est sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les 
 | [sqflite](https://pub.dev/packages/sqflite) | Dictionnaire SQLite sur le téléphone (v2) | BSD-2 | Garder l'avis de licence |
 | [PDFium](https://pdfium.googlesource.com/pdfium/) + [pdfrx](https://pub.dev/packages/pdfrx) | Lire les PDF importés | BSD-3 (PDFium), MIT (pdfrx) | Garder l'avis de licence (`assets/legal/pdfium.txt`) |
 | [archive](https://pub.dev/packages/archive) + [image](https://pub.dev/packages/image) | Ouvrir CBZ, ZIP, TAR, EPUB ; compresser les pages des PDF | MIT | Garder l'avis de licence |
+| [Wikidata](https://www.wikidata.org) | Titre japonais d'un manga cherché en français | CC0 | Aucune ; on cite la source dans l'écran |
+| [webview_flutter](https://pub.dev/packages/webview_flutter) | Navigateur intégré | BSD-3 | Garder l'avis de licence |
 | [receive_sharing_intent](https://pub.dev/packages/receive_sharing_intent) | Recevoir un fichier partagé par une autre appli | Apache-2.0 | Garder l'avis de licence |
 | [Aozora Bunko](https://www.aozora.gr.jp) | Contes du domaine public (catalogue) | Domaine public | On garde la notice de fin (édition source, bénévoles), visible dans « Crédits » |
 | Histoires de `catalog/histoires/` | Catalogue débutant | CC BY 4.0 | Créditer « Yonde » |

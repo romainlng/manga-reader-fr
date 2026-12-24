@@ -1,0 +1,42 @@
+{
+ "entities": {
+  "Q3782468": {
+   "type": "item",
+   "id": "Q3782468",
+   "labels": {
+    "ja": {
+     "language": "ja",
+     "value": "諫山創"
+    },
+    "fr": {
+     "language": "fr",
+     "value": "Hajime Isayama"
+    }
+   }
+  },
+  "Q2309266": {
+   "type": "item",
+   "id": "Q2309266",
+   "labels": {
+    "ja": {
+     "language": "ja",
+     "value": "講談社"
+    },
+    "en": {
+     "language": "en",
+     "value": "Kodansha"
+    }
+   }
+  },
+  "Q712481": {
+   "type": "item",
+   "id": "Q712481",
+   "labels": {
+    "fr": {
+     "language": "fr",
+     "value": "Pika Édition"
+    }
+   }
+  }
+ }
+}
