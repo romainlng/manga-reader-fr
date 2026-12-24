@@ -47,6 +47,23 @@ void main() {
     expect(find.text('Badges · 0 / 39'), findsOneWidget);
   });
 
+  testWidgets('retour au premier plan un autre jour : la rangée de kana du jour arrive', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final data = emptyData();
+    await tester.pumpWidget(MangaApp(data: data));
+    expect(data.deck.rowsIntroduced, 0);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(data.deck.rowsIntroduced, 1);
+    // Le même jour, une seule rangée.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(data.deck.rowsIntroduced, 1);
+  });
+
   testWidgets('Réglages : passer en mode sombre', (tester) async {
     final data = emptyData();
     await tester.binding.setSurfaceSize(const Size(420, 900));

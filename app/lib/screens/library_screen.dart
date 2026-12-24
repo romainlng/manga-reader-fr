@@ -97,7 +97,7 @@ class _LibraryScreenState extends State<LibraryScreen> with MangaActions {
                   contentPadding: EdgeInsets.zero,
                   leading: MiniCover(child: CoverFace.manga(m, folder: library.folderOf(m), titleSize: 8)),
                   title: Text(m.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  subtitle: Text('Tome ${m.volume} · ${m.pages.length} pages'),
+                  subtitle: Text('Tome ${m.volume} · ${m.pages.length} page${m.pages.length > 1 ? 's' : ''}'),
                   onTap: () => Navigator.pop(context, m),
                 ),
             ],

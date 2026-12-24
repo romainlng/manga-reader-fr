@@ -3,6 +3,8 @@
 // Mêmes règles de révision que les kana (schedule.dart). Dart pur, testé par
 // test/vocab_deck_test.dart. Toutes les dates sont en UTC (exigence de fsrs).
 
+import 'dart:math' as math;
+
 import 'package:fsrs/fsrs.dart';
 
 import 'schedule.dart';
@@ -74,7 +76,9 @@ class VocabDeck {
     required DateTime now,
   }) {
     if (contains(word, reading)) return null;
-    final id = words.isEmpty ? 1 : words.keys.reduce((a, b) => a > b ? a : b) + 1;
+    // Jamais le numéro d'un mot retiré : son journal de révisions reste (il
+    // compte dans la série de jours), et le nouveau mot en hériterait.
+    final id = [0, ...words.keys, for (final l in logs) l.cardId].reduce(math.max) + 1;
     final v = VocabWord(
         id: id, word: word, reading: reading, meanings: meanings, lang: lang, sentence: sentence);
     words[id] = v;

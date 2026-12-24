@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_data.dart';
 import 'app_prefs.dart';
 import 'import/share_receiver.dart';
+import 'library.dart';
 import 'screens/import_flow.dart';
 import 'screens/reader_screen.dart';
 import 'screens/course_screen.dart';
@@ -95,7 +96,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> with RouteAware {
+class _HomeShellState extends State<HomeShell> with RouteAware, WidgetsBindingObserver {
   int _tab = 0;
   late bool _intro = widget.intro;
 
@@ -110,9 +111,21 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
   final _shared = <SharedInput>[];
   bool _importing = false;
 
+  /// L'appli revient au premier plan. Android la garde souvent ouverte
+  /// plusieurs jours : sans cela, ni la rangée de kana du jour ni les cartes
+  /// arrivées à échéance n'apparaîtraient avant un vrai redémarrage.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    final data = widget.data;
+    if (data.prefs.dailyKana && data.deck.maybeIntroduceNewRow(DateTime.now().toUtc())) saveDeck(data.deck);
+    setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (!_intro) WidgetsBinding.instance.addPostFrameCallback((_) => _welcome());
     _receiver.start((files) {
       _shared.addAll(files);
@@ -128,8 +141,12 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
     final files = [..._shared];
     _shared.clear();
     if (_tab != 0) _pages.jumpToPage(0);
-    final done = await importIntoLibrary(context, widget.data, files: files);
-    _importing = false;
+    final List<Manga> done;
+    try {
+      done = await importIntoLibrary(context, widget.data, files: files);
+    } finally {
+      _importing = false; // même après une erreur, le prochain partage passera
+    }
     if (!mounted) return;
     setState(() {});
     if (done.length == 1) {
@@ -174,6 +191,7 @@ class _HomeShellState extends State<HomeShell> with RouteAware {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _receiver.stop();
     _routes.unsubscribe(this);
     _pages.dispose();

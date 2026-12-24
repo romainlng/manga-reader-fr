@@ -152,7 +152,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(pseudo, style: TextStyle(fontFamily: titleFont, fontWeight: FontWeight.w800, fontSize: 22, color: c.ink)),
-                      Text('${data.reviewCount} révisions en tout', style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
+                      Text('${data.reviewCount} révision${data.reviewCount > 1 ? 's' : ''} en tout', style: TextStyle(color: c.mute, fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),

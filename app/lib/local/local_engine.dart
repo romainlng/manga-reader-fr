@@ -38,6 +38,16 @@ class LocalEngine implements ReadingEngine {
   Uint8List? _photoBytes;
   ui.Image? _photo;
 
+  // Un calcul sur la photo à la fois : tourner la page pendant une détection
+  // libérerait sinon l'image que celle-ci est en train de lire.
+  Future<void> _last = Future.value();
+
+  Future<T> _inTurn<T>(Future<T> Function() work) {
+    final result = _last.then((_) => work());
+    _last = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
   Future<T> _load<T>(String part, Future<T> Function(ModelDir dir) load) async {
     final dir = await ModelDir.find();
     if (dir.missing().contains(part)) {
@@ -61,7 +71,9 @@ class LocalEngine implements ReadingEngine {
   }
 
   @override
-  Future<Detection> detect(Uint8List photo, {Rect? page}) async {
+  Future<Detection> detect(Uint8List photo, {Rect? page}) => _inTurn(() => _detect(photo, page));
+
+  Future<Detection> _detect(Uint8List photo, Rect? page) async {
     final t0 = DateTime.now();
     final det = await _detector.get();
     final image = await _decoded(photo);
@@ -82,7 +94,9 @@ class LocalEngine implements ReadingEngine {
   }
 
   @override
-  Future<Reading> read(Uint8List photo, Rect box) async {
+  Future<Reading> read(Uint8List photo, Rect box) => _inTurn(() => _read(photo, box));
+
+  Future<Reading> _read(Uint8List photo, Rect box) async {
     final t0 = DateTime.now();
     final model = await _ocr.get();
     final image = await _decoded(photo);

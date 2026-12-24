@@ -303,7 +303,7 @@ class _KanjiLessonScreenState extends State<KanjiLessonScreen> {
         const SizedBox(height: 16),
         Text(
           '$_firstTry / $_questionCount réponses justes du premier coup.\n'
-          '${_wordsAdded == 0 ? 'Les mots d’exemple étaient déjà dans ta collection.' : '$_wordsAdded mots d’exemple ajoutés à tes révisions.'}\n'
+          '${_wordsAdded == 0 ? 'Les mots d’exemple étaient déjà dans ta collection.' : '$_wordsAdded mot${_wordsAdded > 1 ? 's' : ''} d’exemple ajouté${_wordsAdded > 1 ? 's' : ''} à tes révisions.'}\n'
           'Ces kanji apparaissent maintenant en kanji dans les histoires (écriture « Mes 漢字 »).',
           textAlign: TextAlign.center,
           style: TextStyle(color: c.mute, fontWeight: FontWeight.w700, height: 1.5),

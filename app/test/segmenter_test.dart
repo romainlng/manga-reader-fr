@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kana_app/local/segmenter.dart';
+import 'package:kana_app/reading.dart';
 
 StoredEntry e(
   int id,
@@ -195,6 +196,79 @@ void main() {
       expect(await cut2('日本の'), ['日本', 'の']);
       expect(await cut2('はいいか'), ['は', 'いい', 'か']);
       expect(await cut2('もので'), ['もの', 'で']);
+    });
+  });
+
+  group('répliques de manga', () {
+    const noun = 'noun (common) (futsuumeishi)';
+    final manga = Segmenter(
+      FakeDict([
+        e(1, [], ['です'], ['copula'], 'c\'est'),
+        e(2, [], ['で'], ['particle'], 'à'),
+        e(3, ['下'], ['した'], [noun], 'dessous'),
+        e(4, ['為る'], ['する'], ['suru verb - included'], 'faire'),
+        e(5, ['本'], ['ほん'], [noun], 'livre'),
+        e(6, [], ['は'], ['particle'], 'thème'),
+        e(7, ['言う'], ['ゆう'], ['Godan verb with \'u\' ending'], 'dire'),
+        e(8, [], ['くん'], ['suffix'], 'suffixe'),
+        e(9, [], ['た'], ['auxiliary verb'], 'passé', common: false),
+        e(10, ['綺麗'], ['きれい'], ['adjectival nouns or quasi-adjectives (keiyodoshi)'], 'joli'),
+        e(11, ['切れ'], ['きれ'], [noun], 'morceau'),
+        e(12, ['否'], ['いな'], ['interjection (kandoushi)', noun], 'non'),
+        e(13, [], ['な'], ['particle'], 'particule'),
+        e(14, ['人'], ['ひと'], [noun], 'personne'),
+        e(15, ['別に'], ['べつに'], ['adverb (fukushi)'], 'pas spécialement'),
+        e(16, [], ['すまん'], ['expressions (phrases, clauses, etc.)'], 'désolé', common: false),
+        e(17, ['済む'], ['すむ'], ['Godan verb with \'mu\' ending'], 'finir'),
+        e(18, [], ['よ'], ['particle'], 'emphase'),
+        StoredEntry(id: 19, kanji: ['教える'], kana: ['おしえる'], common: true, senses: const [
+          StoredSense(lang: 'fre', pos: ['verbe transitif'], glosses: ['enseigner'], source: 'jibiki'),
+          StoredSense(lang: 'eng', pos: ['Ichidan verb'], glosses: ['to teach'], source: 'jmdict'),
+        ]),
+        e(20, [], ['カレー'], [noun], 'curry', common: false),
+        e(21, [], ['さん'], ['suffix'], 'suffixe'),
+        e(22, [], ['レオ'], [noun], 'constellation du Lion', common: false),
+      ]),
+    );
+    Future<List<Word>> read(String t) async => (await manga.analyze(t)).words;
+    Future<List<String>> cut3(String t) async => [for (final w in await read(t)) w.surface];
+
+    test('でした : un seul mot, le passé de です, pas で + した', () async {
+      final w = (await read('本でした')).last;
+      expect(w.surface, 'でした');
+      expect(w.base, 'です');
+      expect(w.isGrammar, isTrue);
+    });
+
+    test('prénom devant くん ou さん : gardé entier et signalé comme un nom', () async {
+      expect(await cut3('ゆうたくんは'), ['ゆうた', 'くん', 'は']);
+      final leo = (await read('レオさんは')).first;
+      expect(leo.pos, 'nom propre');
+      expect(leo.found, isFalse); // pas « constellation du Lion »
+    });
+
+    test('きれい / な, pas きれ / いな', () async {
+      expect(await cut3('きれいな人'), ['きれい', 'な', '人']);
+    });
+
+    test('« べ、別に » : bégaiement', () async {
+      final words = await read('べ、別に');
+      expect(words.first.pos, 'bégaiement');
+      expect(words.last.surface, '別に');
+    });
+
+    test('mot rare qui remplit la bulle, et っ final sauté', () async {
+      expect(await cut3('すまん！'), ['すまん']);
+      expect(await cut3('人よっ！'), ['人', 'よ']);
+    });
+
+    test('mot rare en katakana trouvé dans le dictionnaire', () async {
+      expect((await read('カレー')).single.found, isTrue);
+    });
+
+    test('catégorie : un verbe étiqueté en français reste un verbe', () async {
+      expect((await read('教える')).single.pos, 'verbe');
+      expect((await read('教えて')).single.pos, 'verbe');
     });
   });
 }

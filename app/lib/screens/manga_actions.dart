@@ -221,7 +221,11 @@ mixin MangaActions<T extends StatefulWidget> on State<T> {
       case 'delete':
         final ok = await confirmDelete(
           'Supprimer « ${manga.title} », tome ${manga.volume} ?',
-          'Les ${manga.pages.length} pages enregistrées sur le téléphone seront effacées. '
+          '${switch (manga.pages.length) {
+                0 => 'Il est vide',
+                1 => 'Sa page sera effacée du téléphone',
+                final n => 'Ses $n pages seront effacées du téléphone',
+              }}. '
               'Les mots ajoutés à ta collection restent.',
         );
         if (!ok) return;

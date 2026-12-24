@@ -12,8 +12,10 @@
 //      (translate) est demandée tout de suite, mais reste cachée jusqu'à ce
 //      qu'on la touche ;
 //   3. les flèches de la fiche passent à la bulle voisine ; on tire la fiche
-//      vers le bas (ou la croix) pour la fermer ; les flèches du haut
-//      changent de page.
+//      vers le bas (ou la croix, ou le bouton retour) pour la fermer ;
+//   4. on écarte deux doigts pour zoomer. Page entière, un glissement change
+//      de page dans le sens japonais : vers la droite = page suivante (les
+//      flèches du haut font la même chose).
 //
 // Le calcul se fait sur le téléphone (LocalEngine, v2) ou sur le serveur du
 // PC (ApiClient, v1), selon le réglage « Calcul sur le téléphone ».
@@ -33,6 +35,7 @@ import '../bubbles.dart';
 import '../engine.dart';
 import '../library.dart';
 import '../local/local_engine.dart';
+import '../page_files.dart';
 import '../reading.dart';
 import '../settings.dart';
 import '../settings_screen.dart';
@@ -44,11 +47,14 @@ import '../word_view.dart';
 import 'bubble_panel.dart';
 
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({super.key, required this.data, required this.manga, required this.initialPage});
+  const ReaderScreen({super.key, required this.data, required this.manga, required this.initialPage, this.engine});
 
   final AppData data;
   final Manga manga;
   final int initialPage;
+
+  /// Remplace le calcul réel dans les tests.
+  final ReadingEngine? engine;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -70,8 +76,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _choosingPage = false; // le doigt trace-t-il la page (et non une bulle) ?
   Offset? _dragStart;
   bool _loading = false;
+  // Numéro de la demande en cours. Tourner la page ou fermer la fiche le
+  // change : un calcul lancé avant est alors ignoré quand il arrive, au lieu
+  // d'afficher la bulle d'une autre page.
+  int _job = 0;
+  final _zoom = TransformationController();
+  Offset _swipe = Offset.zero; // chemin du doigt depuis le début du geste
+  bool _swiping = false; // un seul doigt, page entière
   bool _detected = false; // la détection a-t-elle déjà tourné sur cette photo ?
   String? _error;
+  String? _pageError; // page illisible : le message prend la place de l'image
   Reading? _reading;
   Future<String>? _translation; // traduction de la bulle lue (cachée ou non)
   double? _detectMs; // temps de la détection des bulles (réglage Temps de calcul)
@@ -94,27 +108,43 @@ class _ReaderScreenState extends State<ReaderScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
+
   // ---------------------------------------------------------------- pages
 
   Future<void> _loadPage() async {
     final path = _path;
+    _job++;
+    _loading = false;
+    _zoom.value = Matrix4.identity();
     _manga
       ..lastPage = _pageIndex
       ..openedAt = DateTime.now().toUtc();
     saveLibrary(widget.data.library);
     final Uint8List bytes;
+    final Size size;
     try {
       bytes = await File(path).readAsBytes();
-    } on FileSystemException {
-      setState(() => _error = 'Page introuvable sur le téléphone.');
+      final decoded = await decodeImageFromList(bytes);
+      size = Size(decoded.width.toDouble(), decoded.height.toDouble());
+      decoded.dispose(); // ~50 Mo pour une photo : on ne garde que la taille
+    } catch (e) {
+      if (!mounted || path != _path) return;
+      setState(() => _pageError = e is FileSystemException
+          ? 'Page introuvable sur le téléphone.'
+          : 'Cette image est abîmée ou dans un format que je ne sais pas lire. '
+              'Tu peux la supprimer avec le menu ⋮.');
       return;
     }
-    final decoded = await decodeImageFromList(bytes);
     if (!mounted || path != _path) return; // page changée entre-temps
     final cached = _detectionCache[path];
     setState(() {
       _photo = bytes;
-      _photoSize = Size(decoded.width.toDouble(), decoded.height.toDouble());
+      _photoSize = size;
       _bubbles = cached?.$1 ?? const [];
       _page = cached?.$2;
       _detected = cached != null;
@@ -132,7 +162,53 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (index < 0 || index >= _manga.pages.length || index == _pageIndex) return;
     setState(() {
       _pageIndex = index;
-      _photo = null;
+      _clearPage();
+    });
+    _loadPage();
+  }
+
+  /// Oublie tout de la page affichée, fiche comprise.
+  void _clearPage() {
+    _photo = null;
+    _bubbles = const [];
+    _page = null;
+    _detected = false;
+    _selected = null;
+    _box = null;
+    _choosingPage = false;
+    _reading = null;
+    _translation = null;
+    _error = null;
+    _pageError = null;
+    _sheetExtent = 0;
+  }
+
+  /// Retire la page affichée du manga (photo floue, page en double…).
+  Future<void> _deletePage() async {
+    final path = _path;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Supprimer la page ${_pageIndex + 1} ?'),
+        content: const Text('Elle sera effacée du téléphone. Les mots ajoutés à ta collection restent.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Supprimer')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    _job++;
+    _manga.pages.remove(path);
+    _manga.lastPage = _pageIndex.clamp(0, _manga.pages.isEmpty ? 0 : _manga.pages.length - 1);
+    _detectionCache.remove(path);
+    await saveLibrary(widget.data.library);
+    await deletePage(path);
+    if (!mounted) return;
+    if (_manga.pages.isEmpty) return Navigator.pop(context);
+    setState(() {
+      _pageIndex = _manga.lastPage;
+      _clearPage();
     });
     _loadPage();
   }
@@ -142,13 +218,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// Le téléphone (v2) ou le serveur du PC (v1), selon le réglage. null si
   /// le serveur est choisi mais pas encore renseigné.
   ReadingEngine? get _engine {
+    if (widget.engine != null) return widget.engine;
     if (widget.data.prefs.onDevice) return LocalEngine.instance;
     final settings = _settings;
     return settings != null && settings.isComplete ? ApiClient(settings) : null;
   }
 
   /// Lance un calcul avec la barre de chargement ; renvoie null en cas
-  /// d'erreur (le message est alors affiché).
+  /// d'erreur (le message est alors affiché) ou si l'utilisateur est passé à
+  /// autre chose entre-temps.
   Future<T?> _call<T>(Future<T> Function(ReadingEngine) call) async {
     final engine = _engine;
     if (engine == null) {
@@ -156,22 +234,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
           'ou active « Calcul sur le téléphone » dans les réglages.');
       return null;
     }
+    final job = ++_job;
+    bool current() => mounted && job == _job;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      return await call(engine);
+      final result = await call(engine);
+      return current() ? result : null;
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (current()) setState(() => _error = e.message);
       return null;
     } catch (e) {
       // Erreur imprévue d'un modèle sur le téléphone : on l'affiche telle
       // quelle (utile pour la signaler) au lieu de planter.
-      if (mounted) setState(() => _error = 'Erreur pendant le calcul : $e');
+      if (current()) setState(() => _error = 'Erreur pendant le calcul : $e');
       return null;
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (current()) setState(() => _loading = false);
     }
   }
 
@@ -253,7 +334,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   /// Ferme la fiche ; la bulle lue n'est plus surlignée.
   void _closePanel() {
+    _job++; // une lecture encore en cours ne rouvrira pas la fiche
     setState(() {
+      _loading = false;
       _reading = null;
       _translation = null;
       _error = null;
@@ -305,7 +388,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
           );
         },
       ),
-    ).then((_) => setState(() {})); // les kanji ajoutés passent au vert
+    ).then((_) {
+      if (mounted) setState(() {});
+    }); // les kanji ajoutés passent au vert
   }
 
   /// Ajoute un mot à la collection (révision FSRS). Renvoie false s'il y était.
@@ -345,7 +430,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final c = Cartoon.of(context);
     final prefs = widget.data.prefs;
     final showPanel = !_choosingPage && (_error != null || _reading != null || (_loading && _sheetExtent > 0));
-    return Scaffold(
+    return PopScope(
+      // Bouton (ou geste) retour : ferme d'abord la fiche, puis la page.
+      canPop: !showPanel && !_choosingPage,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _choosingPage ? _toggleChoosePage() : _closePanel();
+      },
+      child: Scaffold(
       body: Halftone(
         child: SafeArea(
           child: Column(
@@ -367,7 +459,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
                           ),
                           clipBehavior: Clip.antiAlias,
                           child: _photo == null
-                              ? const Center(child: CircularProgressIndicator())
+                              ? Center(
+                                  child: _pageError == null
+                                      ? const CircularProgressIndicator()
+                                      : Padding(
+                                          padding: const EdgeInsets.all(24),
+                                          child: Text(
+                                            _pageError!,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(color: Pastel.ink, fontSize: 16),
+                                          ),
+                                        ),
+                                )
                               : _buildPhoto(showPanel ? _sheetExtent : 0),
                         ),
                       ),
@@ -423,6 +526,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -470,6 +574,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               'crop' => _toggleChoosePage(),
               'type' => _editText(),
               'detect' => _detect(page: _page),
+              'delete' => _deletePage(),
               'outline' => setState(() => widget.data.prefs.setShowBubbles(!widget.data.prefs.showBubbles)),
               _ => _openServerSettings(),
             },
@@ -482,6 +587,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
               const PopupMenuItem(value: 'detect', child: Text('Chercher à nouveau les bulles')),
               const PopupMenuItem(value: 'type', child: Text('Taper un texte')),
+              const PopupMenuItem(value: 'delete', child: Text('Supprimer cette page')),
               if (serverModeAvailable) const PopupMenuItem(value: 'server', child: Text('Serveur')),
             ],
           ),
@@ -499,7 +605,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
       final fitted = applyBoxFit(BoxFit.contain, _photoSize!, area.size).destination;
       final dest = Alignment.center.inscribe(fitted, area);
       final target = _selected != null ? _bubbles[_selected!].box : null;
-      final shift = target == null ? 0.0 : pageShift(target, dest, visibleHeight: area.height * (1 - sheet));
+      // Page zoomée : où est-elle vraiment à l'écran ?
+      final zoomed = MatrixUtils.transformRect(_zoom.value, dest);
+      final shift = target == null ? 0.0 : pageShift(target, zoomed, visibleHeight: area.height * (1 - sheet));
 
       Offset toFraction(Offset p) => Offset(
             ((p.dx - dest.left) / dest.width).clamp(0.0, 1.0),
@@ -508,6 +616,27 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
       return Transform.translate(
         offset: Offset(0, -shift),
+        child: InteractiveViewer(
+        transformationController: _zoom,
+        minScale: 1,
+        maxScale: 5,
+        // Pendant « Choisir la page », le doigt trace un cadre.
+        panEnabled: !_choosingPage,
+        scaleEnabled: !_choosingPage,
+        onInteractionStart: (d) {
+          _swipe = Offset.zero;
+          _swiping = d.pointerCount == 1 && sheet == 0 && !_choosingPage && _zoom.value.getMaxScaleOnAxis() < 1.05;
+        },
+        onInteractionUpdate: (d) {
+          if (d.pointerCount > 1) _swiping = false; // zoom, pas glissement
+          _swipe += d.focalPointDelta;
+        },
+        onInteractionEnd: (d) {
+          if (!_swiping) return;
+          _swiping = false;
+          final turn = pageTurn(_swipe, d.velocity.pixelsPerSecond.dx, area.width);
+          if (turn != 0) _goTo(_pageIndex + turn);
+        },
         child: GestureDetector(
         onTapUp: (d) {
           if (_loading || _choosingPage) return;
@@ -515,7 +644,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           if (i != null) _readBubble(i);
         },
         // Tracer au doigt ne sert qu'à choisir la page : le reste du temps,
-        // un glissement sur la page ne fait rien.
+        // le geste revient à InteractiveViewer (zoom, page suivante).
         onPanStart: !_choosingPage
             ? null
             : (d) => setState(() {
@@ -542,6 +671,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           ],
         ),
         ),
+        ),
       );
     });
   }
@@ -549,6 +679,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// Consigne flottante en bas de la page, avec un bouton quand il faut agir.
   /// Rien du tout quand les bulles sont trouvées : la page reste dégagée.
   Widget _buildHelp(Cartoon c) {
+    if (_pageError != null) return const SizedBox.shrink();
     final busy = _photo == null || _loading;
     final String? text;
     Widget? button;
@@ -591,6 +722,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ],
     );
   }
+}
+
+/// Le glissement [path] change-t-il de page ? 1 = suivante, -1 = précédente,
+/// 0 = non. Sens japonais : la page suivante est à gauche, on la tire vers la
+/// droite. Il faut un quart de la [width], ou un geste vif, et plus large que
+/// haut.
+int pageTurn(Offset path, double velocity, double width) {
+  if (path.dx.abs() < 24 || path.dx.abs() < 1.5 * path.dy.abs()) return 0;
+  final flick = velocity.abs() > 400 && velocity.sign == path.dx.sign;
+  if (path.dx.abs() < width / 4 && !flick) return 0;
+  return path.dx > 0 ? 1 : -1;
 }
 
 /// De combien remonter la page (en pixels) pour que la bulle [bubble]
