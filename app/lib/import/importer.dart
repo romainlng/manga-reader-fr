@@ -72,6 +72,40 @@ Future<int> importFile(String path, String name, {required PageSink onPage, Impo
   }
 }
 
+/// Un ZIP qui ne contient pas d'images mais des livres (un PDF par tome,
+/// par exemple) : extrait chaque livre dans [tmpDir] et les renvoie, à
+/// importer comme des fichiers séparés. Renvoie null pour tout autre fichier.
+Future<List<({String path, String name})>?> unpackBooks(String path, String name, Directory tmpDir) async {
+  final raf = await File(path).open();
+  final head = await raf.read(300);
+  await raf.close();
+  if (detectKind(name, head) != ImportKind.zip) return null;
+  final input = InputFileStream(path);
+  try {
+    final archive = ZipDecoder().decodeStream(input);
+    if (archive.findFile('META-INF/container.xml') != null) return null; // EPUB
+    final books = innerBooks(archive);
+    if (books.isEmpty) return null;
+    final out = <({String path, String name})>[];
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    for (var i = 0; i < books.length; i++) {
+      final copy = File('${tmpDir.path}/unzip-$stamp-$i');
+      final output = OutputFileStream(copy.path);
+      books[i].writeContent(output);
+      await output.close();
+      books[i].clear();
+      out.add((path: copy.path, name: innerBookName(books[i].name, name, i, books.length)));
+    }
+    return out;
+  } on ImportException {
+    rethrow;
+  } catch (e) {
+    throw ImportException('Archive illisible ou abîmée ($e).');
+  } finally {
+    await input.close();
+  }
+}
+
 /// Plusieurs images choisies d'un coup : un seul tome, pages dans l'ordre
 /// naturel des noms (page2 avant page10).
 Future<int> importImages(

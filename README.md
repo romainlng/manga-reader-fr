@@ -421,7 +421,8 @@ fichiers d'Android. On peut aussi « Ouvrir avec Yonde » un fichier, ou le
 partager à Yonde depuis une autre appli (Fichiers, Drive, navigateur). Formats
 lus (`lib/import/`) : **PDF** (chaque page rendue par PDFium à 2 000 px de
 large, puis JPEG), **CBZ / ZIP** et **CBT / TAR** (les images de l'archive, en
-ordre naturel : page2 avant page10), **EPUB à pages images** (l'ordre de la
+ordre naturel : page2 avant page10 ; un ZIP sans images mais rempli de PDF
+ou de CBZ donne un tome par fichier), **EPUB à pages images** (l'ordre de la
 « spine » du livre, pas celui des noms) et les images seules. Le format est
 reconnu par les premiers octets du fichier, pas par son nom. Le titre et le
 tome sont devinés d'après le nom (« ワンピース 第3巻.cbz » → ワンピース, tome 3) ;
@@ -438,8 +439,10 @@ rien d'embarqué ; `lib/find/wikidata.dart`) et donne le titre japonais
 (進撃の巨人), l'auteur, l'éditeur et l'année. La fiche « Où le lire »
 (`lib/find/where_to_read.dart`) propose le site de lecture gratuite de
 l'éditeur (Jump+ pour Shūeisha, Magazine Pocket pour Kōdansha, ComicWalker
-pour Kadokawa…), puis BOOK☆WALKER (achat possible depuis la France) et
-Amazon.co.jp. Les liens s'ouvrent dans le navigateur intégré
+pour Kadokawa…), puis deux sites qui donnent un fichier à importer
+(マンガ図書館Z, PDF après achat pour une partie des titres ; BOOTH, auteurs
+indépendants), enfin BOOK☆WALKER (achat possible depuis la France, lecture
+dans son appli) et Amazon.co.jp. Les liens s'ouvrent dans le navigateur intégré
 (`screens/browser_screen.dart`, `webview_flutter`). Pour ménager l'API (qui
 limite le nombre de requêtes), seuls les résultats qui ressemblent à un manga
 sont lus en détail, et une recherche déjà faite reste en mémoire.

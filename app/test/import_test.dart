@@ -180,6 +180,30 @@ void main() {
       expect(await run('page.png', png), ['png:${png.length}']);
     });
 
+    test('ZIP qui contient des PDF : un livre par PDF, noms gardés ou repris', () async {
+      final pdf = utf8.encode('%PDF-1.4 rien');
+      final zip = File('${dir.path}/ブラックジャックによろしく.zip')
+        ..writeAsBytesSync(
+          zipOf({
+            'BJ_02.pdf': pdf,
+            'BJ_01.pdf': pdf,
+            '__MACOSX/._BJ_01.pdf': pdf,
+            'lisez-moi.txt': [1],
+          }),
+        );
+      final out = (await unpackBooks(zip.path, 'ブラックジャックによろしく.zip', dir))!;
+      expect(out.map((b) => b.name), ['BJ_01.pdf', 'BJ_02.pdf']);
+      for (final b in out) {
+        expect(File(b.path).readAsBytesSync(), pdf);
+        expect(detectKind(b.name, File(b.path).readAsBytesSync()), ImportKind.pdf);
+      }
+      // Un CBZ normal (avec images) et un EPUB ne sont pas « dépaquetés ».
+      final cbz = File('${dir.path}/t.cbz')..writeAsBytesSync(zipOf({'1.jpg': jpg, 'x.pdf': pdf}));
+      expect(await unpackBooks(cbz.path, 't.cbz', dir), isNull);
+      final ep = File('${dir.path}/t.epub')..writeAsBytesSync(epub());
+      expect(await unpackBooks(ep.path, 't.epub', dir), isNull);
+    });
+
     test('plusieurs images : ordre naturel', () async {
       final files = [
         for (final (name, bytes) in [('p10.jpg', jpg), ('p2.png', png)])
@@ -189,6 +213,12 @@ void main() {
       await importImages(files, onPage: (b, ext) async => got.add(ext));
       expect(got, ['png', 'jpg']);
     });
+  });
+
+  test('nom d’un livre sorti d’un ZIP : Shift-JIS mal lu → nom de l’archive', () {
+    expect(innerBookName('vol/BJ_03.pdf', 'bj.zip', 0, 1), 'BJ_03.pdf');
+    expect(innerBookName('\u0083u\u0083\u008c.pdf', 'ブラックジャックによろしく 1.zip', 0, 1), 'ブラックジャックによろしく 1.pdf');
+    expect(innerBookName('001.pdf', 'Tome.zip', 1, 3), 'Tome 2.pdf');
   });
 
   test('PDF : pixels BGRA → JPEG', () {

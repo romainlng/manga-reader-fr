@@ -5,6 +5,11 @@
 //    épisodes en rotation) ; on y cherche le titre ;
 //  - BOOK☆WALKER accepte les achats depuis l'étranger (PayPal) ;
 //  - Amazon.co.jp demande un compte japonais avec une adresse au Japon.
+// Ajout du 24 déc. : deux sites qui donnent un FICHIER à importer dans Yonde.
+//  - マンガ図書館Z (mangaz.com) : depuis sa refonte du 20 oct. 2026, PDF
+//    téléchargeable après achat, pour une partie des titres ;
+//  - BOOTH (booth.pm) : auteurs indépendants, PDF ou images, parfois gratuits.
+// Pour les deux, l'achat depuis la France reste à confirmer par un essai.
 // Tout se lit dans l'appli de la boutique ou sur son site : aucune protection
 // n'est contournée.
 
@@ -12,11 +17,12 @@ import 'wikidata.dart';
 
 /// Un lien de la fiche « Où le lire ».
 class ReadLink {
-  const ReadLink(this.name, this.url, this.note, {this.free = false});
+  const ReadLink(this.name, this.url, this.note, {this.free = false, this.file = false});
   final String name;
   final Uri url;
   final String note; // une ligne en français
-  final bool free;
+  final bool free; // lecture gratuite sur le site
+  final bool file; // le site donne un fichier à importer dans Yonde
 }
 
 /// Site gratuit officiel d'un éditeur : (motifs du nom de l'éditeur, nom du
@@ -61,6 +67,18 @@ List<ReadLink> whereToRead(MangaHit hit) {
     }
   }
   links.addAll([
+    ReadLink(
+      'マンガ図書館Z',
+      _siteSearch('www.mangaz.com', title),
+      'PDF à télécharger après achat, pour une partie des titres. Surtout des mangas anciens ou indépendants.',
+      file: true,
+    ),
+    ReadLink(
+      'BOOTH',
+      Uri.https('booth.pm', '/ja/search/$title'),
+      'Auteurs indépendants : PDF ou images, parfois gratuits. Paiement par carte ou PayPal.',
+      file: true,
+    ),
     ReadLink(
       'BOOK☆WALKER',
       Uri.https('bookwalker.jp', '/search/', {'word': title}),

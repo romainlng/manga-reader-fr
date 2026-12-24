@@ -121,6 +121,35 @@ bool isPageEntry(String path) {
   return imageExtensions.contains(extensionOf(name));
 }
 
+/// Extensions des livres qu'un ZIP peut contenir à la place des images
+/// (des sites gratuits mettent un PDF par tome dans un ZIP).
+const bookExtensions = {'pdf', 'cbz', 'zip', 'epub', 'cbt', 'tar'};
+
+/// Les livres rangés dans une archive sans images (PDF, CBZ, EPUB…), dans
+/// l'ordre naturel. Vide si l'archive contient des pages ou aucun livre.
+List<ArchiveFile> innerBooks(Archive archive) {
+  bool visible(String path) => !path.split('/').any((p) => p.startsWith('.') || p == '__MACOSX');
+  if (archive.files.any((f) => f.isFile && isPageEntry(f.name))) return const [];
+  return [
+    for (final f in archive.files)
+      if (f.isFile && visible(f.name) && bookExtensions.contains(extensionOf(f.name.split('/').last))) f,
+  ]..sort((a, b) => naturalCompare(a.name, b.name));
+}
+
+/// Le nom à donner à un livre sorti d'une archive. Les ZIP japonais codent
+/// souvent les noms en Shift-JIS, que le décodeur lit de travers (« ¥Ö¥é »).
+/// Dans ce cas, ou si le nom n'apprend rien, on garde le nom de l'archive,
+/// numéroté s'il y a plusieurs livres.
+String innerBookName(String entry, String archiveName, int index, int count) {
+  final name = entry.split('/').last;
+  final ext = extensionOf(name);
+  final garbled = RegExp(r'[\u0080-\u00ff\ufffd]').hasMatch(name);
+  if (!garbled && guessTitle(name).title != 'Sans titre') return name;
+  final dot = archiveName.lastIndexOf('.');
+  final base = dot > 0 ? archiveName.substring(0, dot) : archiveName;
+  return count == 1 ? '$base.$ext' : '$base ${index + 1}.$ext';
+}
+
 /// Les pages d'une archive CBZ, ZIP ou TAR, dans l'ordre naturel des chemins.
 List<ArchiveFile> archivePages(Archive archive) {
   final pages = [

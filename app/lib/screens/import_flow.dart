@@ -58,18 +58,55 @@ Future<List<Manga>> importIntoLibrary(
   Manga? into,
 }) async {
   if (files.isEmpty) return const [];
-  final library = data.library;
   final images = <ImportInput>[];
   final books = <ImportInput>[];
   final errors = <String>[];
+  final unpacked = <File>[]; // livres sortis d'un ZIP, effacés à la fin
+  final tmp = await getTemporaryDirectory();
   for (final f in files) {
     try {
       final head = await _head(f.path);
-      (detectKind(f.name, head) == ImportKind.image ? images : books).add(f);
+      if (detectKind(f.name, head) == ImportKind.image) {
+        images.add(f);
+        continue;
+      }
+      final inner = await unpackBooks(f.path, f.name, tmp);
+      if (inner == null) {
+        books.add(f);
+        continue;
+      }
+      unpacked.addAll(inner.map((b) => File(b.path)));
+      for (final b in inner) {
+        try {
+          detectKind(b.name, await _head(b.path));
+          books.add(b);
+        } on ImportException catch (e) {
+          errors.add('« ${b.name} » : ${e.message}');
+        }
+      }
     } on ImportException catch (e) {
       errors.add('« ${f.name} » : ${e.message}');
     }
   }
+  try {
+    if (!context.mounted) return const [];
+    return await _importAll(context, data, images: images, books: books, errors: errors, into: into);
+  } finally {
+    for (final f in unpacked) {
+      if (f.existsSync()) f.deleteSync();
+    }
+  }
+}
+
+Future<List<Manga>> _importAll(
+  BuildContext context,
+  AppData data, {
+  required List<ImportInput> images,
+  required List<ImportInput> books,
+  required List<String> errors,
+  Manga? into,
+}) async {
+  final library = data.library;
 
   // Un seul fichier : on montre le titre deviné pour qu'il puisse le corriger.
   // Plusieurs : on importe tout, il pourra renommer ensuite.

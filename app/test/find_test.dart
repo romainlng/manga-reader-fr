@@ -46,7 +46,10 @@ void main() {
     final links = whereToRead(hit);
     expect(links.where((l) => l.free).map((l) => l.name), ['マガジンポケット (Magazine Pocket)']);
     expect(links.first.url.queryParameters['q'], '進撃の巨人 site:pocket.shonenmagazine.com');
-    final shops = links.where((l) => !l.free).toList();
+    final files = links.where((l) => l.file).toList();
+    expect(files.map((l) => l.name), ['マンガ図書館Z', 'BOOTH']);
+    expect(files.last.url.toString(), 'https://booth.pm/ja/search/%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA');
+    final shops = links.where((l) => !l.free && !l.file).toList();
     expect(shops.first.name, 'BOOK☆WALKER');
     expect(
       shops.first.url.toString(),
@@ -117,6 +120,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lire gratuitement'), findsOneWidget);
     expect(find.text('マガジンポケット (Magazine Pocket)'), findsOneWidget);
+    expect(find.text('Télécharger pour Yonde'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('BOOK☆WALKER'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('BOOK☆WALKER'), findsOneWidget);
   });
 }
